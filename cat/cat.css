@@ -1,0 +1,23 @@
+.about-btns{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:24px}
+.todo{flex:none;width:270px;margin:0 0 -34px;padding:14px 18px 10px;border:1px solid #b6b6b6;background:#fff;font:15px/1.5 Lora,serif;color:#4c4c4c}
+.todo h3{margin:0 0 4px;font:500 14px/1.6 'Roboto Mono',monospace;letter-spacing:0;text-transform:none;color:#2b2b2b}
+.todo ul{list-style:none;margin:0;padding:0}
+.todo button{font:inherit;color:inherit;background:none;border:0;padding:3px 0;text-align:left;cursor:pointer}
+.todo button:hover{color:#303f9f}
+.todo button:focus-visible{outline:2px solid #303f9f;outline-offset:2px}
+.todo li button{background:linear-gradient(#c2571f,#c2571f) 0 56%/0 2px no-repeat;transition:background-size .6s ease-out,color .3s}
+.todo li.done button{background-size:100% 2px;color:#8a8a8a}
+.todo .out{display:block;margin-top:6px;padding:8px 0;font-size:13px;color:#6b6b6b;text-decoration:underline;text-underline-offset:3px}
+.catland{position:absolute;left:0;top:0;width:100%;height:0;overflow-x:clip;overflow-y:visible;z-index:900;pointer-events:none}
+.catland canvas,.catland .says{image-rendering:pixelated;position:absolute;left:0;top:0;will-change:transform}
+.catland .says{font:500 14px/1 'Roboto Mono',monospace;color:#2b2b2b;background:#fff;padding:5px 8px;border-radius:4px;opacity:0;transition:opacity .2s;white-space:nowrap}
+.catland .says.on{opacity:1}
+html.stolen,html.stolen *{cursor:none!important}
+.letter{display:inline-block;position:relative;white-space:pre}
+.letter.loose{z-index:890}
+@media(max-width:767px){.todo{width:100%;margin-bottom:-20px}}
+.todo .count{font:500 12px 'Roboto Mono',monospace;color:#6b6b6b}
+.todo .bag{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0 2px;padding:10px 0 4px;border-top:1px solid #d9d9d9;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.todo .bag:active{cursor:grabbing}
+.todo .bag canvas,.treat{image-rendering:pixelated;flex:none}
+.catland .treat{z-index:3}
