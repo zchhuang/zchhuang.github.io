@@ -30,6 +30,6 @@ html.stolen,html.stolen *{cursor:none!important}
 .toys{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px;padding:40px 15px 0}
 .toys button{background:none;border:0;padding:0}
 .toys button:focus-visible{outline:2px solid #303f9f;outline-offset:4px}
-@media(min-width:992px){.toys{margin-top:-172px;width:calc(100% - 300px);padding:0 0 0 15px;gap:10px}}
+@media(min-width:992px){.toys{margin-top:-104px;width:calc(100% - 300px);padding:0 0 0 15px;gap:10px}}
 @media(min-width:1200px){.toys{gap:22px}}
 .toys:empty{display:none}

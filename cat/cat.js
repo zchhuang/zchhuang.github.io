@@ -24,7 +24,7 @@
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
 
   // ---- How big she is. Every treat makes her rounder, and every third one bigger.
-  const SMALL = root.clientWidth < 768, BASE = SMALL ? .8 : .95, FULL = 18;
+  const SMALL = root.clientWidth < 768, BASE = SMALL ? .6 : .72, FULL = 18;
   const sizeAt = treats => BASE * (1 + Math.floor(Math.min(treats, FULL) / 3) * (SMALL ? .22 : .25));
 
   class Cat {
@@ -42,7 +42,7 @@
       this.canvas.width = this.canvas.height = this.room * dpr; this.canvas.style.width = this.canvas.style.height = this.room + 'px';
     }
     say(words, ms = 1100) { this.words.textContent = words; this.words.classList.add('on'); clearTimeout(this.hush); this.hush = setTimeout(() => this.words.classList.remove('on'), ms); }
-    act(what) { if (this.inBox) this.inBox(); this.mind = what; this.mood = ''; this.paw = null; this.wiggle = 0; this.air = false; this.vx = this.vy = 0; }
+    act(what) { if (this.inBox) this.inBox(); this.mind = what; this.mood = ''; this.toy = null; this.paw = null; this.wiggle = 0; this.air = false; this.vx = this.vy = 0; }
     turn(x) { if (Math.abs(x - this.x) > 4) this.dir = x > this.x ? 1 : -1; }
     mouth() { return [this.x + (this.now.x + 11) * this.size * this.dir, this.y - this.z + (this.now.y + 9) * this.size]; }
     under([x, y]) { return Math.abs(x - this.x) < 48 * this.size && y > this.y - this.z - 84 * this.size && y < this.y + 6; }
@@ -146,8 +146,8 @@
   // ---- The to-do list
   // A job is done once it has happened `goal` times. Finishing a page turns to the next.
   const list = document.querySelector('.todo'), PAGES = [
-    { steal: [mouse ? 'steal a cursor' : 'catch a finger'], dig: ['dig up the plant'], play: ['play with a toy'], pad: ['sit on the controller'], pet: ['get petted'], treat: ['eat a treat'] },
-    { steal: [mouse ? 'steal three cursors' : 'catch three fingers', 3], mouse: ['catch the mouse'], bat: ['bat the volleyball five times', 5], box: ['sit in the box'], treat: ['eat ten treats', 10], big: ['get enormous', FULL] },
+    { steal: [mouse ? 'steal a cursor' : 'catch a finger'], dig: ['dig up the plant'], wand: ['catch the feather'], pad: ['sit on the controller'], pet: ['get petted'], treat: ['eat a treat'] },
+    { steal: [mouse ? 'steal three cursors' : 'catch three fingers', 3], wand: ['catch the feather five times', 5], mouse: ['catch the mouse'], bat: ['bat the volleyball five times', 5], box: ['sit in the box'], treat: ['eat ten treats', 10], big: ['get enormous', FULL] },
   ];
   let writeList = () => {}, page = 0, jobs = {};
   const showCount = job => { job.count.textContent = job.goal > 1 && !job.done ? ` ${Math.min(job.n, job.goal)}/${job.goal}` : ''; };
@@ -329,8 +329,33 @@
     giveBack(); cat.say(pick(['mrrp.', 'boring now.', 'thanks.'])); yield* wait(1300);
   }
 
+  // The letters of the name at the top are her best bed. This finds the top edge of its first word.
+  const NAME = document.querySelector('.hello h1'), baseline = document.createElement('i');
+  if (NAME) { baseline.style.cssText = 'display:inline-block;width:0;height:0'; NAME.prepend(baseline); }
+  const ruler = document.createElement('canvas').getContext('2d');
+  const nameSpot = () => {
+    const css = getComputedStyle(NAME), b = boxOf(baseline);
+    ruler.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+    const caps = css.textTransform === 'uppercase', size = ruler.measureText(caps ? 'ZACH' : 'H'); // in small letters she bridges the two tall h's
+    return [b.l + (caps ? size.width * .52 : ruler.measureText('Zach ').width + size.width * .1), b.b - size.actualBoundingBoxAscent + (caps ? 1 : -5)];
+  };
+  function* morning(cat) { // the page opens with her asleep on the name
+    cat.mood = 'nap'; cat.pose = 'sleep'; cat.now = { ...POSES.sleep };
+    let z = clock + 600;
+    for (const end = clock + 7000; clock < end;) {
+      [cat.x, cat.y] = nameSpot();
+      if (ptr.seen && Math.hypot(real()[0] - cat.x, real()[1] - cat.y) < 130) break;
+      if (clock > z) { cat.say('zz', 900); z = clock + 2300; }
+      yield;
+    }
+    cat.pose = 'loaf'; cat.say('mrrp?', 900); yield* wait(900);
+    cat.pose = 'stand'; yield* wait(350);
+    const [x, y] = nameSpot(), down = inside([x + 150 * cat.size, y + NAME.offsetHeight + 60]);
+    yield* leap(cat, () => down, 460, 50); cat.pose = 'sit'; yield* wait(900);
+  }
   function* nap(cat, long) {
     const spots = [...document.querySelectorAll('.education, .timeline .timeline-content, .service-thumb, .btn-custom')].map(boxOf).filter(visible);
+    if (NAME && inView({ hx: nameSpot()[0], hy: nameSpot()[1], dx: 0, dy: 0 })) { const [x, y] = nameSpot(); spots.push({ l: x - 60, r: x + 100, t: y, b: y + 60 }); }
     if (!spots.length) return false;
     const b = pick(spots), x = Math.min(rand(mix(b.l, b.r, .5), b.r - 55), view().r - 70);
     cat.mood = 'nap';
@@ -374,7 +399,7 @@
     toys.wand.el.style.visibility = 'hidden'; wand.stick.style.display = wand.feather.style.display = '';
     call(chaseFeather(yuumi));
   };
-  const putDown = () => { wand.on = false; toys.wand.el.style.visibility = ''; wand.stick.style.display = wand.feather.style.display = 'none'; string.setAttribute('d', ''); };
+  const putDown = () => { wand.on = false; toys.wand.dx = toys.wand.dy = 0; toys.wand.el.style.visibility = ''; wand.stick.style.display = wand.feather.style.display = 'none'; string.setAttribute('d', ''); };
   const moveWand = () => {
     if (!wand.on) return;
     if (clock > wand.until || out || (!wand.auto && !ptr.seen)) { putDown(); return; }
@@ -398,13 +423,13 @@
     cat.mood = 'wand';
     while (wand.on) {
       const spot = () => inside([wand.fx + (cat.x < wand.fx ? -1 : 1) * 70 * cat.size, wand.fy + 50 * cat.size]);
-      yield* go(cat, spot, 400, 40);
-      yield* ready(cat, () => wand.fx, 420);
+      yield* go(cat, spot, 440, 40);
+      yield* ready(cat, () => wand.fx, 340);
       if (!wand.on) break;
       const way = cat.dir, aim = reach(cat, [wand.fx, wand.fy + 14], way);
-      yield* leap(cat, () => aim, 300, 30);
+      yield* leap(cat, () => aim, 360, rand(40, 95)); // her favourite, so she gives it everything
       const m = cat.mouth();
-      if (wand.on && Math.hypot(m[0] - wand.fx, m[1] - wand.fy) < 62 * cat.size) { wand.caught = clock + 900; tick('play'); cat.pose = 'tug'; cat.say(pick(['got it.', 'mine.', 'mrrp!'])); yield* wait(950); wand.vx = 0; wand.vy = 0; } else { cat.pose = 'sit'; yield* wait(260); }
+      if (wand.on && Math.hypot(m[0] - wand.fx, m[1] - wand.fy) < 62 * cat.size) { wand.caught = clock + 900; tick('wand'); cat.pose = 'tug'; cat.say(pick(['got it.', 'mine.', 'mrrp!'])); yield* wait(950); wand.vx = 0; wand.vy = 0; } else { cat.pose = 'sit'; yield* wait(260); }
     }
     cat.pose = 'sit'; yield* wait(700); cat.pose = 'groom'; yield* wait(1300);
   }
@@ -434,7 +459,8 @@
         if (!toy.z && !toy.vz && Math.hypot(toy.vx, toy.vy) < 14 && !(toy.running > clock)) { toy.moving = false; toy.vx = toy.vy = 0; }
       }
       // Left lying about for a while, a toy goes back where it lives.
-      if (rolls && !toy.moving && !toy.grip && (toy.dx || toy.dy) && clock - toy.idle > 25000 && yuumi.toy !== toy) { toy.dx = toy.dy = 0; showToy(toy, 0); toy.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'steps(4)' }); if (toy.name === 'yarn') trail = []; }
+      if (toy.z && !toy.moving && !toy.grip && yuumi.toy !== toy) toy.z = 0; // she was called away while carrying it
+      if ((rolls || toy.name === 'wand') && !wand.on && !toy.moving && !toy.grip && (toy.dx || toy.dy) && clock - toy.idle > 25000 && yuumi.toy !== toy) { toy.dx = toy.dy = 0; showToy(toy, 0); toy.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'steps(4)' }); if (toy.name === 'yarn') trail = []; }
       if (toy.name === 'plant' && toy.state && clock - lastDig > 50000) tidy();
       const [x, y] = at(toy), q = n => Math.round(n / DOT) * DOT;
       toy.el.style.transform = `translate(${q(x - toy.w / 2)}px,${q(y - toy.h - toy.z)}px)`;
@@ -464,7 +490,7 @@
       yield* leap(cat, () => { const [x, y] = at(toy); return inside([x - way * 40 * cat.size, y + 3]); }, 240, 26);
       if (Math.abs(at(toy)[0] - cat.x) > 95 * cat.size) continue; // it rolled away from her
       cat.pose = 'stand'; cat.paw = [48, -14];
-      fling(toy, way * rand(330, 680), rand(-190, 150), rand(150, 330)); tick('play'); if (toy.name === 'ball') tick('bat');
+      fling(toy, way * rand(330, 680), rand(-190, 150), rand(150, 330)); if (toy.name === 'ball') tick('bat');
       yield* wait(200); cat.paw = null;
       for (const end = clock + 900; clock < end && toy.moving;) { cat.pose = 'crouch'; cat.turn(at(toy)[0]); yield; }
     }
@@ -479,7 +505,7 @@
       yield* leap(cat, () => { const [x, y] = at(toy); return inside([x - way * 36 * cat.size, y + 3]); }, 230, 24);
       if (Math.abs(at(toy)[0] - cat.x) > 80 * cat.size) continue;
       // Caught. She carries it over and leaves it for you.
-      toy.running = 0; toy.moving = false; toy.vx = toy.vy = 0; tick('mouse'); tick('play'); cat.say('got it.');
+      toy.running = 0; toy.moving = false; toy.vx = toy.vy = 0; tick('mouse'); cat.say('got it.');
       const carry = () => { const m = cat.mouth(); toy.dx = m[0] + cat.dir * 16 - toy.hx; toy.dy = cat.y + 4 - toy.hy; toy.z = Math.max(0, cat.y - m[1] - 26); toy.idle = clock; showToy(toy, cat.dir < 0 ? 1 : 0); };
       const gift = go(cat, () => ptr.seen && mouse ? inside([real()[0] - 70 * cat.size, real()[1] + 60]) : clearNear, 130, 14), clearNear = clearSpot();
       cat.pose = 'sit'; for (const end = clock + 600; clock < end;) { carry(); yield; }
@@ -488,6 +514,18 @@
       break;
     }
     cat.toy = null;
+  }
+  let lastAsk = -1e9;
+  function* fetchWand(cat) { // she brings you the wand and waits
+    const toy = toys.wand;
+    lastAsk = clock; cat.mood = 'fetch'; yield* go(cat, () => beside(cat, toy, 60), 300);
+    cat.turn(at(toy)[0]); cat.pose = 'crouch'; yield* wait(350);
+    cat.toy = toy;
+    const spot = inside([real()[0] + (cat.x < real()[0] ? -110 : 110) * cat.size, real()[1] + 60]), walk = go(cat, spot, 150, 12);
+    for (const end = clock + 7000; clock < end && !wand.on && !walk.next().done;) { const m = cat.mouth(); toy.dx = m[0] + cat.dir * 14 - toy.hx; toy.dy = cat.y + 4 - toy.hy; toy.z = Math.max(0, cat.y - m[1] - 30); toy.idle = clock; yield; }
+    cat.vx = cat.vy = 0; cat.toy = null; toy.z = 0; toy.idle = clock;
+    cat.pose = 'sit'; cat.say(pick(['play?', 'please?', 'mrrp?']), 2200);
+    for (const end = clock + 5000; clock < end;) { cat.turn(real()[0]); yield; }
   }
   function* dig(cat) {
     const toy = toys.plant;
@@ -542,7 +580,7 @@
     const side = toy.hx > view().r / 2 ? -1 : 1;
     yield* leap(cat, () => inside([toy.hx + side * 95 * cat.size, toy.hy + 12]), 320, 60);
   }
-  const ORDERS = { dig, pad: sitOnPad, box: sitInBox, play: cat => play(cat, pick([toys.ball, toys.yarn])), bat: cat => play(cat, toys.ball), mouse: cat => { windUp(); return hunt(cat); } };
+  const ORDERS = { dig, pad: sitOnPad, box: sitInBox, bat: cat => play(cat, toys.ball), mouse: cat => { windUp(); return hunt(cat); } };
 
   const setOutToys = row => {
     const USE = {
@@ -555,7 +593,7 @@
     const kick = toy => { const v = view(), way = at(toy)[0] > v.r / 2 ? -1 : 1; fling(toy, way * rand(350, 700), rand(-160, 60), 330); call(play(yuumi, toy)); };
     for (const [name, label] of ROW) {
       const home = document.createElement('button'), el = document.createElement('canvas'), toy = toys[name] = { name, home, el, dx: 0, dy: 0, z: 0, vx: 0, vy: 0, vz: 0, far: 0, tx: 0, ty: 0, moving: false, idle: 0, state: -1 };
-      home.type = 'button'; home.setAttribute('aria-label', label); el.className = 'toy'; el.title = label; row.append(home); land.append(el); showToy(toy, 0);
+      home.type = 'button'; home.setAttribute('aria-label', label); el.className = 'toy'; el.title = label; (document.querySelector(`[data-toy=${name}]`) || row).append(home); land.append(el); showToy(toy, 0);
       home.style.width = toy.w + 'px'; home.style.height = toy.h + 'px';
       const use = e => (USE[name] || (() => kick(toy)))(e);
       home.addEventListener('click', use);
@@ -627,7 +665,7 @@
     const near = name => toys[name] && inView(toys[name]);
     const ideas = [[14, () => nap(cat, rand(5000, 9000))], [18, () => stroll(cat)], [10, () => wash(cat)], [8, () => stare(cat)],
       [near('plant') && !toys.plant.state && clock - lastDig > 45000 ? 12 : 0, () => dig(cat)], [near('box') ? 12 : 0, () => sitInBox(cat)], [near('pad') ? 9 : 0, () => sitOnPad(cat)],
-      [near('ball') ? 10 : 0, () => play(cat, toys.ball)], [near('yarn') ? 10 : 0, () => play(cat, toys.yarn)], [near('windUp') ? 6 : 0, () => { windUp(); return hunt(cat); }]];
+      [near('ball') ? 10 : 0, () => play(cat, toys.ball)], [mouse && toys.wand && Math.abs(at(toys.wand)[1] - (view().t + view().b) / 2) < innerHeight && ptr.seen && !wand.on && clock - ptr.moved < 15000 && clock - lastAsk > 40000 ? 26 : 0, () => fetchWand(cat)], [near('yarn') ? 10 : 0, () => play(cat, toys.yarn)], [near('windUp') ? 6 : 0, () => { windUp(); return hunt(cat); }]];
     let dice = Math.random() * ideas.reduce((sum, [weight]) => sum + weight, 0);
     for (const [weight, idea] of ideas) if ((dice -= weight) < 0) return yield* idea();
   }
@@ -640,6 +678,7 @@
     dt = clamp((now - clock) / 1000, 0, .05); clock = now;
     pull = pull.map(v => v * Math.exp(-dt * 6));
     moveTreats(); moveToys(); moveWand(); yuumi.frame(now, dt);
+    if (ptr.seen && mouse) { const [lx, ly] = stolen ? yuumi.mouth() : real(); root.style.setProperty('--lx', lx - scrollX + 'px'); root.style.setProperty('--ly', ly - scrollY + 'px'); } // the light follows the cursor, even when she has it
     if (out && (yuumi.x < -90 * yuumi.size || yuumi.x > view().r + 90 * yuumi.size)) yuumi.gone = true;
     requestAnimationFrame(frame);
   };
@@ -653,10 +692,10 @@
 
   // ---- The note by the resume button
   const add = (parent, tag, text) => { const el = document.createElement(tag); el.textContent = text; parent.append(el); return el; };
-  if (still) { // no running about: she sleeps below the note
+  if (still) { // no running about: she sleeps on the name
     add(list, 'h3', 'Yuumi is asleep');
-    const place = () => { const b = boxOf(list); Object.assign(yuumi, { x: b.r - 60, y: b.b + 62, pose: 'sleep', now: { ...POSES.sleep } }); yuumi.fat = Math.min(1, yuumi.treats / 10); yuumi.paint(0); };
-    new ResizeObserver(place).observe(document.body);
+    const place = () => { const b = boxOf(list); const [x, y] = NAME ? nameSpot() : [b.r - 60, b.b + 62]; Object.assign(yuumi, { x, y, pose: 'sleep', now: { ...POSES.sleep } }); yuumi.fat = Math.min(1, yuumi.treats / 10); yuumi.paint(0); };
+    new ResizeObserver(place).observe(document.body); document.fonts.ready.then(place);
   } else {
     const title = add(list, 'h3', ''), ul = add(list, 'ul', '');
     writeList = () => {
@@ -665,9 +704,12 @@
         const li = add(ul, 'li', ''), b = add(li, 'button', text), job = jobs[name] = { li, goal, n: name === 'big' ? yuumi.treats : 0, done: false, count: add(b, 'span', '') };
         job.count.className = 'count'; showCount(job); b.type = 'button';
         if (name === 'big') tick('big', yuumi.treats);
-        b.addEventListener('click', () => {
+        b.addEventListener('click', e => {
           if (name === 'treat' || name === 'big') { tossOne(); return; }
           if (out) return;
+          if (name === 'wand') { if (!wand.on) pickUp(!mouse || !e.detail); return; }
+          const thing = toys[{ dig: 'plant', pad: 'pad', box: 'box', bat: 'ball', mouse: 'windUp' }[name]];
+          if (thing && !inView(thing)) thing.home.scrollIntoView({ block: 'center', behavior: 'smooth' }); // show where she is going
           yuumi.order = name; yuumi.say('mrrp!'); yuumi.z = 0; yuumi.act(life(yuumi));
         });
       }
@@ -677,7 +719,7 @@
     // The bag. Click it and a treat flies out; or pull one out, hold it over her, and throw it.
     const bag = add(list, 'button', ''), BAG = ['KKKKKKKKKKKK', 'KWBWBWBWBWBK', 'KKKKKKKKKKKK', 'KBBBBBBBBBBK', 'KBWWWWWWWWBK', 'KBWWOOWWOWBK', 'KBWOOOOOOWBK', 'KBWWOOWWOWBK', 'KBWWWWWWWWBK', 'KBBBBBBBBBBK', 'KBBBBBBBBBBK', 'KKKKKKKKKKKK'];
     bag.type = 'button'; bag.className = 'bag';
-    bag.append(picture(document.createElement('canvas'), BAG, { K: '#6b4238', W: '#fffcf8', B: '#378ab0', O: '#ea9247' }, 4)); add(bag, 'span', mouse ? 'Throw her a treat' : 'Toss her a treat');
+    bag.append(picture(document.createElement('canvas'), BAG, { K: '#6b4238', W: '#fffcf8', B: '#378ab0', O: '#ea9247' }, 3)); add(bag, 'span', mouse ? 'Throw her a treat' : 'Toss her a treat');
     const mouthOfBag = () => { const b = boxOf(bag.firstChild); return [(b.l + b.r) / 2, b.t + 6]; };
     const tossOne = () => {
       if (out) door.click(); // the sound of the bag brings her in
@@ -711,6 +753,6 @@
     });
     out = store.get('yuumi') === 'out'; label();
     setOutToys(document.querySelector('.toys'));
-    if (out) { yuumi.gone = true; yuumi.x = -900; start(); } else enter();
+    if (out) { yuumi.gone = true; yuumi.x = -900; start(); } else if (NAME && scrollY < 80) { [yuumi.x, yuumi.y] = nameSpot(); yuumi.act(morning(yuumi)); nextHeist = clock + 14000; start(); } else enter();
   }
 }
