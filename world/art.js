@@ -155,6 +155,56 @@ const Art = (() => {
     return p.outline().canvas();
   };
 
+  // ---- Lettering for signs: capitals 5 dots wide and 7 tall, and small digits 3 by 5
+  const BIG = { A: '01110100011000111111100011000110001', B: '11110100011000111110100011000111110', C: '01111100001000010000100001000001111', D: '11110100011000110001100011000111110', E: '11111100001000011110100001000011111', F: '11111100001000011110100001000010000', G: '01111100001000010011100011000101111', H: '10001100011000111111100011000110001', I: '111010010010010010111', J: '00111000100001000010000101001001100', K: '10001100101010011000101001001010001', L: '10000100001000010000100001000011111', M: '10001110111010110101100011000110001', N: '10001110011010110011100011000110001', O: '01110100011000110001100011000101110', P: '11110100011000111110100001000010000', Q: '01110100011000110001101011001001101', R: '11110100011000111110101001001010001', S: '01111100001000001110000010000111110', T: '11111001000010000100001000010000100', U: '10001100011000110001100011000101110', V: '10001100011000110001100010101000100', W: '10001100011000110101101011101110001', X: '10001100010101000100010101000110001', Y: '10001100010101000100001000010000100', Z: '11111000010001000100010001000011111', '(': '01101010101001', ')': '10010101010110', '>': '00100000100000111111000010001000100', '<': '00100010001000011111100000100000100', 'v': '00100001000010010101011100010000000' };
+  const TINY = { 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001111', '-': '000000111000000', N: '111101101101101', O: '111101101101111', W: '101101101111111', P: '111101111100100', R: '110101110101101', E: '111100110100111', A: '010101111101101', I: '111010010010111' };
+  const letters = (text, set, tall) => { const out = Array.from({ length: tall }, () => ''); for (const k of text) { const g = set[k], w = g ? g.length / tall : tall > 5 ? 3 : 2; for (let y = 0; y < tall; y++) out[y] += (g ? g.slice(y * w, y * w + w) : '0'.repeat(w)) + '0'; } return out.map(r => r.slice(0, -1).replace(/0/g, '.')); };
+  // A name board on two short posts, with an optional small second line.
+  const board = (name, small, wide = 0) => {
+    const a = letters(name, BIG, 7), b = small ? letters(small, TINY, 5) : null, w = Math.max(a[0].length, b ? b[0].length : 0, wide) + 14, h = b ? 23 : 15, p = pix(w + 2, h + 8);
+    p.box(6, h - 1, 4, 8, WOOD[1]).box(w - 8, h - 1, 4, 8, WOOD[1]).box(1, 1, w, h, WOOD[1]).box(1, 1, w, 1, WOOD[4]).box(3, 3, w - 4, h - 4, '#fbe7b8').box(3, 3, w - 4, 1, '#fff6dd');
+    p.rows(Math.round(1 + (w - a[0].length) / 2), 4 + (b ? 1 : 0), a, { 1: '#4a2a2c' }); if (b) p.rows(Math.round(1 + (w - b[0].length) / 2), 14, b, { 1: '#a5372f' });
+    return p.outline().canvas();
+  };
+  const signpost = list => { // boards pointing the way
+    const p = pix(74, 20 + list.length * 16); p.box(35, 3, 4, p.h - 4, WOOD[1]).box(35, 3, 1, p.h - 4, WOOD[3]);
+    list.forEach((text, i) => { const a = letters(text, BIG, 7), w = a[0].length + 10, x = 37 - Math.round(w / 2), y = 4 + i * 16; p.box(x, y, w, 13, WOOD[2]).box(x, y, w, 1, WOOD[4]).box(x, y + 12, w, 1, WOOD[0]).box(x + 2, y + 2, w - 4, 9, '#fbe7b8').rows(x + 5, y + 3, a, { 1: '#4a2a2c' }); });
+    return p.outline().canvas();
+  };
+
+  // ---- Farm buildings, one for each job
+  const RED = ['#6b2a2c', '#8c3734', '#ab473d', '#c45d4b', '#da7c62'];
+  const barn = () => { // where the paperwork is done
+    const p = pix(100, 100), R = ROOFS.slate, half = y => y < 14 ? 14 + y * 1.35 : y < 34 ? 33 + (y - 14) * .62 : 45;
+    for (let y = 0; y < 90; y++) { const w = Math.min(44, half(y)); for (let x = -w; x <= w; x++) { const k = ((Math.round(x) + 100) % 6); p.dot(50 + x, 8 + y, k === 0 ? RED[0] : k === 1 ? RED[3] : RED[2]); } }
+    for (let y = 0; y < 40; y++) { const w = half(y); for (let k = 0; k < 6; k++) for (const s of [-1, 1]) p.dot(50 + s * (w + 3 - k), 5 + y, k < 4 ? R[y % 5 === 4 ? 1 : s < 0 ? 3 : 2] : '#f6e6c4'); } p.box(36, 3, 28, 4, R[4]).box(36, 6, 28, 1, R[1]);
+    p.box(6, 44, 88, 2, '#f6e6c4').box(6, 46, 88, 1, RED[0]).box(6, 46, 3, 52, '#f6e6c4').box(91, 46, 3, 52, '#f6e6c4').box(6, 94, 88, 4, STONE[1]).box(6, 94, 88, 1, STONE[3]);
+    p.box(40, 17, 20, 20, LINE).box(41, 18, 18, 18, '#f6e6c4').box(43, 20, 14, 14, '#4a3036').box(45, 21, 10, 12, '#fff6dd').box(46, 23, 6, 1, '#9a4a17').box(46, 25, 8, 1, '#b59a78').box(46, 27, 8, 1, '#b59a78').box(46, 29, 5, 1, '#b59a78').box(52, 29, 3, 3, '#d2574f'); // a contract in the loft window
+    p.box(26, 54, 48, 40, LINE).box(27, 55, 46, 39, '#3a2430'); // the doors stand open
+    for (const [x, s] of [[13, 1], [74, -1]]) { p.box(x, 54, 13, 41, LINE).box(x + 1, 55, 11, 39, RED[3]).box(x + 1, 55, 11, 2, '#f6e6c4').box(x + 1, 92, 11, 2, '#f6e6c4').line(s > 0 ? x + 1 : x + 10, 57, s > 0 ? x + 10 : x + 1, 91, '#f6e6c4', 2); }
+    for (let i = 0; i < 4; i++) for (let k = 0; k < 6; k++) if ((i + k) % 5) p.box(30 + k * 7, 58 + i * 5, 6, 4, ['#e6c48d', '#fff6dd', '#c9a06a'][(i * 2 + k) % 3]); // pigeonholes
+    p.put(typewriterArt(), 37, 66); plank(p, 32, 84, 36, 4, WOOD, false, 4); p.box(34, 88, 4, 6, WOOD[1]).box(62, 88, 4, 6, WOOD[1]).box(34, 78, 5, 6, '#fff6dd').box(62, 76, 5, 8, '#fff6dd').box(63, 78, 3, 1, '#b59a78').box(63, 80, 3, 1, '#b59a78');
+    return p.outline().canvas();
+  };
+  const typewriterArt = () => pix(26, 24).box(8, 1, 11, 9, '#fff6dd').box(10, 3, 6, 1, '#9a4a17').box(10, 5, 7, 1, '#b59a78').box(3, 8, 21, 3, '#3a3f52').box(2, 11, 23, 4, '#4b7a72').box(2, 11, 23, 1, '#77a79a').box(1, 15, 25, 3, '#35594f').box(4, 16, 18, 1, '#fff6dd').outline();
+  const silos = () => { // three silos that all pour into one bin
+    const p = pix(96, 100), one = (x, top, c) => { const q = pix(96, 100); for (let i = 0; i < 22; i++) { const v = i < 3 ? 2 : i < 8 ? 4 : i < 14 ? 3 : i < 19 ? 2 : 1; q.box(x + i, top + 10, 1, 86 - top, STONE[v]); } for (let y = top + 18; y < 92; y += 11) q.box(x, y, 22, 1, STONE[1]); q.box(x, top + 22, 22, 9, c[1]).box(x, top + 22, 22, 1, c[2]).box(x, top + 30, 22, 1, c[0]).blobs([[x + 10.5, top + 10, 11.5, 9]], [c[0], c[0], c[1], c[2], c[2]]).box(x + 9, top, 4, 3, c[1]); p.put(q.outline(), 0, 0); };
+    one(8, 14, ['#8c3036', '#c4524a', '#e07c68']); one(66, 14, ['#a3702a', '#e0a636', '#f8d470']); one(37, 2, ['#2f5f80', '#378ab0', '#7ab8d0']);
+    const chute = pix(96, 100); chute.line(20, 52, 38, 66, WOOD[3], 6).line(20, 57, 38, 71, WOOD[1], 1).line(72, 52, 54, 66, WOOD[3], 6).line(72, 57, 54, 71, WOOD[1], 1).box(45, 46, 7, 22, WOOD[3]).box(51, 46, 1, 22, WOOD[1]); p.put(chute.outline(), 0, 0);
+    const bin = pix(96, 100); plank(bin, 27, 71, 42, 25, WOOD, false, 6); bin.box(25, 68, 46, 4, WOOD[4]).box(25, 71, 46, 1, WOOD[0]).blobs([[48, 68, 19, 6]], ['#b07c33', '#d9a63e', '#f0c65a', '#fbe08c']).box(29, 64, 7, 3, '#d2574f').box(58, 65, 6, 2, '#e0a636').box(45, 63, 6, 3, '#378ab0').box(27, 71, 3, 25, WOOD[1]).box(66, 71, 3, 25, WOOD[1]);
+    return p.put(bin.outline(), 0, 0).canvas();
+  };
+  const wheel = turn => { const p = pix(46, 46), c = 22.5; for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) { const d = Math.hypot(x - c, y - c); if (d < 20 && d > 16.5) p.dot(x, y, y < c ? WOOD[3] : WOOD[1]); else if (d < 4) p.dot(x, y, STONE[1]); } for (let i = 0; i < 8; i++) { const a = (i + turn / 4) * Math.PI / 4; p.line(c, c, c + Math.cos(a) * 17, c + Math.sin(a) * 17, WOOD[2], 2).box(c + Math.cos(a) * 19 - 2, c + Math.sin(a) * 19 - 2, 5, 5, i % 2 ? WOOD[4] : '#8cc8dc'); } return p.oval(c, c, 2.5, 2.5, GOLD[3]).outline().canvas(); };
+  const greenhouse = () => { // where the seedlings start
+    const p = pix(76, 78), G = ['#5b9a94', '#86bdb2', '#b0d9cb', '#dcf2e6'], F = '#f6e6c4';
+    for (let y = 0; y < 30; y++) { const w = 8 + y; for (let x = -w; x <= w; x++) p.dot(38 + x, 5 + y, Math.abs(x) > w - 2 ? F : (x + 60) % 12 === 0 ? F : (x + y) % 23 < 5 ? G[3] : x < 0 ? G[2] : G[1]); }
+    p.box(1, 34, 74, 3, F).box(2, 37, 72, 32, G[1]).box(2, 69, 72, 7, WOOD[2]).box(2, 69, 72, 1, WOOD[4]);
+    for (let i = 0; i < 9; i++) { if (i > 2 && i < 6) continue; const x = 7 + i * 7.5; p.box(x, 56, 1, 8, LEAF[1]).oval(x - 2, 56, 2, 1.6, LEAF[3]).oval(x + 2, 54, 2, 1.6, LEAF[4]).box(x - 3, 64, 7, 5, '#b65d38').box(x - 3, 64, 7, 1, '#f0a274'); }
+    for (const x of [2, 13, 25, 49, 61, 72]) p.box(x, 37, 2, 32, F); p.box(2, 49, 72, 1, F).line(16, 47, 22, 39, G[3]).line(54, 47, 59, 39, G[3]);
+    p.box(28, 42, 20, 34, LINE).box(29, 43, 18, 33, F).box(31, 45, 14, 22, G[2]).line(33, 62, 42, 48, G[3]).box(31, 69, 14, 5, WOOD[3]).box(43, 60, 2, 3, GOLD[2]).box(30, 1, 17, 4, F).blobs([[8, 26, 5, 4], [68, 26, 5, 4]].slice(0, 0), LEAF);
+    return p.outline().canvas();
+  };
+
   // ---- Hotbar pictures, 16 by 16
   const small = draw => { const p = pix(16, 16); draw(p); return p.outline(); };
   const icons = {
@@ -164,6 +214,9 @@ const Art = (() => {
     harvey: small(p => p.blobs([[5, 9, 3, 5], [11, 9, 3, 5], [8, 9, 3.4, 5.6]], PUMP).box(7, 2, 2, 3, '#6f8c3e')),
     merge: small(p => p.blobs([[5, 10, 3.6, 3.6], [11, 9, 3.6, 3.6], [8, 6, 3.3, 3.3]], ['#333f86', '#4453a5', '#5e70c4', '#8795de', '#c2ccf7']).box(8, 1, 3, 2, LEAF[3])),
     airtable: small(p => p.oval(8, 7, 3.4, 5.5, GOLD[3]).rows(6, 3, ['a.a.', '.a.a', 'a.a.', '.a.a', 'a.a.', '.a.a', 'a.a.'], { a: GOLD[2] }).line(3, 7, 6, 14, LEAF[3], 2).line(12, 7, 9, 14, LEAF[2], 2)),
+    contract: small(p => p.box(5, 1, 7, 6, '#fff6dd').box(6, 3, 5, 1, '#9a4a17').box(6, 5, 4, 1, '#b59a78').box(2, 7, 12, 2, '#3a3f52').box(2, 9, 12, 3, '#4b7a72').box(2, 9, 12, 1, '#77a79a').box(1, 12, 14, 2, '#35594f').rows(3, 12, ['a.a.a.a.a.'], { a: '#fff6dd' })),
+    silo: small(p => p.box(2, 5, 3, 7, '#c4524a').box(7, 3, 3, 8, '#378ab0').box(12, 5, 3, 7, '#e0a636').box(2, 5, 1, 7, '#e07c68').box(7, 3, 1, 8, '#7ab8d0').box(12, 5, 1, 7, '#f8d470').box(4, 11, 9, 4, WOOD[3]).box(4, 11, 9, 1, WOOD[4])),
+    mill: small(p => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const d = Math.hypot(x - 7.5, y - 7); if (d < 6.4 && d > 4.4) p.dot(x, y, WOOD[3]); } p.line(7, 2, 7, 12, WOOD[2], 2).line(2, 6, 12, 6, WOOD[2], 2).box(7, 6, 2, 2, GOLD[3]).box(1, 13, 14, 2, '#5f9fc0').box(3, 13, 4, 1, '#cfeaf2'); }),
     interns: small(p => p.oval(8, 13, 5, 2, '#6f4631').box(7, 7, 2, 6, LEAF[2]).oval(5, 5, 3, 2, LEAF[3]).oval(11, 4, 3, 2, LEAF[4])),
     pandemic: small(p => p.oval(8, 4, 2.6, 2.6, '#d2574f').rows(3, 7, ['..aaaaaa..', '.aaaaaaaa.', '...aaaa...', '..aaaaaa..', '.aaaaaaaa.', '.aaaaaaaa.', 'bbbbbbbbbb'], { a: '#d2574f', b: '#a83f3b' }).dot(7, 3, '#f7b7a8')),
     money: small(p => p.oval(8, 8, 6, 6, GOLD[2]).oval(7.5, 7.5, 5, 5, GOLD[3]).rows(5, 4, ['..a..', '.aaaa', 'a.a..', '.aaa.', '..a.a', 'aaaa.', '..a..'], { a: GOLD[0] }).box(4, 4, 2, 1, GOLD[4])),
@@ -190,7 +243,7 @@ const Art = (() => {
       for (const [x, y, c] of [[15, 15, '#378ab0'], [18, 18, '#378ab0'], [29, 14, '#f7cf5f'], [32, 24, '#3f2a2c'], [38, 17, '#d2574f'], [41, 19, '#d2574f'], [40, 15, '#d2574f']]) p.box(x, y, 2, 2, c);
       for (const [x, c] of [[24, '#e88f3c'], [35, '#ffffff']]) p.box(x, 19, 3, 4, c).box(x + 1, 17, 1, 2, c).box(x, 23, 3, 1, LINE);
       p.box(2, 14, 5, 7, '#fff6dd').box(3, 16, 3, 2, '#d2574f').box(49, 18, 5, 7, '#8fae4d').box(50, 20, 3, 2, '#fff6dd'); return p.outline().canvas(); },
-    moneytree: () => { const base = tree(SEASONS.spring.leaf, 77), g = base.getContext('2d'), coin = Art.things.coin(); for (const [x, y] of [[7, 24], [18, 12], [31, 7], [43, 18], [35, 29], [19, 34], [27, 20], [43, 35], [30, 43]]) g.drawImage(coin, x, y); return base; },
+    moneytree: () => { const base = tree(SEASONS.spring.leaf, 77, .82), g = base.getContext('2d'), coin = Art.things.coin(); for (const [x, y] of [[10, 24], [19, 14], [31, 10], [40, 19], [34, 29], [18, 33], [26, 21], [40, 33], [28, 40]]) g.drawImage(coin, x, y); return base; },
     coin: () => { const c = pix(12, 12); c.oval(5.5, 5.5, 4.4, 4.4, GOLD[2]).oval(5, 5, 3.6, 3.6, GOLD[3]).box(5, 3, 1, 6, GOLD[1]).box(4, 4, 3, 1, GOLD[1]).box(4, 7, 3, 1, GOLD[1]).box(3, 3, 1, 2, GOLD[4]).dot(4, 2, GOLD[4]); return c.outline().canvas(); },
     workbench: () => { const p = pix(46, 40); // plans for a small website, half built
       p.box(4, 26, 4, 13, WOOD[1]).box(38, 26, 4, 13, WOOD[1]).box(4, 33, 38, 2, WOOD[0]); plank(p, 1, 14, 44, 13, WOOD, false, 5); p.box(1, 26, 44, 3, WOOD[1]);
@@ -319,5 +372,5 @@ const Art = (() => {
   const heart = () => pix(9, 8).rows(1, 1, ['.aa.aa.', 'abaaaaa', 'aaaaaaa', '.aaaaa.', '..aaa..', '...a...'], { a: '#e2566a', b: '#ffc4c4' }).outline('#7c2c44').canvas();
   const mark = () => pix(13, 16).box(1, 1, 11, 10, '#fff6dd').box(4, 11, 4, 1, '#fff6dd').box(5, 12, 2, 1, '#fff6dd').box(5, 3, 3, 4, '#c4524a').box(5, 8, 3, 2, '#c4524a').outline().canvas();
   const mound = () => pix(18, 9).blobs([[9, 6, 7, 4]], ['#4a2d26', '#64402f', '#80563a']).outline('#3b2523').canvas();
-  return { seeded, hash, noise, rgb, Pix, pix, LINE, WOOD, STONE, GOLD, SEASONS, tree, pine, bush, pumpkin, crops, house, post, things, indoors, icons, farmer, hat, yuumi, heart, mark, mound, plank, windowed };
+  return { seeded, hash, noise, rgb, Pix, pix, LINE, WOOD, STONE, GOLD, SEASONS, tree, pine, bush, pumpkin, crops, house, board, signpost, barn, silos, wheel, greenhouse, post, things, indoors, icons, farmer, hat, yuumi, heart, mark, mound, plank, windowed };
 })();

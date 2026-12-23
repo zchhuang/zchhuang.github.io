@@ -68,50 +68,53 @@ const Worlds = (() => {
     return out;
   };
 
-  // ---- 1. The farm: every job is a field, and walking east goes back in time
+  // ---- 1. The farm: two roads. Work stands along the top one, newest first, and projects along the bottom one.
   const farm = () => {
-    const pond = (x, y) => ((x - 37.5) / 5.6) ** 2 + ((y - 22.6) / 3.9) ** 2 < 1;
-    const field = (x, y) => y >= 6 && y < 10 && ((x >= 15.5 && x < 21.5) || (x >= 23 && x < 28) || (x >= 29.5 && x < 34.5));
-    const w = new World({ name: 'farm', w: 46, h: 33, cliff: [.7, 4], start: [12, 13.2], clock: 9, season: 'Spring', birds: 3, outside: true, bugs: 5,
-      ground: (x, y, X, Y) => Y < 4 ? (Y < .7 ? 'top' : 'cliff') : field(X, Y) ? 'soil' : pond(x, y) ? 'water' : (y >= 11 && y < 13 && x > 2 && x < 43.6) || (x >= 8 && x < 9.4 && y > 9 && y < 12) || (x >= 36.6 && x < 38.4 && y > 3 && y < 12) || (x >= 18 && x < 19.6 && y > 12 && y < 24) || (y >= 22.4 && y < 24 && x > 18 && x < 31) || (x > 4 && x < 15.5 && y > 17 && y < 18.4) || (x > 14 && x < 19 && y > 17 && y < 18.4) || (x > 40.4 && x < 42.4 && y > 9.4 && y < 17) ? 'path' : ((x - 26.6) / 5.4) ** 4 + ((y - 17.6) / 2.9) ** 4 < 1 ? 'sand' : 'grass' });
-    w.block(0, 0, 46, 4); for (let y = 0; y < 33; y++) for (let x = 0; x < 46; x++) if (((x + .5 - 37.5) / 5.9) ** 2 + ((y + .5 - 22.6) / 4.2) ** 2 < 1) w.block(x, y);
-    w.block(0, 30, 46, 3);
-    w.add(A.house({ porch: true, note: true, w: 128 }), 8.5, 10.1, { id: 'resume', label: 'Pinned to the door: Resume', solid: [4, 7, 9, 3], spot: [8, 10], tip: 38, smoke: [38, -108] });
-    w.add(A.things.mailbox(), 14.5, 10.9, { id: 'contact', label: 'Mailbox: Contact', solid: [14, 10, 1, 1], spot: [14, 11] });
-    w.add(A.post(A.icons.about), 10.5, 14.2, { id: 'about', label: 'Welcome sign: About Zach', solid: [10, 13, 1, 1], spot: [10, 14] });
-    // Work, newest nearest the house
-    const crop = (art, x0, y0, cols, rows, skip) => { for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if (!skip || !skip(i, j)) w.add(art, x0 + i + .5, y0 + j + .85, { sway: true }); };
-    w.block(15, 6, 7, 4); w.block(23, 6, 5, 4); w.block(29, 6, 6, 4);
-    crop(A.crops.pumpkin, 15.5, 6, 6, 4, (i, j) => i > 1 && i < 4 && j > 0 && j < 3 || (i + j * 3) % 7 === 5);
-    w.add(A.pumpkin(19), 18.5, 9.1, { shade: 18 });
-    crop(A.crops.berry, 23, 6, 5, 4); crop(A.crops.corn, 29.5, 6, 5, 4);
-    w.add(A.post(A.icons.harvey), 18.5, 11.05, { id: 'harvey', label: 'Pumpkin patch: Harvey AI', area: [15.5, 5.5, 6, 5], solid: [18, 10, 1, 1], spot: [18, 11] });
-    w.add(A.post(A.icons.merge), 25.5, 11.05, { id: 'merge', label: 'Berry rows: Merge', area: [23, 5.5, 5, 5], solid: [25, 10, 1, 1], spot: [25, 11] });
-    w.add(A.post(A.icons.airtable), 32, 11.05, { id: 'airtable', label: 'Corn field: Airtable', area: [29.5, 4.5, 5, 6], solid: [31, 10, 1, 1], spot: [32, 11] });
-    w.add(A.things.frame(), 41.4, 19, { id: 'interns', label: 'Seedlings: Internships', solid: [40, 17, 3, 2], spot: [41, 16], tip: 6 });
-    w.add(A.things.bear(), 16.5, 16.3, { id: 'school', label: 'Golden bear: Berkeley', solid: [15, 15, 3, 1], spot: [16, 16], shade: 16 });
-    w.add(A.things.well(), 41.5, 9.6, { solid: [40, 8, 3, 1], shade: 20 });
-    // Projects
-    w.add(A.things.boardgame(), 6.9, 17.2, { id: 'pandemic', label: 'Board game: Pandemic Web', solid: [5, 15, 4, 2], spot: [7, 17], shade: 26 });
-    w.add(A.things.workbench(), 13, 17.2, { id: 'website', label: 'Workbench: Personal Website', solid: [12, 16, 3, 1], spot: [13, 17], shade: 22 });
-    w.add(A.things.moneytree(), 9.5, 23, { id: 'money', label: 'Money tree: Big Money', solid: [9, 22, 1, 1], spot: [9, 23], shade: 22, sway: true });
-    for (const [x, y] of [[8, 23.6], [11, 23.3], [10.6, 24.3]]) w.add(A.things.coin(), x, y, { flat: true });
-    w.add(A.things.easel(), 28.7, 24.9, { id: 'art', label: 'Easel: Art Portfolio', solid: [28, 24, 1, 1], spot: [28, 25] });
-    w.add(A.things.mine(), 37.5, 4.15, { id: 'game', label: 'Boarded-up mine: Game (WIP)', spot: [37, 4], flat: true });
-    // Climbing, volleyball and the pond
-    w.add(A.things.holds(), 25.5, 3.9, { flat: true, act: 'climb', label: 'Climb', spot: [25, 4] });
-    w.add(A.things.net(), 26.6, 18.3, { solid: [23, 17, 1, 1] }); w.block(29, 17); w.ball = [25, 19.4]; w.net = [23.6, 29.6, 18];
-    w.add(A.things.dock(), 32.4, 23.6, { flat: true }); for (let x = 31; x < 35; x++) w.solid[22 * w.w + x] = 0;
-    for (const [x, y] of [[36, 21], [40, 24.5], [38.4, 20.6]]) w.add(A.things.lily(), x, y, { flat: true });
-    w.add(A.indoors.crate(), 12.2, 10.6, { box: true, solid: [12, 10, 1, 1] }); w.box = [12.2, 10.6];
-    w.add(A.things.barrel(), 4.4, 10.7, { solid: [4, 10, 1, 1] }); w.add(A.things.hay(), 2.6, 10.4, { solid: [1, 9, 3, 1] });
-    for (const [x, y] of [[20.6, 14.2], [30.5, 13.9], [5.5, 13.6], [36, 14]]) { w.add(A.things.lamp(), x, y, { solid: [Math.floor(x), Math.floor(y - .1), 1, 1] }); w.glow(x, y - 2, 62); }
-    for (const [x, y] of [[21.8, 5.4], [35.4, 5.5], [14.2, 5.6]]) w.add(A.things.rock(), x, y, { solid: [Math.floor(x), Math.floor(y - .2), 1, 1] });
-    w.add(A.things.stump(), 16.5, 20.9, { solid: [16, 20, 1, 1] });
-    [[2, 14.6, '#d2574f'], [22, 21.6], [3.2, 24.8], [33, 14.4, '#f3bfcb'], [43.2, 11.2], [13.6, 26, '#d2574f'], [23, 26.4], [43.4, 13], [16, 25.8]].forEach(([x, y, b], i) => w.add(A.bush(A.SEASONS.spring.leaf, i + 1, b), x, y, { solid: [Math.floor(x - .3), Math.floor(y - .2), 2, 1], sway: true }));
-    woods(w, 'spring', [...edge(46, 33, 5, A.seeded(3)), [2, 18, 'other'], [20.4, 26], [5.5, 26, 'pine'], [33.6, 17, 'other'], [36, 15.6], [15.6, 23.2, 'other'], [2, 7, 'pine']], 2);
-    w.lights.push({ x: 6 * T, y: 8.5 * T, r: 30, c: [255, 200, 110], flicker: 0 }, { x: 11 * T, y: 8.5 * T, r: 30, c: [255, 200, 110], flicker: 0 });
-    w.digs = [[16, 10, 'pumpkin'], [23, 10], [30, 10], [21, 13]]; w.naps = [[8, 11], [20, 13], [31, 23], [6, 17]];
+    const pond = (x, y) => ((x - 33.5) / 6.4) ** 2 + ((y - 25.8) / 2.9) ** 2 < 1, PROJECTS = [15.5, 21.4, 27, 32.8, 38.6];
+    const w = new World({ name: 'farm', w: 48, h: 35, cliff: [.7, 4], start: [10.6, 12.9], clock: 9, season: 'Spring', birds: 3, outside: true, bugs: 5, quiet: true, icons: { harvey: 'contract', merge: 'silo', airtable: 'mill' },
+      ground: (x, y, X, Y) => Y < 4 ? (Y < .7 ? 'top' : 'cliff') : pond(x, y) ? 'water' : Y >= 23.4 && Y < 26.4 && X >= 3 && X < 8 ? 'soil'
+        : PROJECTS.some(c => ((x - c) / 2.3) ** 4 + ((y - 16.4) / 1) ** 4 < 1) || ((x - 5) / 1.9) ** 4 + ((y - 16.4) / 1) ** 4 < 1 ? 'cobble'
+          : (y >= 11.3 && y < 13.2 && x > 2 && x < 45.6) || (y >= 18.4 && y < 20.1 && x > 2 && x < 45.6) || (x >= 7.7 && x < 9.3 && y > 9 && y < 19.4) || (x >= 44 && x < 45.6 && y > 11.6 && y < 20) ? 'path' : ((x - 17) / 5.4) ** 4 + ((y - 25) / 2.4) ** 4 < 1 ? 'sand' : 'grass' });
+    w.block(0, 0, 48, 4); w.block(0, 31, 48, 4); for (let y = 0; y < 35; y++) for (let x = 0; x < 48; x++) if (((x + .5 - 33.5) / 6.7) ** 2 + ((y + .5 - 25.8) / 3.2) ** 2 < 1) w.block(x, y);
+    // Every stop is one thing, with its name on a board in front of it.
+    const stop = (art, x, y, id, label, [name, small, wide], o = {}) => {
+      const sign = A.board(name, small, wide), half = Math.ceil(Math.max(o.half || 0, sign.width / 32)), front = Math.floor(y + 1.3);
+      w.block(Math.floor(x - half + .5), Math.floor(y - 1.2), half * 2 - (o.trim || 0), front - Math.floor(y - 1.2) + 1);
+      const t = w.add(art, x, y, { id, label, spot: [Math.floor(x), front + 1], area: [x - half, y - .4, half * 2, 2.1], ...o }); w.add(sign, x, y + 1.65); return t;
+    };
+    // Home: who, resume and contact
+    w.add(A.house({ porch: true, note: true, w: 128 }), 8.5, 9.6, { id: 'resume', label: 'Pinned to the door: Resume', solid: [4, 6, 9, 3], spot: [8, 9], tip: 38, smoke: [38, -108], area: [10, 9.7, 3, 1.6] });
+    w.add(A.board('RESUME'), 10.95, 11.05, { solid: [10, 10, 3, 1] }); w.add(A.board('ABOUT ZACH'), 5.3, 11.05, { id: 'about', label: 'About Zach', solid: [3, 10, 4, 1], spot: [5, 11] });
+    stop(A.things.mailbox(), 14.9, 9.45, 'contact', 'Mailbox: Contact', ['CONTACT']);
+    // Work
+    stop(A.barn(), 19.8, 9.45, 'harvey', 'Contract barn: Harvey AI', ['HARVEY AI', '2025-NOW'], { half: 3 });
+    stop(A.silos(), 26.8, 9.45, 'merge', 'Three silos, one bin: Merge', ['MERGE', '2024-2025', 40], { half: 3 });
+    stop(A.house({ w: 62, wall: 'wood', roof: 'moss', door: '#4c6a7c', chimney: false, high: 46, seed: 6, doorAt: .42 }), 33, 9.45, 'airtable', 'Water mill: Airtable', ['AIRTABLE', '2022-2024'], { half: 2 });
+    const spin = [0, 1, 2, 3].map(A.wheel); w.add(spin[0], 36, 9.75, { frames: spin, fps: 5, solid: [34, 7, 3, 3], z: 9.8 * T });
+    const flume = A.pix(16, 62); A.plank(flume, 2, 1, 12, 50, A.WOOD, true, 12); flume.box(5, 1, 6, 52, '#5f9fc0').box(3, 50, 2, 11, A.WOOD[1]).box(11, 50, 2, 11, A.WOOD[1]).outline(); w.add(flume.canvas(), 36, 7.3, { z: 7 * T, stream: true });
+    stop(A.greenhouse(), 41, 9.45, 'interns', 'Greenhouse: Internships', ['INTERNSHIPS', '2020-2022'], { half: 2.4 });
+    // School and projects
+    stop(A.things.bear(), 5, 16.6, 'school', 'Golden bear: Berkeley', ['BERKELEY', '2018-2021'], { shade: 16 });
+    const [a, b, c, d, e] = PROJECTS;
+    stop(A.things.boardgame(), a, 16.6, 'pandemic', 'Board game: Pandemic Web', ['PANDEMIC WEB'], { shade: 26 });
+    stop(A.things.moneytree(), b, 16.6, 'money', 'Money tree: Big Money', ['BIG MONEY'], { shade: 18, sway: true, fade: true });
+    stop(A.things.workbench(), c, 16.6, 'website', 'Workbench: Personal Website', ['THIS WEBSITE'], { shade: 22 });
+    stop(A.things.easel(), d, 16.6, 'art', 'Easel: Art Portfolio', ['ART PORTFOLIO'], { shade: 12 });
+    stop(A.things.mine(), e, 16.6, 'game', 'Boarded-up mine: Game (WIP)', ['GAME (WIP)'], { shade: 23 });
+    w.add(A.signpost(['WORK >', 'PROJECTS v']), 11.4, 15.9, { solid: [11, 15, 1, 1] });
+    // After work: volleyball, climbing and the pond
+    w.add(A.things.holds(), 14.6, 3.9, { flat: true, act: 'climb', label: 'Climb', spot: [14, 4] });
+    w.add(A.things.net(), 17, 25.8, { solid: [13, 25, 1, 1] }); w.block(19, 25); w.ball = [15.4, 24]; w.net = [13.9, 20.1, 25.5]; w.court = [12, 22.9, 22, 27.1];
+    w.add(A.things.dock(), 27.6, 26.4, { flat: true }); for (let x = 26; x < 30; x++) w.solid[25 * w.w + x] = 0;
+    for (const [x, y] of [[32, 24.6], [36.6, 27], [35.4, 24.4]]) w.add(A.things.lily(), x, y, { flat: true });
+    // A small vegetable patch, just for growing vegetables
+    w.block(3, 23, 5, 3); for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) w.add([A.crops.pumpkin, A.crops.berry, A.crops.sprout][j], 3.5 + i, 24.3 + j, { sway: true });
+    w.add(A.indoors.crate(), 18.6, 17.4, { box: true, solid: [18, 16, 1, 1] }); w.box = [18.6, 17.4];
+    for (const x of [18.5, 24.4, 30, 35.8]) { w.add(A.things.lamp(), x, 14.6, { solid: [Math.floor(x), 14, 1, 1] }); w.glow(x, 12.6, 62); }
+    for (const [x, y, k] of [[2.6, 22.6], [10.4, 23, '#d2574f'], [23.6, 23.2], [42.4, 23.4, '#f3bfcb'], [42.4, 15.6]]) w.add(A.bush(A.SEASONS.spring.leaf, Math.round(x), k), x, y, { solid: [Math.floor(x - .3), Math.floor(y - .2), 2, 1], sway: true });
+    woods(w, 'spring', [...edge(48, 35, 5, A.seeded(3)), [24, 27.4, 'other'], [10, 27.6]], 2);
+    w.glow(6, 8, 30); w.glow(11, 8, 30); w.glow(19.8, 7.8, 50); w.glow(41, 7.6, 46, [210, 255, 190]);
+    w.digs = [[8, 24, 'pumpkin'], [8, 25], [11, 17], [23, 17]]; w.naps = [[8, 13], [22, 13], [28, 25], [10, 17]];
     paintOutside(w, 'spring'); return w;
   };
 

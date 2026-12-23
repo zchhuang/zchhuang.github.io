@@ -35,8 +35,9 @@
   };
 
   // ---- Panels
+  const iconOf = id => Art.icons[world.icons?.[id] || id].canvas();
   const show = (title, icon, nodes, id) => {
-    $('#panel-title').textContent = title; const pic = $('#panel-icon'); pic.replaceChildren(); if (icon) { const c = Art.icons[icon].canvas(); pic.append(c); }
+    $('#panel-title').textContent = title; const pic = $('#panel-icon'); pic.replaceChildren(); if (icon) { pic.append(iconOf(icon)); }
     body.replaceChildren(...nodes); dialog.dataset.id = id || ''; me.path = null; keys.clear(); if (!dialog.open) dialog.showModal(); body.scrollTop = 0;
   };
   const open = id => {
@@ -59,7 +60,7 @@
     const ids = ['treat', ...ORDER.filter(id => world.things.some(t => t.id === id))];
     if (bar.childElementCount !== ids.length || bar.dataset.world !== world.name) {
       bar.dataset.world = world.name; bar.style.setProperty('--n', ids.length);
-      bar.replaceChildren(...ids.map(id => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.title = NAMES[id]; b.setAttribute('aria-label', NAMES[id]); b.append(Art.icons[id].canvas()); b.onclick = () => { screen.focus({ preventScroll: true }); id === 'treat' ? treat() : seen[world.name + id] ? open(id) : visit(world.things.find(t => t.id === id)); }; return b; }));
+      bar.replaceChildren(...ids.map(id => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.title = NAMES[id]; b.setAttribute('aria-label', NAMES[id]); b.append(iconOf(id)); b.onclick = () => { $('#hint').hidden = true; screen.focus({ preventScroll: true }); id === 'treat' ? treat() : seen[world.name + id] ? open(id) : visit(world.things.find(t => t.id === id)); }; return b; }));
     }
     for (const b of bar.children) b.classList.toggle('new', b.dataset.id !== 'treat' && !seen[world.name + b.dataset.id]);
   };
@@ -125,7 +126,7 @@
     if (d < 13 && b.z < 14 && me.moving) { const a = Math.atan2(b.y - me.y, b.x - me.x); b.vx = Math.cos(a) * 95; b.vy = Math.sin(a) * 70; b.vz = 125; }
     b.vz -= 260 * dt; b.z += b.vz * dt; if (b.z < 0) { b.z = 0; b.vz = Math.abs(b.vz) > 30 ? -b.vz * .62 : 0; b.vx *= .72; b.vy *= .72; }
     const nx = b.x + b.vx * dt, ny = b.y + b.vy * dt, [l, r, line] = world.net;
-    if (nx < 21.6 * T || nx > 31.6 * T) b.vx *= -1; else b.x = nx; if (ny < 15.2 * T || ny > 20.2 * T || (nx > l * T && nx < r * T && (b.y - line * T) * (ny - line * T) < 0 && b.z < 34)) b.vy *= -.7; else b.y = ny; b.spin += (b.vx + b.vy) * dt;
+    if (nx < world.court[0] * T || nx > world.court[2] * T) b.vx *= -1; else b.x = nx; if (ny < world.court[1] * T || ny > world.court[3] * T || (nx > l * T && nx < r * T && (b.y - line * T) * (ny - line * T) < 0 && b.z < 34)) b.vy *= -.7; else b.y = ny; b.spin += (b.vx + b.vy) * dt;
   };
 
   // ---- Drawing
@@ -156,11 +157,12 @@
       } else if (o.bird) { const b = o.bird, a = sprite('bird' + (b.go ? Math.floor(t * 8) % 2 : 0), () => Art.things.chicken(b.go ? Math.floor(t * 8) % 2 : 0)); oval(Math.round(b.x), Math.round(b.y), 5); ctx.save(); ctx.translate(Math.round(b.x), Math.round(b.y)); if (b.flip) ctx.scale(-1, 1); ctx.drawImage(a, -8, -15 + (b.peck ? 1 : 0)); ctx.restore(); }
       else if (o.ball) { const b = o.ball; oval(Math.round(b.x), Math.round(b.y), 5); ctx.drawImage(sprite('ball', Art.things.ball), Math.round(b.x - 6), Math.round(b.y - 11 - b.z)); }
       else {
-        const a = o.art, x = Math.round(o.x - a.width / 2), y = Math.round(o.y - a.height); if (o.shade) oval(Math.round(o.x), Math.round(o.y - 2), o.shade);
+        const a = o.frames && !still ? o.frames[Math.floor(t * o.fps) % o.frames.length] : o.art, x = Math.round(o.x - a.width / 2), y = Math.round(o.y - a.height); if (o.shade) oval(Math.round(o.x), Math.round(o.y - 2), o.shade);
         // Trees go see-through when you stand behind them.
         const hides = o.fade && me.y < o.y && me.y > o.y - 66 && Math.abs(me.x - o.x) < 24; if (hides) ctx.globalAlpha = .45;
         if (o.sway && !still) { const s = Math.round(Math.sin(t * 1.4 + o.x * .03 + o.y * .02) * 1.1), cut = Math.floor(a.height * .5); ctx.drawImage(a, 0, cut, a.width, a.height - cut, x, y + cut, a.width, a.height - cut); ctx.drawImage(a, 0, 0, a.width, cut, x + s, y, a.width, cut); } else ctx.drawImage(a, x, y);
         ctx.globalAlpha = 1;
+        if (o.stream) for (let i = 0; i < 7; i++) { ctx.fillStyle = i % 2 ? '#cfeaf2' : '#8cc8dc'; ctx.fillRect(x + 6 + (i * 5) % 4, y + 2 + Math.floor((t * 34 + i * 8) % 48), 1, 4); }
         if (o.fire) for (let i = 0; i < 16; i++) { const k = (t * 1.3 + i * .61) % 1, h = Math.sin(i * 5.1) * 9 * (1 - k * .8); ctx.fillStyle = k < .3 ? '#fff0a6' : k < .6 ? '#f8b043' : '#dc5f2c'; const s = Math.round(5 * (1 - k)) + 1; ctx.fillRect(Math.round(o.x + h - s / 2), Math.round(o.y - 9 - k * 19), s, s); }
         if (o.box && yuumi.boxed) { ctx.drawImage(a, 0, 12, a.width, a.height - 12, x, y + 12, a.width, a.height - 12); }
       }
@@ -176,7 +178,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(shade, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.translate(-X, -Y);
     }
     // A small mark over anything nobody has looked at yet
-    for (const o of world.things) if (o.id && !seen[world.name + o.id] && sees(o)) { const y = o.y - o.art.height + (o.tip || 0) - 15 + Math.round(Math.sin(t * 3 + o.x) * 1.5); ctx.drawImage(sprite('mark', Art.mark), Math.round(o.x - 6), Math.round(y)); }
+    if (!world.quiet) for (const o of world.things) if (o.id && !seen[world.name + o.id] && sees(o)) { const y = o.y - o.art.height + (o.tip || 0) - 15 + Math.round(Math.sin(t * 3 + o.x) * 1.5); ctx.drawImage(sprite('mark', Art.mark), Math.round(o.x - 6), Math.round(y)); }
   };
   const words = (el, x, y) => { const s = screen.getBoundingClientRect().width / VW, w = el.offsetWidth / 2; el.style.transform = `translate(${Math.round(clamp((x - cam.x) * s - w, 6, innerWidth - w * 2 - 6))}px,${Math.round(Math.max(64, (y - cam.y) * s - el.offsetHeight))}px)`; };
 
@@ -190,7 +192,7 @@
   const look = (dt, snap) => {
     const wide = world.w * T, high = world.h * T, over = Math.round(76 * dpr / Z), top = Math.round(56 * dpr / Z); // room to scroll out from under the bars
     const aim = (p, size, view, a, b) => size + a + b <= view ? (size - view) / 2 : clamp(p - view / 2, -a, size - view + b);
-    const x = aim(me.x, wide, VW, 0, 0), y = aim(me.y - 12, high, VH, world.indoor ? top : 0, world.indoor ? over : 0), k = snap ? 1 : 1 - Math.exp(-dt * 7); cam.x += (x - cam.x) * k; cam.y += (y - cam.y) * k;
+    const x = aim(me.x, wide, VW, 0, 0), y = aim(me.y - (world.quiet ? 2 : 12), high, VH, world.indoor ? top : 0, world.indoor ? over : 0), k = snap ? 1 : 1 - Math.exp(-dt * 7); cam.x += (x - cam.x) * k; cam.y += (y - cam.y) * k;
   };
   const step = dt => { time += dt; clock = (clock + dt / 42) % 24; walk(dt); kick(dt); yuumi.update(dt); tidy(dt); look(dt); hush -= dt; };
   const labels = () => {
@@ -202,7 +204,7 @@
 
   const size = () => {
     dpr = devicePixelRatio || 1; const w = innerWidth, h = innerHeight, mw = world.w * T, mh = world.h * T;
-    let z = Math.max(2, Math.min(w / 420, h / 236)); if (!world.indoor) z = Math.max(z, w / mw, h / mh); Z = Math.max(1, Math.round(z * dpr)); if (!world.indoor) while (w * dpr / Z > mw || h * dpr / Z > mh) Z++;
+    let z = Math.max(2, Math.min(w / 430, h / (world.quiet ? 268 : 236))); if (!world.indoor) z = Math.max(z, w / mw, h / mh); Z = Math.max(1, Math.round(z * dpr)); if (!world.indoor) while (w * dpr / Z > mw || h * dpr / Z > mh) Z++;
     VW = Math.ceil(w * dpr / Z); VH = Math.ceil(h * dpr / Z); screen.width = shade.width = VW; screen.height = shade.height = VH; screen.style.width = VW * Z / dpr + 'px'; screen.style.height = VH * Z / dpr + 'px'; look(0, true);
   };
 
@@ -230,6 +232,7 @@
   $('#all').onclick = readAll; $('#list').onclick = list; $('#clock').onclick = () => { clock = (clock + 3) % 24; screen.focus({ preventScroll: true }); };
   addEventListener('hashchange', () => { if (dialog.open) dialog.close(); enter(location.hash.slice(1)); }); addEventListener('resize', size);
   if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = 'Tap anything to walk over and take a look.';
+  setTimeout(() => { $('#hint').hidden = true; }, 8000);
   document.body.classList.add('playing'); enter(location.hash.slice(1) || 'farm'); requestAnimationFrame(frame);
   // For testing: move time by hand.
   window.farmland = { get me() { return me; }, get yuumi() { return yuumi; }, get game() { return game; }, get world() { return world; }, visit: id => visit(world.things.find(t => t.id === id || t.act === id)), pause: () => cancelAnimationFrame(running), run: s => { for (let i = 0; i < s * 60 && !dialog.open; i++) step(1 / 60); draw(time); labels(); }, seek: (x, y) => { me.x = x * T; me.y = y * T; look(0, true); draw(time); }, set clock(h) { clock = h; }, route };
