@@ -13,11 +13,23 @@
 .catland .says{font:500 14px/1 'Roboto Mono',monospace;color:#2b2b2b;background:#fff;padding:5px 8px;border-radius:4px;opacity:0;transition:opacity .2s;white-space:nowrap}
 .catland .says.on{opacity:1}
 html.stolen,html.stolen *{cursor:none!important}
-.letter{display:inline-block;position:relative;white-space:pre}
-.letter.loose{z-index:890}
 @media(max-width:767px){.todo{width:100%;margin-bottom:-20px}}
 .todo .count{font:500 12px 'Roboto Mono',monospace;color:#6b6b6b}
 .todo .bag{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0 2px;padding:10px 0 4px;border-top:1px solid #d9d9d9;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .todo .bag:active{cursor:grabbing}
 .todo .bag canvas,.treat{image-rendering:pixelated;flex:none}
 .catland .treat{z-index:3}
+.catland .yuumi{z-index:2}
+.catland .toy{pointer-events:auto;cursor:pointer}
+.catland .throws{touch-action:none;cursor:grab}
+.catland .throws:active{cursor:grabbing}
+.catland .held{z-index:4}
+.catland .says{z-index:5}
+.catland .threads{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;fill:none;z-index:1}
+.dirt{position:absolute;left:0;top:0;background:#5a392c;z-index:1}
+.toys{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px;padding:40px 15px 0}
+.toys button{background:none;border:0;padding:0}
+.toys button:focus-visible{outline:2px solid #303f9f;outline-offset:4px}
+@media(min-width:992px){.toys{margin-top:-172px;width:calc(100% - 300px);padding:0 0 0 15px;gap:10px}}
+@media(min-width:1200px){.toys{gap:22px}}
+.toys:empty{display:none}

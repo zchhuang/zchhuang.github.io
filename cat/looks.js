@@ -162,5 +162,5 @@ const Yuumi = (() => {
     t = Math.floor(t * LOOK.fps) / LOOK.fps;
     sprite(ctx, bones({ ...cat, wiggle: Math.round(cat.wiggle / unit) * unit, step: Math.floor(cat.step * 8) / 8 }, t), cat, unit);
   };
-  return { POSES, draw, dotOf, picture, arrow, mix, clamp };
+  return { POSES, FACE, draw, dotOf, picture, arrow, mix, clamp };
 })();

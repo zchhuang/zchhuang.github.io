@@ -1,4 +1,4 @@
-// Yuumi lives on this page. She steals the pointer, naps on things, pushes letters off and grows when she is fed.
+// Yuumi lives on this page. She steals the pointer, digs up the plant, plays with her toys and grows when she is fed.
 // The pointer always comes back: after a few seconds, on a click or key press, or if you tug hard enough.
 {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,7 +18,7 @@
   const boxOf = el => { const b = el.getBoundingClientRect(); return { l: b.left + scrollX, r: b.right + scrollX, t: b.top + scrollY, b: b.bottom + scrollY }; };
   const inside = ([x, y]) => { const v = view(), s = yuumi.size; return [clamp(x, 60 * s, v.r - 60 * s), clamp(y, v.t + Math.min(95 * s, innerHeight * .6), v.b - 14)]; };
   const visible = b => { const v = view(); return b.t > v.t + 95 && b.t < v.b - 20 && b.r - b.l > 60; };
-  const busy = el => !!(el && el.closest && el.closest('a, button, input, textarea, select, label'));
+  const busy = el => !!(el && el.closest && el.closest('a, button, input, textarea, select, label, .toy'));
 
   const { POSES, draw, dotOf, picture, arrow: drawArrow } = Yuumi;
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
@@ -31,7 +31,7 @@
     constructor() {
       Object.assign(this, { x: 0, y: 0, z: 0, vx: 0, vy: 0, dir: -1, face: -1, step: 0, pose: 'stand', now: { ...POSES.stand }, blink: rand(-3, 0), paw: null, wiggle: 0, look: [0, 0], loot: null, air: false, mood: '', mind: null, order: null, purring: 0, treats: 0, fat: 0, size: BASE });
       this.canvas = document.createElement('canvas'); this.words = document.createElement('span');
-      this.words.className = 'says';
+      this.words.className = 'says'; this.canvas.className = 'yuumi';
       this.ctx = this.canvas.getContext('2d');
       land.append(this.canvas, this.words);
       this.weigh(Math.floor(clamp(Number(store.get('yuumi-treats')) || 0, 0, FULL) / 2)); // she slims down between visits
@@ -42,7 +42,7 @@
       this.canvas.width = this.canvas.height = this.room * dpr; this.canvas.style.width = this.canvas.style.height = this.room + 'px';
     }
     say(words, ms = 1100) { this.words.textContent = words; this.words.classList.add('on'); clearTimeout(this.hush); this.hush = setTimeout(() => this.words.classList.remove('on'), ms); }
-    act(what) { this.mind = what; this.mood = ''; this.paw = null; this.wiggle = 0; this.air = false; this.vx = this.vy = 0; }
+    act(what) { if (this.inBox) this.inBox(); this.mind = what; this.mood = ''; this.paw = null; this.wiggle = 0; this.air = false; this.vx = this.vy = 0; }
     turn(x) { if (Math.abs(x - this.x) > 4) this.dir = x > this.x ? 1 : -1; }
     mouth() { return [this.x + (this.now.x + 11) * this.size * this.dir, this.y - this.z + (this.now.y + 9) * this.size]; }
     under([x, y]) { return Math.abs(x - this.x) < 48 * this.size && y > this.y - this.z - 84 * this.size && y < this.y + 6; }
@@ -59,6 +59,7 @@
 
     frame(now, dt) {
       const t = now / 1000;
+      if (this.gone) return;
       if (!this.mind || this.mind.next().done) this.act(life(this));
       this.x += this.vx * dt; this.y += this.vy * dt;
       const pace = Math.hypot(this.vx, this.vy);
@@ -105,7 +106,7 @@
   const caught = () => { giveBack(); yuumi.act(sulk(yuumi, 'fine.')); };
 
   let strokes = 0, side = 0, touched = null, swallow = false;
-  const under = at => !out && !still && yuumi.under(at) ? yuumi : null;
+  const under = at => !out && !still && !yuumi.inBox && yuumi.under(at) ? yuumi : null;
   const pet = (cat, ms) => {
     cat.purring = performance.now() + ms;
     if (cat.mood !== 'pet' && !cat.air) cat.act(petted(cat));
@@ -145,8 +146,8 @@
   // ---- The to-do list
   // A job is done once it has happened `goal` times. Finishing a page turns to the next.
   const list = document.querySelector('.todo'), PAGES = [
-    { steal: [mouse ? 'steal a cursor' : 'catch a finger'], knock: ['knock something over'], nap: ['nap on something important'], pet: ['get petted'], treat: ['eat a treat'] },
-    { steal: [mouse ? 'steal three cursors' : 'catch three fingers', 3], knock: ['knock over three things', 3], treat: ['eat ten treats', 10], big: ['get enormous', FULL] },
+    { steal: [mouse ? 'steal a cursor' : 'catch a finger'], dig: ['dig up the plant'], play: ['play with a toy'], pad: ['sit on the controller'], pet: ['get petted'], treat: ['eat a treat'] },
+    { steal: [mouse ? 'steal three cursors' : 'catch three fingers', 3], mouse: ['catch the mouse'], bat: ['bat the volleyball five times', 5], box: ['sit in the box'], treat: ['eat ten treats', 10], big: ['get enormous', FULL] },
   ];
   let writeList = () => {}, page = 0, jobs = {};
   const showCount = job => { job.count.textContent = job.goal > 1 && !job.done ? ` ${Math.min(job.n, job.goal)}/${job.goal}` : ''; };
@@ -283,7 +284,7 @@
 
   // Stand so that the mouth, not the middle of the cat, reaches a point.
   const reach = (cat, [x, y], way) => [x - way * (POSES.leap.x + 11) * cat.size, y - (POSES.leap.y + 9) * cat.size];
-  const guarded = () => held || !ptr.seen || ptr.down || busy(ptr.on); // never while something is being pressed
+  const guarded = () => held || wand.on || !ptr.seen || ptr.down || busy(ptr.on); // never while something is being pressed
   function* heist(cat) {
     cat.mood = 'heist';
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -328,57 +329,6 @@
     giveBack(); cat.say(pick(['mrrp.', 'boring now.', 'thanks.'])); yield* wait(1300);
   }
 
-  // Push the last letter of a heading off its line, checking that you are watching.
-  const split = el => {
-    const done = el.querySelector('.letter');
-    if (done) return done;
-    const text = el.textContent.replace(/\s+/g, ' ').trim(), whole = document.createElement('span'), shown = document.createElement('span'), last = document.createElement('span');
-    whole.className = 'sr-only'; whole.textContent = text;
-    last.className = 'letter'; last.textContent = text.slice(-1);
-    shown.setAttribute('aria-hidden', 'true'); shown.append(text.slice(0, -1), last);
-    el.replaceChildren(whole, shown);
-    return last;
-  };
-  function* knock(cat) {
-    const spots = [...document.querySelectorAll('.section-title h2, .timeline h4, .education h4, .service-thumb h4')].filter(el => {
-      const b = boxOf(el), v = view();
-      return b.t > v.t + 60 && b.b < v.b - 20 && getComputedStyle(el).visibility !== 'hidden' && el.textContent.trim() && (!el.childElementCount || el.querySelector('.letter:not(.loose)'));
-    });
-    if (!spots.length) return false;
-    cat.mood = 'knock';
-    const letter = split(pick(spots)), b = boxOf(letter);
-    yield* go(cat, [Math.min(b.r + 46 * cat.size, view().r - 40), b.b - 2], 200);
-    cat.dir = -1; cat.pose = 'stand'; yield* wait(350);
-    letter.classList.add('loose');
-    let gone = false;
-    try {
-      let at = 0;
-      for (const push of [2, 5, 0]) {
-        for (const start = clock, ms = 240; clock < start + ms;) {
-          const k = clamp((clock - start) / ms, 0, 1), hit = Math.sin(k * Math.PI), d = mix(at, push || at, k);
-          cat.paw = [mix(30, 47, hit), mix(-6, -15, hit)];
-          letter.style.transform = `translateX(${-d}px) rotate(${-d * 3}deg)`;
-          yield;
-        }
-        at = push; cat.paw = null;
-        if (push) yield* wait(push > 3 ? 1000 : 550); // look at the audience
-      }
-      gone = true;
-    } finally { letter.style.transform = ''; if (!gone) letter.classList.remove('loose'); }
-    const fall = view().b - b.t + 60, sway = rand(-60, -15);
-    letter.animate([
-      { transform: 'translateX(-5px) rotate(-15deg)', easing: 'cubic-bezier(.3,0,.8,.5)' },
-      { transform: `translate(${sway * .4}px,${fall * .3}px) rotate(-80deg)`, offset: .45, easing: 'cubic-bezier(.4,.3,.9,.8)' },
-      { transform: `translate(${sway}px,${fall}px) rotate(-260deg)` }], { duration: 850, fill: 'forwards' }).finished.then(async fell => {
-      tick('knock');
-      await new Promise(done => setTimeout(done, 5000));
-      fell.cancel();
-      await letter.animate([{ transform: 'translateY(-14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 350, easing: 'ease-out' }).finished;
-      letter.classList.remove('loose');
-    });
-    yield* wait(1000); cat.pose = 'sit'; yield* wait(1100);
-    return true;
-  }
   function* nap(cat, long) {
     const spots = [...document.querySelectorAll('.education, .timeline .timeline-content, .service-thumb, .btn-custom')].map(boxOf).filter(visible);
     if (!spots.length) return false;
@@ -388,15 +338,255 @@
     cat.pose = 'crouch'; cat.turn(x); yield* wait(350);
     yield* leap(cat, () => [x, b.t + 1], 380, 52);
     cat.pose = 'loaf'; yield* wait(1500);
-    cat.pose = 'sleep'; tick('nap');
+    cat.pose = 'sleep';
     let z = clock + 700;
     for (const end = clock + long; clock < end;) { if (clock > z) { cat.say('z'.repeat(1 + Math.floor(rand(0, 3))), 900); z = clock + 2300; } yield; }
     cat.pose = 'loaf'; yield* wait(700);
     return true;
   }
+  // ---- Her things. Each has a home in the row under the page's introduction, where a button stands for it. The picture floats above the page.
+  const DOT = dotOf(BASE), toys = {}, dirt = [];
+  const ROW = [['plant', 'Plant'], ['box', 'Cardboard box'], ['yarn', 'Ball of yarn'], ['windUp', 'Wind-up mouse'], ['wand', 'Feather wand'], ['ball', 'Volleyball'], ['pad', 'Game controller']];
+  const ROLLS = { ball: { bounce: .72, slow: 1.1 }, yarn: { bounce: .45, slow: 1.7 }, windUp: { bounce: .25, slow: 3 } };
+  let lastDig = -1e9;
+  const at = toy => [toy.hx + toy.dx, toy.hy + toy.dy];
+  const inView = toy => { const [x, y] = at(toy), v = view(); return y > v.t + 110 && y < v.b - 6 && x > 0 && x < v.r; };
+  const showToy = (toy, state) => { if (toy.state === state) return; toy.state = state; const art = Things[toy.name][state]; Things.paint(toy.el, art, DOT); toy.w = art[0].length * DOT; toy.h = art.length * DOT; };
+  const free = () => !out && !stolen && !held && !yuumi.air && !['eat', 'beg'].includes(yuumi.mood);
+  const call = what => { if (free()) { yuumi.z = 0; yuumi.act(what); } };
+  const settle = () => { for (const toy of Object.values(toys)) { const b = boxOf(toy.home); toy.hx = (b.l + b.r) / 2; toy.hy = b.b; } };
+  const fling = (toy, vx, vy, vz) => Object.assign(toy, { vx, vy, vz, moving: true, z: Math.max(toy.z, 1), idle: clock });
+
+  // A line that keeps to the grid, for the yarn and the wand's string.
+  const threads = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  threads.classList.add('threads'); land.append(threads);
+  const thread = (colour, width) => { const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('stroke', colour); path.setAttribute('stroke-width', width); threads.append(path); return path; };
+  const stepped = points => points.map(([x, y], i) => { const q = v => Math.round(v / DOT) * DOT; return i ? `H${q(x)}V${q(y)}` : `M${q(x)} ${q(y)}`; }).join('');
+  const strand = thread('#d2574f', DOT), string = thread('#6b4238', 2);
+  let trail = [];
+
+  // ---- The wand. You hold it; the feather swings from its tip.
+  const wand = { on: false, x: 0, y: 0, fx: 0, fy: 0, vx: 0, vy: 0, until: 0, auto: false, caught: 0 };
+  const pickUp = auto => {
+    if (wand.on) return putDown();
+    const [x, y] = at(toys.wand);
+    Object.assign(wand, { on: true, auto, x, y: y - 40, fx: x + 60, fy: y - 60, vx: 0, vy: 0, until: clock + (auto ? 7000 : 40000), caught: 0 });
+    toys.wand.el.style.visibility = 'hidden'; wand.stick.style.display = wand.feather.style.display = '';
+    call(chaseFeather(yuumi));
+  };
+  const putDown = () => { wand.on = false; toys.wand.el.style.visibility = ''; wand.stick.style.display = wand.feather.style.display = 'none'; string.setAttribute('d', ''); };
+  const moveWand = () => {
+    if (!wand.on) return;
+    if (clock > wand.until || out || (!wand.auto && !ptr.seen)) { putDown(); return; }
+    if (wand.auto) { const [x, y] = at(toys.wand), t = clock / 1000; wand.x = clamp(x + Math.sin(t * 1.7) * 110, 30, view().r - 130); wand.y = y - 40 + Math.sin(t * 2.9) * 34; } else [wand.x, wand.y] = real();
+    const flipped = wand.x > view().r - 150, reach = 17 * DOT, tip = [wand.x + (flipped ? -reach : reach), wand.y - reach];
+    if (wand.caught > clock) [wand.fx, wand.fy] = yuumi.mouth(); else { // a weight on a string
+      wand.vy += 1500 * dt; wand.vx *= Math.exp(-dt * 1.4); wand.vy *= Math.exp(-dt * 1.4);
+      let x = wand.fx + wand.vx * dt, y = wand.fy + wand.vy * dt;
+      const dx = x - tip[0], dy = y - tip[1], d = Math.hypot(dx, dy) || 1, long = 24 * DOT;
+      if (d > long) { x = tip[0] + dx / d * long; y = tip[1] + dy / d * long; }
+      if (dt) { wand.vx = clamp((x - wand.fx) / dt, -1600, 1600); wand.vy = clamp((y - wand.fy) / dt, -1600, 1600); }
+      wand.fx = x; wand.fy = y;
+    }
+    const sway = [(tip[0] + wand.fx) / 2 + clamp(wand.vx * .03, -20, 20), (tip[1] + wand.fy) / 2 + 8];
+    string.setAttribute('d', `M${tip}Q${sway} ${wand.fx} ${wand.fy}`);
+    if (wand.flipped !== flipped) { wand.flipped = flipped; Things.paint(wand.stick, Things.stick[flipped ? 1 : 0], DOT); }
+    wand.stick.style.transform = `translate(${wand.x - (flipped ? 19 * DOT : DOT)}px,${wand.y - 18 * DOT}px)`;
+    wand.feather.style.transform = `translate(${wand.fx - 4.5 * DOT}px,${wand.fy}px) rotate(${clamp(-wand.vx / 900, -.9, .9)}rad)`;
+  };
+  function* chaseFeather(cat) {
+    cat.mood = 'wand';
+    while (wand.on) {
+      const spot = () => inside([wand.fx + (cat.x < wand.fx ? -1 : 1) * 70 * cat.size, wand.fy + 50 * cat.size]);
+      yield* go(cat, spot, 400, 40);
+      yield* ready(cat, () => wand.fx, 420);
+      if (!wand.on) break;
+      const way = cat.dir, aim = reach(cat, [wand.fx, wand.fy + 14], way);
+      yield* leap(cat, () => aim, 300, 30);
+      const m = cat.mouth();
+      if (wand.on && Math.hypot(m[0] - wand.fx, m[1] - wand.fy) < 62 * cat.size) { wand.caught = clock + 900; tick('play'); cat.pose = 'tug'; cat.say(pick(['got it.', 'mine.', 'mrrp!'])); yield* wait(950); wand.vx = 0; wand.vy = 0; } else { cat.pose = 'sit'; yield* wait(260); }
+    }
+    cat.pose = 'sit'; yield* wait(700); cat.pose = 'groom'; yield* wait(1300);
+  }
+
+  // ---- Rolling and throwing
+  let settled = 0;
+  const moveToys = () => {
+    const v = view();
+    if (clock > settled) { settled = clock + 300; settle(); } // the page can shift as it loads or is resized
+    for (const toy of Object.values(toys)) {
+      const rolls = ROLLS[toy.name];
+      if (toy.moving) {
+        let [x, y] = at(toy);
+        if (toy.running > clock) { // the wind-up mouse steers itself
+          if (clock > toy.swerve) { toy.swerve = clock + rand(350, 900); const a = rand(0, 7); toy.tx = Math.cos(a) * 300; toy.ty = Math.sin(a) * 170; }
+          toy.vx = mix(toy.vx, toy.tx, dt * 5); toy.vy = mix(toy.vy, toy.ty, dt * 5);
+        } else { const slow = Math.exp(-dt * rolls.slow); toy.vx *= slow; toy.vy *= slow; }
+        x += toy.vx * dt; y += toy.vy * dt;
+        const edge = toy.w / 2 + 4;
+        if (x < edge || x > v.r - edge) { x = clamp(x, edge, v.r - edge); toy.vx *= -.8; toy.tx *= -1; }
+        if (y < v.t + 70 || y > v.b - 10) { y = clamp(y, v.t + 70, v.b - 10); toy.vy *= -.7; toy.ty *= -1; }
+        toy.vz -= 1000 * dt; toy.z += toy.vz * dt;
+        if (toy.z <= 0) { toy.z = 0; toy.vz = toy.vz < -110 ? toy.vz * -rolls.bounce : 0; }
+        toy.dx = x - toy.hx; toy.dy = y - toy.hy; toy.idle = clock;
+        toy.far += Math.hypot(toy.vx, toy.vy) * dt * Math.sign(toy.vx || 1);
+        if (toy.name === 'windUp') { if (Math.abs(toy.vx) > 20) showToy(toy, toy.vx < 0 ? 1 : 0); } else showToy(toy, ((Math.floor(toy.far / 24) % 4) + 4) % 4);
+        if (!toy.z && !toy.vz && Math.hypot(toy.vx, toy.vy) < 14 && !(toy.running > clock)) { toy.moving = false; toy.vx = toy.vy = 0; }
+      }
+      // Left lying about for a while, a toy goes back where it lives.
+      if (rolls && !toy.moving && !toy.grip && (toy.dx || toy.dy) && clock - toy.idle > 25000 && yuumi.toy !== toy) { toy.dx = toy.dy = 0; showToy(toy, 0); toy.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'steps(4)' }); if (toy.name === 'yarn') trail = []; }
+      if (toy.name === 'plant' && toy.state && clock - lastDig > 50000) tidy();
+      const [x, y] = at(toy), q = n => Math.round(n / DOT) * DOT;
+      toy.el.style.transform = `translate(${q(x - toy.w / 2)}px,${q(y - toy.h - toy.z)}px)`;
+      toy.el.style.zIndex = y > yuumi.y + 3 && !(toy.name === 'box' && yuumi.z) ? 3 : 1;
+    }
+    const [x, y] = at(toys.yarn), end = trail.at(-1);
+    if ((toys.yarn.dx || toys.yarn.dy) && (!end || Math.hypot(end[0] - x, end[1] - y) > 14)) { if (!trail.length) trail.push([toys.yarn.hx, toys.yarn.hy - DOT]); trail.push([x, y - DOT]); if (trail.length > 160) trail.splice(1, 1); }
+    strand.setAttribute('d', trail.length > 1 ? stepped(trail) : '');
+    for (const bit of dirt) {
+      if (bit.down) continue;
+      bit.x += bit.vx * dt; bit.vz -= 900 * dt; bit.z += bit.vz * dt;
+      if (bit.z <= 0) { bit.z = 0; bit.down = true; }
+      bit.el.style.transform = `translate(${Math.round(bit.x / DOT) * DOT}px,${Math.round((bit.y - bit.z) / DOT) * DOT}px)`;
+    }
+  };
+  const windUp = () => { const toy = toys.windUp; fling(toy, 200, 0, 120); toy.running = clock + 7000; toy.swerve = 0; };
+
+  // ---- What she does with them
+  const beside = (cat, toy, gap) => { const [x, y] = at(toy), way = cat.x < x ? -1 : 1; return inside([x + way * gap * cat.size, y + 3]); };
+  function* play(cat, toy) {
+    cat.mood = 'play'; cat.toy = toy;
+    for (let round = 0; round < 4 && inView(toy) && !toy.grip; round++) {
+      yield* go(cat, () => beside(cat, toy, 85), 390, 16);
+      yield* ready(cat, () => at(toy)[0], round ? 380 : 700);
+      if (toy.grip) break;
+      const way = cat.dir;
+      yield* leap(cat, () => { const [x, y] = at(toy); return inside([x - way * 40 * cat.size, y + 3]); }, 240, 26);
+      if (Math.abs(at(toy)[0] - cat.x) > 95 * cat.size) continue; // it rolled away from her
+      cat.pose = 'stand'; cat.paw = [48, -14];
+      fling(toy, way * rand(330, 680), rand(-190, 150), rand(150, 330)); tick('play'); if (toy.name === 'ball') tick('bat');
+      yield* wait(200); cat.paw = null;
+      for (const end = clock + 900; clock < end && toy.moving;) { cat.pose = 'crouch'; cat.turn(at(toy)[0]); yield; }
+    }
+    cat.toy = null; cat.pose = 'sit'; yield* wait(700); cat.pose = 'groom'; yield* wait(1100);
+  }
+  function* hunt(cat) {
+    const toy = toys.windUp;
+    cat.mood = 'play'; cat.toy = toy; yield* ready(cat, () => at(toy)[0], 500);
+    for (let tries = 0; tries < 12 && inView(toy) && !toy.grip; tries++) {
+      yield* go(cat, () => beside(cat, toy, 60), 440, 34);
+      const way = cat.x < at(toy)[0] ? 1 : -1;
+      yield* leap(cat, () => { const [x, y] = at(toy); return inside([x - way * 36 * cat.size, y + 3]); }, 230, 24);
+      if (Math.abs(at(toy)[0] - cat.x) > 80 * cat.size) continue;
+      // Caught. She carries it over and leaves it for you.
+      toy.running = 0; toy.moving = false; toy.vx = toy.vy = 0; tick('mouse'); tick('play'); cat.say('got it.');
+      const carry = () => { const m = cat.mouth(); toy.dx = m[0] + cat.dir * 16 - toy.hx; toy.dy = cat.y + 4 - toy.hy; toy.z = Math.max(0, cat.y - m[1] - 26); toy.idle = clock; showToy(toy, cat.dir < 0 ? 1 : 0); };
+      const gift = go(cat, () => ptr.seen && mouse ? inside([real()[0] - 70 * cat.size, real()[1] + 60]) : clearNear, 130, 14), clearNear = clearSpot();
+      cat.pose = 'sit'; for (const end = clock + 600; clock < end;) { carry(); yield; }
+      for (const end = clock + 4500; clock < end && !gift.next().done;) { carry(); yield; }
+      cat.vx = cat.vy = 0; toy.z = 0; cat.pose = 'sit'; cat.say('for you.', 1500); yield* wait(1600);
+      break;
+    }
+    cat.toy = null;
+  }
+  function* dig(cat) {
+    const toy = toys.plant;
+    if (toy.state) tidy();
+    lastDig = clock; cat.mood = 'dig'; yield* go(cat, () => beside(cat, toy, 70), 320);
+    cat.turn(toy.hx); cat.pose = 'stand'; yield* wait(400);
+    const way = cat.dir; let next = 0;
+    for (const start = clock; clock < start + 2600;) {
+      const t = (clock - start) / 1000;
+      cat.paw = [52 + Math.sin(t * 24) * 7, -34 + Math.cos(t * 24) * 7]; cat.wiggle = Math.sin(t * 24) * 1.5;
+      if (clock > next) {
+        next = clock + 95; const el = document.createElement('i'); el.className = 'dirt'; el.style.width = el.style.height = DOT * pick([1, 1, 2]) + 'px'; land.append(el);
+        dirt.push({ el, x: toy.hx - way * 14, y: toy.hy + rand(-8, 8), z: 44, vx: -way * rand(40, 260), vz: rand(120, 330), down: false });
+      }
+      if (t > 1.1) showToy(toy, 1);
+      yield;
+    }
+    cat.paw = null; cat.wiggle = 0; lastDig = clock; tick('dig');
+    cat.pose = 'sit'; cat.turn(ptr.seen ? real()[0] : cat.x - way * 50); yield* wait(500);
+    cat.say(pick(['wasn’t me.', '…', 'it was like that.', 'gardening.']), 1700); yield* wait(1900);
+  }
+  const tidy = () => { showToy(toys.plant, 0); for (const bit of dirt.splice(0)) bit.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'steps(4)' }).finished.then(() => bit.el.remove()); };
+  function* sitOnPad(cat) {
+    const toy = toys.pad;
+    cat.mood = 'pad'; yield* go(cat, () => beside(cat, toy, 80), 320); cat.pose = 'crouch'; cat.turn(toy.hx); yield* wait(300);
+    yield* leap(cat, () => [toy.hx, toy.hy + 4], 280, 32);
+    cat.pose = 'loaf'; tick('pad');
+    const words = ['beep', '↑↑↓↓', '←→←→', 'B A', 'player 2 has joined']; // she knows the code
+    for (const word of words) { yield* wait(900); cat.say(word, 800); toy.el.animate([{ translate: '0 0' }, { translate: `0 ${DOT}px` }, { translate: '0 0' }], { duration: 160, easing: 'steps(2)' }); }
+    yield* wait(1600);
+  }
+  function* sitInBox(cat) {
+    const toy = toys.box, high = 13 * DOT;
+    cat.mood = 'box'; yield* go(cat, () => beside(cat, toy, 105), 320); yield* ready(cat, toy.hx, 700);
+    tick('box');
+    if (cat.treats >= 9) { // she does not fit any more, which does not stop her
+      yield* leap(cat, () => [toy.hx, toy.hy + 4], 340, 70);
+      cat.pose = 'loaf'; for (const end = clock + 5200; clock < end;) { cat.z = high; if (end - clock > 4100) cat.say('it shrank.', 1600); yield; }
+      cat.z = 0; return;
+    }
+    yield* leap(cat, () => [toy.hx, toy.hy + 2], 340, 78);
+    cat.canvas.style.visibility = 'hidden'; showToy(toy, 1);
+    cat.inBox = () => { cat.inBox = null; cat.canvas.style.visibility = ''; showToy(toy, 0); };
+    cat.peek = clock + 900;
+    for (const end = clock + rand(8000, 12000); clock < end;) {
+      showToy(toy, clock < cat.peek ? 1 : end - clock < 4500 ? 3 : clock % 3400 < 140 ? 3 : 2);
+      // A pointer resting nearby is too good to pass up.
+      if (mouse && clock > nextHeist && !guarded() && clock - ptr.typed > 4000 && Math.hypot(real()[0] - toy.hx, real()[1] - toy.hy) < 230) break;
+      yield;
+    }
+    cat.inBox();
+    const side = toy.hx > view().r / 2 ? -1 : 1;
+    yield* leap(cat, () => inside([toy.hx + side * 95 * cat.size, toy.hy + 12]), 320, 60);
+  }
+  const ORDERS = { dig, pad: sitOnPad, box: sitInBox, play: cat => play(cat, pick([toys.ball, toys.yarn])), bat: cat => play(cat, toys.ball), mouse: cat => { windUp(); return hunt(cat); } };
+
+  const setOutToys = row => {
+    const USE = {
+      plant: () => { if (toys.plant.state) tidy(); else call(dig(yuumi)); },
+      box: () => { if (yuumi.inBox) { yuumi.peek = clock + 1100; } else call(sitInBox(yuumi)); },
+      pad: () => { if (yuumi.mood !== 'pad') call(sitOnPad(yuumi)); },
+      windUp: () => { windUp(); call(hunt(yuumi)); },
+      wand: e => pickUp(!(e && e.pointerType === 'mouse')),
+    };
+    const kick = toy => { const v = view(), way = at(toy)[0] > v.r / 2 ? -1 : 1; fling(toy, way * rand(350, 700), rand(-160, 60), 330); call(play(yuumi, toy)); };
+    for (const [name, label] of ROW) {
+      const home = document.createElement('button'), el = document.createElement('canvas'), toy = toys[name] = { name, home, el, dx: 0, dy: 0, z: 0, vx: 0, vy: 0, vz: 0, far: 0, tx: 0, ty: 0, moving: false, idle: 0, state: -1 };
+      home.type = 'button'; home.setAttribute('aria-label', label); el.className = 'toy'; el.title = label; row.append(home); land.append(el); showToy(toy, 0);
+      home.style.width = toy.w + 'px'; home.style.height = toy.h + 'px';
+      const use = e => (USE[name] || (() => kick(toy)))(e);
+      home.addEventListener('click', use);
+      if (!ROLLS[name]) { el.addEventListener('click', use); continue; }
+      el.classList.add('throws');
+      el.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); toy.grip = { x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, vy: 0, far: 0 }; toy.running = 0; toy.moving = false; el.setPointerCapture(e.pointerId); });
+      el.addEventListener('pointermove', e => {
+        const g = toy.grip; if (!g) return;
+        const gap = Math.max(4, e.timeStamp - g.t) / 1000, dx = e.clientX - g.x, dy = e.clientY - g.y;
+        Object.assign(g, { vx: mix(g.vx, dx / gap, .5), vy: mix(g.vy, dy / gap, .5), far: g.far + Math.hypot(dx, dy), x: e.clientX, y: e.clientY, t: e.timeStamp });
+        toy.dx += dx; toy.dy += dy; toy.idle = clock;
+      });
+      const drop = e => {
+        const g = toy.grip; if (!g) return; toy.grip = null;
+        if (g.far < 6) { use(e); return; }
+        const rest = e.timeStamp - g.t > 90, most = Math.min(1, 1500 / (Math.hypot(g.vx, g.vy) || 1));
+        fling(toy, rest ? 0 : g.vx * most, rest ? 0 : g.vy * most, rest ? 0 : 160);
+        call(play(yuumi, toy));
+      };
+      el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
+    }
+    for (const part of ['stick', 'feather']) { wand[part] = document.createElement('canvas'); wand[part].className = 'held'; wand[part].style.display = 'none'; land.append(wand[part]); }
+    Things.paint(wand.feather, Things.feather, DOT); Things.paint(wand.stick, Things.stick[0], DOT); wand.flipped = false;
+    addEventListener('pointerdown', e => { if (wand.on && e.target !== toys.wand.el) putDown(); });
+    addEventListener('keydown', e => { if (wand.on && e.key === 'Escape') putDown(); });
+    settle();
+  };
+
   // Somewhere to sit that doesn't cover what people are reading, if there is one.
   const clearSpot = () => {
-    const v = view(), text = [...document.querySelectorAll('p, li, h1, h2, h3, h4, a')].map(boxOf).filter(b => b.b > v.t && b.t < v.b && b.r > b.l);
+    const v = view(), text = [...document.querySelectorAll('p, li, h1, h2, h3, h4, a, .toys button')].map(boxOf).filter(b => b.b > v.t && b.t < v.b && b.r > b.l);
     let best, least = Infinity;
     for (let i = 0; i < 14 && least; i++) {
       const [x, y] = inside([rand(70, v.r - 70), rand(v.t + 130, v.b - 30)]);
@@ -432,13 +622,14 @@
       yield* heist(cat); nextHeist = clock + 20000; return;
     }
     if (order === 'pet') { cat.turn(real()[0]); cat.pose = 'sit'; cat.say(mouse ? 'well? rub my back.' : 'well? tap me.', 2400); return yield* wait(3200); }
-    if (order === 'knock') { if (!(yield* knock(cat))) cat.say('nothing to push.'); return; }
-    if (order === 'nap') { if (!(yield* nap(cat, 5000))) cat.say('no good spots.'); return; }
+    if (order && ORDERS[order]) return yield* ORDERS[order](cat);
     if (mouse && clock > nextHeist && clock - ptr.typed > 4000 && clock - ptr.moved < 20000 && !guarded()) { yield* heist(cat); nextHeist = clock + rand(20000, 34000); return; }
-    const dice = Math.random();
-    if (dice < .22 && (yield* nap(cat, rand(5000, 9000)))) return;
-    if (dice < .42 && (yield* knock(cat))) return;
-    if (dice < .72) yield* stroll(cat); else if (dice < .86) yield* wash(cat); else yield* stare(cat);
+    const near = name => toys[name] && inView(toys[name]);
+    const ideas = [[14, () => nap(cat, rand(5000, 9000))], [18, () => stroll(cat)], [10, () => wash(cat)], [8, () => stare(cat)],
+      [near('plant') && !toys.plant.state && clock - lastDig > 45000 ? 12 : 0, () => dig(cat)], [near('box') ? 12 : 0, () => sitInBox(cat)], [near('pad') ? 9 : 0, () => sitOnPad(cat)],
+      [near('ball') ? 10 : 0, () => play(cat, toys.ball)], [near('yarn') ? 10 : 0, () => play(cat, toys.yarn)], [near('windUp') ? 6 : 0, () => { windUp(); return hunt(cat); }]];
+    let dice = Math.random() * ideas.reduce((sum, [weight]) => sum + weight, 0);
+    for (const [weight, idea] of ideas) if ((dice -= weight) < 0) return yield* idea();
   }
   function* arrive(cat, x) { yield* go(cat, () => inside([x, cat.y]), 105); cat.pose = 'sit'; yield* wait(1200); }
   function* leave(cat) { yield* go(cat, [cat.x < view().r / 2 ? -110 * cat.size : view().r + 110 * cat.size, cat.y], 330); for (;;) yield; }
@@ -448,14 +639,14 @@
   const frame = now => {
     dt = clamp((now - clock) / 1000, 0, .05); clock = now;
     pull = pull.map(v => v * Math.exp(-dt * 6));
-    moveTreats(); yuumi.frame(now, dt);
-    if (out && (yuumi.x < -90 * yuumi.size || yuumi.x > view().r + 90 * yuumi.size)) { land.style.display = 'none'; running = false; return; }
+    moveTreats(); moveToys(); moveWand(); yuumi.frame(now, dt);
+    if (out && (yuumi.x < -90 * yuumi.size || yuumi.x > view().r + 90 * yuumi.size)) yuumi.gone = true;
     requestAnimationFrame(frame);
   };
-  const start = () => { land.style.display = ''; if (!running) { running = true; clock = performance.now(); requestAnimationFrame(frame); } };
+  const start = () => { if (!running) { running = true; clock = performance.now(); requestAnimationFrame(frame); } };
   const enter = () => {
     const v = view();
-    Object.assign(yuumi, { x: v.r + 60, y: v.t + Math.min(innerHeight * .62, 480), dir: -1, face: -1, order: null });
+    Object.assign(yuumi, { gone: false, x: v.r + 60, y: v.t + Math.min(innerHeight * .62, 480), dir: -1, face: -1, order: null });
     yuumi.act(arrive(yuumi, v.r * (v.r < 768 ? .8 : .62)));
     nextHeist = performance.now() + 7500; start();
   };
@@ -519,6 +710,7 @@
       if (out) { giveBack(true); for (const treat of treats.splice(0)) treat.el.remove(); yuumi.z = 0; yuumi.act(leave(yuumi)); } else enter();
     });
     out = store.get('yuumi') === 'out'; label();
-    if (out) land.style.display = 'none'; else enter();
+    setOutToys(document.querySelector('.toys'));
+    if (out) { yuumi.gone = true; yuumi.x = -900; start(); } else enter();
   }
 }
