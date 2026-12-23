@@ -89,7 +89,8 @@ const Worlds = (() => {
     w.add(A.post(A.icons.merge), 25.5, 11.05, { id: 'merge', label: 'Berry rows: Merge', area: [23, 5.5, 5, 5], solid: [25, 10, 1, 1], spot: [25, 11] });
     w.add(A.post(A.icons.airtable), 32, 11.05, { id: 'airtable', label: 'Corn field: Airtable', area: [29.5, 4.5, 5, 6], solid: [31, 10, 1, 1], spot: [32, 11] });
     w.add(A.things.frame(), 41.4, 19, { id: 'interns', label: 'Seedlings: Internships', solid: [40, 17, 3, 2], spot: [41, 16], tip: 6 });
-    w.add(A.things.bear(), 41.5, 9.6, { id: 'school', label: 'Golden bear: Berkeley', solid: [40, 8, 3, 1], spot: [41, 10], shade: 16 });
+    w.add(A.things.bear(), 16.5, 16.3, { id: 'school', label: 'Golden bear: Berkeley', solid: [15, 15, 3, 1], spot: [16, 16], shade: 16 });
+    w.add(A.things.well(), 41.5, 9.6, { solid: [40, 8, 3, 1], shade: 20 });
     // Projects
     w.add(A.things.boardgame(), 6.9, 17.2, { id: 'pandemic', label: 'Board game: Pandemic Web', solid: [5, 15, 4, 2], spot: [7, 17], shade: 26 });
     w.add(A.things.workbench(), 13, 17.2, { id: 'website', label: 'Workbench: Personal Website', solid: [12, 16, 3, 1], spot: [13, 17], shade: 22 });
@@ -104,10 +105,10 @@ const Worlds = (() => {
     for (const [x, y] of [[36, 21], [40, 24.5], [38.4, 20.6]]) w.add(A.things.lily(), x, y, { flat: true });
     w.add(A.indoors.crate(), 12.2, 10.6, { box: true, solid: [12, 10, 1, 1] }); w.box = [12.2, 10.6];
     w.add(A.things.barrel(), 4.4, 10.7, { solid: [4, 10, 1, 1] }); w.add(A.things.hay(), 2.6, 10.4, { solid: [1, 9, 3, 1] });
-    for (const [x, y] of [[16.5, 14], [30.5, 13.9], [5.5, 13.6], [36, 14]]) { w.add(A.things.lamp(), x, y, { solid: [Math.floor(x), Math.floor(y - .1), 1, 1] }); w.glow(x, y - 2, 62); }
+    for (const [x, y] of [[20.6, 14.2], [30.5, 13.9], [5.5, 13.6], [36, 14]]) { w.add(A.things.lamp(), x, y, { solid: [Math.floor(x), Math.floor(y - .1), 1, 1] }); w.glow(x, y - 2, 62); }
     for (const [x, y] of [[21.8, 5.4], [35.4, 5.5], [14.2, 5.6]]) w.add(A.things.rock(), x, y, { solid: [Math.floor(x), Math.floor(y - .2), 1, 1] });
     w.add(A.things.stump(), 16.5, 20.9, { solid: [16, 20, 1, 1] });
-    [[2, 14.6, '#d2574f'], [22, 21.6], [3.2, 24.8], [33, 14.4, '#f3bfcb'], [21, 14.6], [13.6, 26, '#d2574f'], [23, 26.4], [43.4, 13], [16, 25.8]].forEach(([x, y, b], i) => w.add(A.bush(A.SEASONS.spring.leaf, i + 1, b), x, y, { solid: [Math.floor(x - .3), Math.floor(y - .2), 2, 1], sway: true }));
+    [[2, 14.6, '#d2574f'], [22, 21.6], [3.2, 24.8], [33, 14.4, '#f3bfcb'], [43.2, 11.2], [13.6, 26, '#d2574f'], [23, 26.4], [43.4, 13], [16, 25.8]].forEach(([x, y, b], i) => w.add(A.bush(A.SEASONS.spring.leaf, i + 1, b), x, y, { solid: [Math.floor(x - .3), Math.floor(y - .2), 2, 1], sway: true }));
     woods(w, 'spring', [...edge(46, 33, 5, A.seeded(3)), [2, 18, 'other'], [20.4, 26], [5.5, 26, 'pine'], [33.6, 17, 'other'], [36, 15.6], [15.6, 23.2, 'other'], [2, 7, 'pine']], 2);
     w.lights.push({ x: 6 * T, y: 8.5 * T, r: 30, c: [255, 200, 110], flicker: 0 }, { x: 11 * T, y: 8.5 * T, r: 30, c: [255, 200, 110], flicker: 0 });
     w.digs = [[16, 10, 'pumpkin'], [23, 10], [30, 10], [21, 13]]; w.naps = [[8, 11], [20, 13], [31, 23], [6, 17]];
