@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pandemic Web</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Figtree;src:url(../fonts/figtree.woff2);font-weight:300 900}
+@font-face{font-family:'Roboto Condensed';src:url(fonts/roboto-condensed-latin-400-normal.woff2)}
+header,header *,#end,#end *{box-sizing:border-box}
+html{background:#1c1c1c;color:#f3ede0;font:16px/1.5 Figtree,system-ui,sans-serif}
+body{margin:0;overflow-x:hidden}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding:12px 20px}
+header a{color:inherit;text-underline-offset:4px}
+header p{margin:0}
+#who{font-weight:650}
+.help{color:#c9c1b1}
+.again{margin-left:auto}
+button.plain{font:600 15px/1.4 Figtree,sans-serif;color:#f3ede0;background:#3a3834;border:0;border-radius:99px;padding:10px 18px;cursor:pointer}
+button.plain:hover{background:#4b4842}
+#frame{overflow:auto}
+#game{position:relative;width:1376px;height:880px;margin:auto;font:16px/normal 'Roboto Condensed',sans-serif}
+#game [title^='Currently infecting'],#game [aria-label^='Currently infecting']{white-space:nowrap}
+#end{position:fixed;inset:0;z-index:2000;display:grid;place-content:center;justify-items:center;gap:14px;background:rgba(20,18,16,.86);font-size:24px;text-align:center;padding:20px}
+#end[hidden]{display:none}#end p{margin:0}
+.small{display:none}
+@media(max-width:900px){.small{display:block;flex-basis:100%}.help{display:none}}
+</style>
+</head>
+<body>
+<header>
+<a href="../index.html#projects">Back to my site</a>
+<p>Playing as <span id="who">Player 1</span></p>
+<p class="help">You play both seats. Click a glowing city to drive there, or pick an action below the map.</p>
+<p class="small">You play both seats. This one is made for a computer, so swipe sideways to see the whole board.</p>
+<button class="plain again" type="button" data-again>New game</button>
+</header>
+<div id="frame"><div id="game"></div></div>
+<div id="end" hidden><p></p><button class="plain" type="button" data-again>Play again</button></div>
+<script>
+const fit=()=>{const g=document.getElementById('game'),k=Math.max(.6,Math.min(1,document.documentElement.clientWidth/1376));g.style.zoom=k};
+fit();addEventListener('resize',fit);
+</script>
+<script src="pandemic.js"></script>
+</body>
+</html>
