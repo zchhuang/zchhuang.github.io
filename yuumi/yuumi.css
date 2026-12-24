@@ -71,8 +71,7 @@ dialog section+section{border-top:3px solid #d3bf92}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;margin:0 0 14px}dt{color:var(--soft)}dd{margin:0}
 .finds{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px}.finds li{margin:0;color:var(--soft)}.finds li::marker{content:""}.finds .done{color:var(--ink)}.finds .done::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;background:var(--hot)}
 .todo{list-style:none;padding:0;font-size:24px}.todo li::marker{content:""}.todo .done{color:var(--soft);text-decoration:line-through 3px var(--hot)}
-.playing #words{display:none}
-#words{max-width:720px;margin:0 auto;padding:24px;background:var(--paper)}
+.playing #words,body:not(.playing)>:not(#words){display:none!important}
 
 @media(max-width:900px){#worlds{top:92px}}
 @media(max-width:1080px){#bar{width:calc(100vw - 28px);max-width:906px;grid-template-columns:repeat(var(--n),1fr)}#bar canvas{width:min(32px,88%);height:auto}#help{bottom:104px}#controls{bottom:172px}}

@@ -1,4 +1,4 @@
-// You are Yuumi. Walk, jump on things, and knock them down. The words live in index.html, so they can also be read without playing.
+// You are Yuumi. Walk, jump on things, and knock them down. The words live in index.html, and Read it all shows them as an ordinary page.
 {
   const T = 16, $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.floor(Math.random() * l.length)], key = (x, y) => `${x},${y}`;
@@ -33,17 +33,27 @@
   // ---- The lists in now.js become pages like any other
   const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
   for (const id of ['eats', 'movies', 'books', 'thoughts']) {
-    const a = make('article'), picks = NOW[id]; a.id = id; a.dataset.title = id === 'thoughts' ? 'Thoughts' : `${NAMES[id]} right now`;
+    const a = make('article'), picks = NOW[id]; a.id = id; a.dataset.title = id === 'thoughts' ? 'Thoughts' : `${NAMES[id]} right now`; a.append(make('h3', a.dataset.title, 'page'));
     if (id === 'thoughts') for (const t of picks.length ? picks : [{ text: 'Nothing written down yet.' }]) { if (t.title) a.append(make('h4', t.title)); if (t.date) a.append(make('p', t.date, 'when')); for (const p of t.text.split(/\n\s*\n/)) a.append(make('p', p.trim())); }
     else { const ol = make('ol', '', 'top'); for (let i = 0; i < 5; i++) { const p = picks[i], li = make('li', '', p ? '' : 'soon'), name = make(p && p.link ? 'a' : 'b', p ? p.name : 'Still deciding'); if (p && p.link) name.href = p.link; li.append(name); if (p && p.note) li.append(make('span', p.note)); ol.append(li); } a.append(ol); if (NOW.updated && picks.length) a.append(make('p', `Updated ${NOW.updated}`, 'when')); }
-    $('#about').after(a);
+    if (!picks.length) a.className = 'empty'; $('#lately h2').after(a);
   }
+
+  $('#lately').hidden = $('#to-lately').hidden = !document.querySelector('#lately article:not(.empty)');
 
   // ---- Panels
   const show = (title, icon, nodes, id) => { $('#panel-title').textContent = title; $('#panel-icon').replaceChildren(...(icon ? [icon] : [])); body.replaceChildren(...nodes); dialog.dataset.id = id; keys.clear(); if (!dialog.open) dialog.showModal(); body.scrollTop = 0; };
   const FINDS = [...Object.keys(NAMES).filter(id => id !== 'treat'), ...Object.keys(PLAY)], found = () => FINDS.filter(k => seen[k]).length, find = k => { if (seen[k]) return; seen[k] = true; store.set('yuumi-seen', seen); fillBar(); count(); ding(); };
-  const open = id => { const a = document.getElementById(id); if (!a) return; find(id); show(a.dataset.title, iconOf(id), [...a.cloneNode(true).childNodes], id); };
-  const readAll = () => show('Everything, in plain words', iconOf('about'), [...document.querySelectorAll('#words article')].map(a => { const s = document.createElement('section'), h = document.createElement('h3'); h.textContent = a.dataset.title; s.append(h, ...a.cloneNode(true).childNodes); return s; }), 'all');
+  const open = id => { const a = document.getElementById(id); if (!a) return; find(id); show(a.dataset.title, iconOf(id), [...a.cloneNode(true).childNodes].filter(n => !n.matches?.('.page')), id); };
+  // Read it all: the same words as an ordinary page. #read opens it, and so does a link to any of its sections.
+  const playing = () => document.body.classList.contains('playing'), busy = () => dialog.open || !playing();
+  const sync = () => {
+    const id = location.hash.slice(1), at = id && id !== 'read' && document.querySelector(`#words #${CSS.escape(id)}`), read = id === 'read' || !!at; if (read !== playing()) return;
+    if (dialog.open) dialog.close(); document.body.classList.toggle('playing', !read); keys.clear(); scrollTo(0, 0);
+    if (read) { if (at) at.scrollIntoView(); else $('#words').focus({ preventScroll: true }); } else screen.focus({ preventScroll: true });
+  };
+  const readAll = () => { location.hash = 'read'; sync(); };
+  addEventListener('hashchange', sync);
   const portrait = () => { const c = document.createElement('canvas'); c.width = 22; c.height = 22; c.getContext('2d').drawImage(cat('down', 'sit', 0, 0), -18, -25); return c; };
   const list = () => {
     const nodes = [make('p', crowned ? 'Everything found. The crown is Yuumi’s to keep.' : `${found()} of ${FINDS.length} found. There’s a reward for finding them all.`)], keyOf = t => t.id || t.act;
@@ -123,13 +133,13 @@
   // ---- Input
   const keys = new Set(), WAYS = { arrowup: 'u', w: 'u', arrowdown: 'd', s: 'd', arrowleft: 'l', a: 'l', arrowright: 'r', d: 'r' };
   addEventListener('keydown', e => {
-    if (dialog.open || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase();
+    if (busy() || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase();
     if (WAYS[k]) { keys.add(WAYS[k]); me.path = me.goal = me.later = null; me.nudge = true; e.preventDefault(); }
     else if ((k === 'e' || k === ' ' || k === 'enter') && !e.target.closest('button, a')) { e.preventDefault(); if (!e.repeat) { if (me.act) me.nudge = true; else if (target) use(target); else say(pick(['meow.', 'mrrp?', 'mew.', 'what.'])); } }
     else if (k === 'q') misbehave(); else if (k === 'm') say(pick(['meow.', 'MEOW.', 'mrrp?', 'mew.'])); else if (k === 't') start(eat()); else if (k === 'b') readAll();
   });
   let sprint = false, tapped = { at: 0, x: 0, y: 0 }; // hold Shift, or tap twice
-  addEventListener('keydown', e => { if (e.key === 'Shift' && !dialog.open) sprint = true; });
+  addEventListener('keydown', e => { if (e.key === 'Shift' && !busy()) sprint = true; });
   addEventListener('keyup', e => { if (e.key === 'Shift') sprint = false; keys.delete(WAYS[e.key.toLowerCase()]); }); addEventListener('blur', () => { keys.clear(); sprint = false; }); dialog.addEventListener('close', () => { sprint = false; });
   const spotAt = e => { const r = screen.getBoundingClientRect(), s = r.width / VW; return { x: (e.clientX - r.left) / s + cam.x, y: (e.clientY - r.top) / s + cam.y }; };
   const thingAt = p => { if (wand && Math.hypot(p.x - wand.fx, p.y - wand.y + 8) < 14) return wand; return room.things.filter(t => (t.id || t.act) && p.x > t.x - Math.max(12, t.art.width / 2) && p.x < t.x + Math.max(12, t.art.width / 2) && p.y > t.y - Math.max(t.tall || 0, t.art.height, t.top ? t.top.h + 34 : 0) && p.y < t.y + (t.id ? 24 : 4)).sort((a, b) => Math.abs(p.x - a.x) - Math.abs(p.x - b.x))[0]; };
@@ -198,7 +208,7 @@
     const on = target && !dialog.open && !me.act && hush <= 0; tip.hidden = !on; if (on) { $('#look b').textContent = target === wand ? 'Pounce' : target.label; const n = naughty(target); $('#trick').hidden = !n; if (n) $('#trick b').textContent = target.trick; words(tip, me.x, me.y - 28 - me.fat * 3); }
     const s = $('#say'); s.hidden = hush <= 0 || !speech; if (!s.hidden) words(s, speech.x, speech === me ? me.y - me.lift - 25 - me.fat * 3 : speech.y);
   };
-  const frame = now => { const d = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!dialog.open) step(d); draw(time); labels(); running = requestAnimationFrame(frame); };
+  const frame = now => { const d = Math.min(.05, (now - last) / 1000 || 0); last = now; if (playing()) { if (!dialog.open) step(d); draw(time); labels(); } running = requestAnimationFrame(frame); };
   const size = () => { dpr = devicePixelRatio || 1; Z = Math.max(1, Math.round(clamp(Math.min(innerWidth / 430, innerHeight / 262), 2, 9) * dpr)); VW = Math.ceil(innerWidth * dpr / Z); VH = Math.ceil(innerHeight * dpr / Z); shade.width = VW; shade.height = VH; screen.width = VW * Z; screen.height = VH * Z; ctx.imageSmoothingEnabled = false; screen.style.width = VW * Z / dpr + 'px'; screen.style.height = VH * Z / dpr + 'px'; look(0, true); };
 
   const here = () => { const n = zoneAt(me.x).name; if (n === here.now) return; here.now = n; for (const a of document.querySelectorAll('#worlds a')) a.toggleAttribute('aria-current', a.dataset.room === n); const i = room.zones.findIndex(z => z.name === n); sign(west, room.zones[i - 1]); sign(east, room.zones[i + 1]); };
@@ -219,9 +229,9 @@
   const shown = () => !card.classList.contains('away'), tuckIn = ms => { clearTimeout(tuck); tuck = setTimeout(() => card.matches(':hover') && !matchMedia('(pointer: coarse)').matches ? tuckIn(1500) : controls(false), ms); };
   const moved = () => { if (tuck && !card.dataset.moved) { card.dataset.moved = true; tuckIn(3500); } };
   help.onclick = () => { controls(!shown()); screen.focus({ preventScroll: true }); }; card.querySelector('button').onclick = () => { controls(false); screen.focus({ preventScroll: true }); };
-  addEventListener('keydown', e => { if (dialog.open || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(); if ((k === 'h' || k === '?') && !e.repeat) controls(!shown()); else if (k === 'escape' && shown()) controls(false); else if (WAYS[k]) moved(); });
+  addEventListener('keydown', e => { if (busy() || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(); if ((k === 'h' || k === '?') && !e.repeat) controls(!shown()); else if (k === 'escape' && shown()) controls(false); else if (WAYS[k]) moved(); });
   for (const el of [screen, bar, $('#worlds')]) el.addEventListener('pointerdown', moved); if (matchMedia('(pointer: coarse)').matches) card.classList.add('touch'); tuckIn(12000);
-  document.body.classList.add('playing'); enter(location.hash.slice(1) || 'home'); requestAnimationFrame(frame);
+  document.body.classList.add('playing'); enter(location.hash.slice(1) || 'home'); sync(); requestAnimationFrame(frame);
   // For testing: move time by hand.
   window.catland = { get me() { return me; }, get room() { return room; }, get done() { return done; }, get wand() { return wand; }, use: a => go(a === 'wand' ? wand : room.things.find(t => t.act === a || t.id === a)), trick: id => { target = room.things.find(t => t.id === id); misbehave(); }, goTo, travel: n => enter(n), visit, pause: () => cancelAnimationFrame(running), run: s => { for (let i = 0; i < s * 60 && !dialog.open; i++) step(1 / 60); draw(time); labels(); } };
 }

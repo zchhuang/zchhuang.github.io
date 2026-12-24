@@ -3,65 +3,154 @@
 <head>
 <meta charset="utf-8">
 <title>Zach Huang's Personal Website</title>
+<meta name="claude:search" content="A personal website built as a small cozy pixel-art game. Visitors play as a white and orange cat in an apartment with a room for past experience on one side and a room for projects on the other, and look at things to read about work history, projects, resume and contacts.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Zach Huang is a software engineer in San Francisco, CA.">
 <meta name="author" content="Zach Huang">
 <link rel="icon" href="images/header.png">
-<link rel="stylesheet" href="cat/cat.css">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="yuumi/yuumi.css">
+<link rel="stylesheet" href="yuumi/page.css">
 </head>
 <body>
-<main>
-<section class="top" id="top">
-<div class="hello"><h1>Zach Huang</h1><p>Software engineer in San Francisco</p></div>
-<div class="intro">
-<div class="facts"><dl>
-<div><dt>Name</dt><dd>Zachary Huang</dd></div>
-<div><dt>Company</dt><dd><a href="https://www.harvey.ai/">Harvey AI</a></dd></div>
-<div><dt>School</dt><dd>University of California, Berkeley</dd></div>
-<div><dt>Location</dt><dd>San Francisco, CA</dd></div>
-<div><dt>Hometown</dt><dd>Coral Springs, FL</dd></div>
-</dl><nav class="social" aria-label="Find me"><a href="https://www.facebook.com/zachary.huang.395/">Facebook</a><a href="https://www.linkedin.com/in/zachary-huang-a57b071aa/">LinkedIn</a><a href="https://github.com/zchhuang">GitHub</a><a href="mailto:huangzach0@gmail.com">Email</a></nav></div>
-<div class="bio"><p>I'm Zach Huang, a Software Engineer who loves being lazy. Ever since I began working as a Software Engineer, I've enjoyed building systems and infrastructure that users can trust and rely on, and that my fellow engineers and I don't have to spend a lot of time maintaining. I'm currently a Software Engineer at Harvey, and I've previously worked at Merge and at Airtable as part of the Data Infra team. Although I'm not currently looking for new full-time opportunities, feel free to reach out!</p>
+<canvas id="screen" tabindex="0" aria-label="A small pixel apartment to explore as a cat. The Read it all button has the same content as text."></canvas>
+<div id="tip" hidden><button id="look" type="button"><kbd>E</kbd><b></b></button><button id="trick" type="button"><kbd>Q</kbd><b></b></button></div>
+<div id="say" role="status" hidden></div>
+<header id="name" class="wood"><h1>Zach Huang</h1><p>Software engineer in San Francisco</p></header>
+<nav id="worlds" aria-label="Rooms"><a href="#work" data-room="work">Experience</a><a href="#home" data-room="home">Apartment</a><a href="#projects" data-room="projects">Projects</a></nav>
+<button id="west" class="way" type="button"><span></span></button>
+<button id="east" class="way" type="button"><span></span></button>
+<div id="tools">
+<button id="list" class="wood" type="button" aria-label="What Yuumi has found"><span></span></button>
+<button id="all" class="wood" type="button" aria-label="Read it all"><span class="w">Read it all</span></button>
+</div>
+<button id="help" class="wood" type="button" aria-controls="controls" aria-expanded="true" aria-label="Controls" title="Controls (H)">?</button>
+<section id="controls" class="wood" aria-label="Controls">
+<h2>You’re the cat</h2>
+<dl class="keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk</dd><dt><kbd>Shift</kbd></dt><dd>Hold to sprint</dd><dt><kbd>E</kbd></dt><dd>Look at things</dd><dt><kbd>Q</kbd></dt><dd>Cause trouble</dd><dt><kbd>T</kbd></dt><dd>Eat a treat</dd><dt><kbd>M</kbd></dt><dd>Meow</dd><dt><kbd>B</kbd></dt><dd>Read it all</dd><dt><kbd>H</kbd></dt><dd>Hide this</dd></dl>
+<p class="keys">Or use arrows, or click. Click twice to sprint.</p>
+<dl class="taps"><dt>Tap the floor</dt><dd>Walk there</dd><dt>Tap twice</dt><dd>Sprint there</dd><dt>Tap a thing</dt><dd>Look at it</dd><dt>Tap Yuumi</dt><dd>Pet her</dd><dt>Tap the fish</dt><dd>Eat a treat</dd></dl>
+<button type="button" aria-label="Hide controls">X</button>
+</section>
+<nav id="bar" aria-label="Everything to find"></nav>
+<dialog id="panel" aria-labelledby="panel-title"><header><div id="panel-icon" aria-hidden="true"></div><h2 id="panel-title"></h2><button type="button" data-close aria-label="Close">X</button></header><div id="panel-body" tabindex="-1"></div></dialog>
+
+<main id="words" tabindex="-1">
+<nav class="top-nav" aria-label="Sections"><a href="#experience">Experience</a><a href="#education">Education</a><a href="#made">Projects</a><a href="#lately" id="to-lately">Lately</a><a href="#touch">Contact</a><a class="pill" href="#home">Play as Yuumi</a></nav>
+<section class="hello">
+<p class="title">Zach Huang</p>
+<p class="sub">Software engineer in San Francisco</p>
+<article id="about" data-title="Hi, I’m Zach">
+<p>I'm Zach Huang, a Software Engineer who loves being lazy. Ever since I began working as a Software Engineer, I've enjoyed building systems and infrastructure that users can trust and rely on, and that my fellow engineers and I don't have to spend a lot of time maintaining. I'm currently a Software Engineer at Harvey, and I've previously worked at Merge and at Airtable as part of the Data Infra team. Although I'm not currently looking for new full-time opportunities, feel free to reach out!</p>
 <p>When I'm not at my computer, I'm playing volleyball, rock climbing, or trying to bash through my Steam backlog (endless). I'm someone who loves picking up hobbies and learning new things -- in or out of tech.</p>
-<a class="btn-custom" href="images/zach_resume.pdf" download="Zach Huang Resume">Download Resume</a></div>
-<div class="toys"></div>
-<div class="todo"></div>
+<dl class="facts"><dt>Company</dt><dd><a href="https://www.harvey.ai/">Harvey AI</a></dd><dt>School</dt><dd>University of California, Berkeley</dd><dt>Location</dt><dd>San Francisco, CA</dd><dt>Hometown</dt><dd>Coral Springs, FL</dd></dl>
+</article>
+<p class="page"><a class="pill" href="https://zchhuang.github.io/images/zach_resume.pdf">Resume (PDF)</a></p>
+</section>
+<section id="experience">
+<h2>My Experience</h2>
+<article id="harvey" class="job" data-title="Harvey AI">
+<h3 class="page">Harvey AI</h3>
+<p class="when"><b>Software Engineer</b><br>San Francisco, CA, June 2025 – Current</p>
+<ul><li>Leading and building out V2 of <a href="https://www.harvey.ai/blog/introducing-contract-intelligence">Contract Intelligence</a>, aiming to minimize turnaround time from contract arrival to sendout</li><li>Led development of the first version</li><li>Helped build Harvey’s agentic Word add-in</li><li>Moved to the contracting team and revamped the contract review flow. I co-wrote an article about it: <a href="https://www.harvey.ai/blog/rebuilding-playbook-review-as-a-multi-agent-system">Rebuilding Playbook Review as a Multi-Agent System</a></li></ul>
+</article>
+<article id="article" data-title="Rebuilding Playbook Review as a Multi-Agent System">
+<p>An article I co-wrote about our work on contract review at Harvey.</p>
+<ul class="links"><li><a class="main" href="https://www.harvey.ai/blog/rebuilding-playbook-review-as-a-multi-agent-system">Read it on Harvey’s blog</a></li></ul>
+</article>
+<article id="merge" class="job" data-title="Merge API">
+<h3 class="page">Merge API</h3>
+<p class="when"><b>Fullstack Software Engineer</b><br>San Francisco, CA, Sept 2024 – May 2025</p>
+<ul><li>Launched Merge’s first internal AI tooling to support faster integration work and simplify data sync and normalization.</li><li>Developed a generalizable, granular alerting system to proactively detect and fix customer sync issues</li><li>Built out ETL at Merge in order to monitor sync health and validate Merge's customer data</li></ul>
+</article>
+<article id="airtable" class="job" data-title="Airtable">
+<h3 class="page">Airtable</h3>
+<p class="when"><b>Software Engineer</b><br>San Francisco, CA, Aug 2022 – August 2024</p>
+<ul><li>Developed a general streaming framework in an effort to move 70% of our ETL pipelines from batch to realtime using Apache Flink and Kubernetes</li><li>Built a MySQL Change Data Capture system using Flink and Spark clusters to serve realtime MySQL data with a 15 minute maximum latency</li><li>Migrated existing MySQL batch processing infrastructure to K8s</li></ul>
+</article>
+<details class="more">
+<summary>internships</summary>
+<article id="interns" data-title="Internships">
+<div class="job">
+<h4>Cambly</h4>
+<p class="when"><b>Software Engineer Intern</b><br>San Francisco, CA, Jan 2022 – May 2022</p>
+<ul><li>Helped to adapt Cambly’s classroom framework to be capable of hosting multiple participants for Cambly’s new Group Lesson offering</li><li>Synchronized user perspectives, engineered classroom management features, and created front-end tests for multi-student and teacher lessons</li></ul>
+</div>
+<div class="job">
+<h4>Amazon (AWS)</h4>
+<p class="when"><b>Software Engineering Intern</b><br>Seattle, WA, May 2021 – Aug 2021, May 2020 – Aug 2020</p>
+<ul><li>Designed an automatic SIM / JIRA crash ticket reporting system that automatically identifies and resolves similar crash tickets, reducing the number of manually resolved tickets by over 50%</li><li>Constructed a Grafana dashboard integrated with a PostgreSQL database in order to mediate weekly DocumentDb meetings</li><li>Built a compressible wrapper for DocumentDB queries that integrates with MongoDB’s wire protocol, lowering message sizes by 50%</li><li>Reduced network bandwidth usage of DocumentDB queries by 45% on average and decreased latency by 20% on average when performing large queries by preventing network bandwidth bottlenecks</li></ul>
+</div>
+</article>
+</details>
+</section>
+<section id="education">
+<h2>My Education</h2>
+<article id="school" class="job" data-title="University of California, Berkeley">
+<h3 class="page">University of California, Berkeley</h3>
+<p class="when">2018–2021</p>
+<ul><li>Bachelors Degree</li><li>Major: Computer Science</li></ul>
+</article>
+</section>
+<section id="made">
+<h2>Projects</h2>
+<p class="hint">Click on any project to learn more</p>
+<div class="cards">
+<details class="card" name="project">
+<summary><h3>Pandemic Web</h3><p class="tags"><span>Javascript</span><span>React</span><span>MongoDB</span></p></summary>
+<article id="pandemic" data-title="Pandemic Web">
+<img class="shot" src="images/pandemic-board.webp" width="1600" height="763" loading="lazy" alt="The Pandemic Web board partway through a game">
+<p>A project made with friends (in the pre-AI days!). We really wanted to play Pandemic (during the pandemic), so we built it ourselves. These days you could make this in an afternoon, but we spent countless hours on this at the time.</p>
+<p class="when tech">Javascript, React, MongoDB</p>
+<ul class="links"><li><a class="main" href="https://zchhuang.github.io/pandemic/">Play a round</a></li><li><a href="https://github.com/zchhuang/pandemic-web">See the code</a></li></ul>
+</article>
+</details>
+<details class="card" name="project">
+<summary><h3>Big Budget</h3><p class="tags"><span>Typescript</span><span>React</span></p></summary>
+<article id="money" data-title="Big Budget">
+<img class="shot" src="images/big-money.webp" width="1600" height="821" loading="lazy" alt="The Big Budget portfolio page with sample data">
+<p>As I got into hosting my own server, the first question that came to mind was: why pay for a budgeting app when I can build my own? I took some time to set one up that had the figures, visuals, and features I was looking for (investments, categorization, and so on). If you’re hosting your own server, feel welcome to try it.</p>
+<p class="when">Typescript, React. Shown with sample data.</p>
+<ul class="links"><li><a href="https://github.com/zchhuang/big-money">See the code</a></li></ul>
+</article>
+</details>
+<details class="card" name="project">
+<summary><h3>Websites</h3><p class="tags"><span>HTML</span><span>CSS</span><span>Javascript</span></p></summary>
+<article id="website" data-title="Websites">
+<p>This website is inspired by my cat Yuumi, since I wanted to really make a spin on it. Hope it’s enjoyable (and enjoy the reward once you find all the interactables!).</p>
+<p>I also set up a friend’s website to display art, but she didn’t want anything quite as fancy ;-;</p>
+<p class="when tech">HTML, CSS, Javascript</p>
+<ul class="links"><li><a href="https://github.com/zchhuang/zchhuang.github.io">This website’s code</a></li><li><a href="https://github.com/zchhuang/sophieyu.github.io">The art site’s code</a></li></ul>
+</article>
+</details>
+<details class="card" name="project">
+<summary><h3>Game (WIP)</h3><p class="tags"><span>Godot</span><span>C#</span></p></summary>
+<article id="game" data-title="Game (WIP)">
+<p>Currently WIP, working through some ideas!</p>
+<p class="when tech">Godot, C#</p>
+</article>
+</details>
 </div>
 </section>
-<section class="edu" id="edu"><h2>My Education</h2><div class="education"><h3>University of California, Berkeley</h3><p>Bachelors Degree, 2018–2021</p><p>Major: Computer Science</p></div><div class="spot" data-toy="plant"></div></section>
-<section class="work" id="work"><h2>My Experience</h2><div class="timeline">
-<article class="timeline-content"><header><h3>Harvey AI</h3><p class="role">Software Engineer</p><p class="when"><span>San Francisco, CA</span> <span>June 2025 – Current</span></p></header><div><ul><li>Helped build Harvey’s agentic Word add-in</li><li>Moved to the contracting team and revamped the contract review flow. I co-wrote an article about it: <a href="https://www.harvey.ai/blog/rebuilding-playbook-review-as-a-multi-agent-system">Rebuilding Playbook Review as a Multi-Agent System</a></li><li>Led development of the first version of <a href="https://www.harvey.ai/blog/introducing-contract-intelligence">Contract Intelligence</a></li></ul></div></article>
-<article class="timeline-content"><header><h3>Merge API</h3><p class="role">Fullstack Software Engineer</p><p class="when"><span>San Francisco, CA</span> <span>Sept 2024 – May 2025</span></p></header><div><ul><li>Launched Merge’s first internal AI tooling to support faster integration work and simplify data sync and normalization.</li><li>Developed a generalizable, granular alerting system to proactively detect and fix customer sync issues</li><li>Built out ETL at Merge in order to monitor sync health and validate Merge's customer data</li></ul></div></article>
-<article class="timeline-content"><header><h3>Airtable</h3><p class="role">Software Engineer</p><p class="when"><span>San Francisco, CA</span> <span>Aug 2022 – August 2024</span></p></header><div><ul><li>Developed a general streaming framework in an effort to move 70% of our ETL pipelines from batch to realtime using Apache Flink and Kubernetes</li><li>Built a MySQL Change Data Capture system using Flink and Spark clusters to serve realtime MySQL data with a 15 minute maximum latency</li><li>Migrated existing MySQL batch processing infrastructure to K8s</li></ul></div></article>
-<article class="timeline-content" data-intern hidden><header><h3>Cambly</h3><p class="role">Software Engineer Intern</p><p class="when"><span>San Francisco, CA</span> <span>Jan 2022 – May 2022</span></p></header><div><ul><li>Helped to adapt Cambly’s classroom framework to be capable of hosting multiple participants for Cambly’s new Group Lesson offering</li><li>Synchronized user perspectives, engineered classroom management features, and created front-end tests for multi-student and teacher lessons</li></ul></div></article>
-<article class="timeline-content" data-intern hidden><header><h3>Amazon (AWS)</h3><p class="role">Software Engineering Intern</p><p class="when"><span>Seattle, WA</span> <span>May 2021 – Aug 2021, May 2020 – Aug 2020</span></p></header><div><ul><li>Designed an automatic SIM / JIRA crash ticket reporting system that automatically identifies and resolves similar crash tickets, reducing the number of manually resolved tickets by over 50%</li><li>Constructed a Grafana dashboard integrated with a PostgreSQL database in order to mediate weekly DocumentDb meetings</li></ul><ul><li>Built a compressible wrapper for DocumentDB queries that integrates with MongoDB’s wire protocol, lowering message sizes by 50%</li><li>Reduced network bandwidth usage of DocumentDB queries by 45% on average and decreased latency by 20% on average when performing large queries by preventing network bandwidth bottlenecks</li></ul></div></article>
-</div><button class="interns" type="button" aria-expanded="false">Show internships</button></section>
-<section class="projects" id="projects"><h2>Projects</h2><p class="hint">Click on any project to learn more</p><div class="grid">
-<details class="service-thumb" name="project">
-<summary><h3>Pandemic Web (Pre-AI)</h3><p class="tags"><span>Javascript</span><span>React</span><span>MongoDB</span></p></summary>
-<div class="inside"><a class="shot" href="pandemic/index.html"><img src="images/pandemic-board.webp" width="1600" height="763" loading="lazy" alt="The Pandemic Web board partway through a game: a world map with linked cities, two player pawns, a hand of cards and the turn history"></a>
-<p class="links"><a class="play" href="pandemic/index.html">Play a round</a><a href="https://github.com/zchhuang/pandemic-web">See the code</a></p></div>
-</details>
-<details class="service-thumb" name="project">
-<summary><h3>Big Money</h3><p class="tags"><span>Typescript</span><span>React</span></p></summary>
-<div class="inside"><img class="shot" src="images/big-money.webp" width="1600" height="821" loading="lazy" alt="The Big Money portfolio page with sample data: a chart of a portfolio's value over time, a list of accounts and a table of holdings">
-<p class="links"><a href="https://github.com/zchhuang/big-money">See the code</a><span class="note">Shown with sample data</span></p></div>
-</details>
-<a class="service-thumb" href="https://github.com/zchhuang/zchhuang.github.io"><h3>Personal Website</h3><p class="tags"><span>HTML</span><span>CSS</span><span>Javascript</span></p></a>
-<a class="service-thumb" href="https://github.com/zchhuang/sophieyu.github.io"><h3>Art Portfolio</h3><p class="tags"><span>HTML</span><span>CSS</span><span>Javascript</span></p></a>
-<div class="service-thumb"><h3>Game (WIP)</h3><p class="tags"><span>Godot</span><span>C#</span></p></div>
-</div><div class="spot" data-toy="pad"></div></section>
-<section class="random" id="random"><h2>Random Stuff (WIP)</h2><p>Book List, Food List, and random plugs on the way!</p></section>
-<section class="contact" id="contact"><h2>Get in touch</h2><p>If you want to contact me, please feel free to reach me at my email or over LinkedIn!</p><nav class="social" aria-label="Contact"><a href="https://www.facebook.com/zachary.huang.395/">Facebook</a><a href="https://www.linkedin.com/in/zachary-huang-a57b071aa/">LinkedIn</a><a href="https://github.com/zchhuang">GitHub</a><a href="mailto:huangzach0@gmail.com">Email</a></nav><div class="spot" data-toy="box"></div></section>
+<section id="lately">
+<h2>Lately</h2>
+</section>
+<section id="touch">
+<h2>Get in touch</h2>
+<article id="contact" data-title="Get in touch">
+<p>If you want to contact me, please feel free to reach me at my email or over LinkedIn!</p>
+<p><a href="mailto:huangzach0@gmail.com">huangzach0@gmail.com</a></p>
+<ul class="links"><li><a class="main" href="https://www.linkedin.com/in/zachary-huang-a57b071aa/">LinkedIn</a></li><li><a href="https://github.com/zchhuang">GitHub</a></li><li><a href="https://www.facebook.com/zachary.huang.395/">Facebook</a></li></ul>
+</article>
+<article id="resume" data-title="Resume">
+<p>A copy to take with you.</p>
+<ul class="links"><li><a class="main" href="https://zchhuang.github.io/images/zach_resume.pdf">Open the resume (PDF)</a></li></ul>
+</article>
+</section>
+<footer>Copyright © 2026 Zach Huang</footer>
 </main>
-<footer><p>Copyright © 2026 Zach Huang</p></footer>
-<script>{
-const interns=document.querySelector('.interns');
-interns.onclick=()=>{const on=interns.getAttribute('aria-expanded')!=='true';interns.setAttribute('aria-expanded',on);interns.textContent=on?'Hide internships':'Show internships';document.querySelectorAll('[data-intern]').forEach(a=>a.hidden=!on)};
-}</script>
-<script src="cat/looks.js"></script>
-<script src="cat/things.js"></script>
-<script src="cat/cat.js"></script>
+<script src="yuumi/now.js"></script>
+<script src="yuumi/art.js"></script>
+<script src="yuumi/rooms.js"></script>
+<script src="yuumi/game.js"></script>
 </body>
 </html>
