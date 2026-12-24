@@ -6,7 +6,7 @@
   const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
   const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', school: 'Berkeley', random: 'Random Stuff', harvey: 'Harvey AI', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Money', website: 'Personal Website', art: 'Art Portfolio', game: 'Game (WIP)' };
   const ICONS = { harvey: 'contract', merge: 'join', airtable: 'stream' }, iconOf = id => Art.icons[ICONS[id] || id].canvas();
-  const TODO = { zach: 'Sit on Zach', paper: 'Knock something off the desk', dig: 'Dig up the plant', box: 'Fit in the box', wand: 'Catch the feather', nap: 'Take a nap', games: 'Knock over all five games', pile: 'Lean on the pile', huge: 'Become enormous' };
+  const TODO = { zach: 'Sit on Zach', paper: 'Knock something off the desk', dig: 'Dig up the palm', box: 'Fit in the box', wand: 'Catch the feather', nap: 'Take a nap', games: 'Knock over all five games', pile: 'Lean on the pile', huge: 'Become enormous' };
 
   let room, me, Z = 3, dpr = 1, VW = 0, VH = 0, time = 0, last = 0, cam = { x: 0, y: 0 }, target = null, bits = [], speech = null, hush = 0, running = 0, wand = null, bug = null, crumbs = [], fade = 0, treats = 0, shake = 0, dt = 0;
   let seen = store.get('yuumi-seen') || {}, done = store.get('yuumi-did') || {}; const rooms = {}, made = {}, sprite = (k, draw) => made[k] ||= draw();

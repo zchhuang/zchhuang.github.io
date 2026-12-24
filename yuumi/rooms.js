@@ -29,11 +29,11 @@ const Rooms = (() => {
     p.box(45, 4, 2, 34, PAPER).box(1, 41, 90, 2, OAK[3]).box(1, 42, 90, 1, OAK[0]); return p.canvas();
   };
   const sofa = up => { // somebody is under the blanket
-    const p = pix(88, 50), S = ['#b59f7a', '#d3c09a', '#ebdcba', '#fbf2da'];
-    p.box(4, 8, 80, 26, S[2]).box(4, 8, 80, 2, S[3]).box(43, 10, 1, 22, S[1]).box(2, 30, 84, 14, S[1]).box(2, 30, 84, 2, S[3]).box(0, 18, 10, 26, S[2]).box(0, 18, 10, 2, S[3]).box(78, 18, 10, 26, S[1]).box(78, 18, 10, 2, S[3]).box(4, 44, 5, 5, WOOD[1]).box(79, 44, 5, 5, WOOD[1]);
-    const b = pix(88, 50), Q = [GREEN[0], GREEN[1], GREEN[2], '#d9d3a8']; b.blobs([[14, 25, 7, 6]], ['#dfcfae', '#efe2c4', PAPER, '#ffffff']);
-    b.blobs([[62, 29, 11, 7], [46, 28 - up, 17, 9 + up], [30, 27 - up, 13, 10 + up], [23, 28, 8, 7]], Q).box(16, 31, 56, 9, Q[1]); for (let x = 18; x < 72; x += 9) b.box(x, 24 - (x < 50 ? 2 : 0), 3, 15, Q[3]); for (let x = 17; x < 72; x += 3) b.box(x, 40, 1, 2, Q[2]);
-    b.box(72, 29, 7, 4, PAPER).box(72, 34, 7, 4, PAPER).box(77, 28, 3, 5, '#e6955a').box(77, 33, 3, 5, '#e6955a'); return p.outline().put(b.outline(), 0, 0).canvas(); // two socks
+    const p = pix(108, 58), S = ['#b59f7a', '#d3c09a', '#ebdcba', '#fbf2da'];
+    p.box(5, 7, 98, 32, S[2]).box(5, 7, 98, 2, S[3]).box(37, 9, 1, 26, S[1]).box(70, 9, 1, 26, S[1]).box(2, 35, 104, 17, S[1]).box(2, 35, 104, 2, S[3]).box(0, 20, 12, 32, S[2]).box(0, 20, 12, 2, S[3]).box(96, 20, 12, 32, S[1]).box(96, 20, 12, 2, S[3]).box(5, 52, 6, 5, WOOD[1]).box(97, 52, 6, 5, WOOD[1]);
+    const b = pix(108, 58), Q = ['#4f3222', '#6b452d', '#87593a', '#c9a67c']; b.blobs([[18, 30, 8, 6.5]], ['#dfcfae', '#efe2c4', PAPER, '#ffffff']);
+    b.blobs([[77, 34, 12, 8], [58, 33 - up, 20, 10 + up], [38, 32 - up, 15, 11 + up], [29, 33, 9, 8]], Q).box(21, 36, 67, 11, Q[1]); for (let x = 25; x < 86; x += 11) b.box(x, 28 - (x < 62 ? 2 : 0), 2, 19, Q[3]); for (let x = 22; x < 88; x += 3) b.box(x, 47, 1, 2, Q[3]);
+    b.box(88, 34, 7, 4, PAPER).box(88, 39, 7, 4, PAPER).box(93, 33, 3, 5, '#e6955a').box(93, 38, 3, 5, '#e6955a'); return p.outline().put(b.outline(), 0, 0).canvas(); // two socks
   };
   const desk = () => { const p = pix(66, 44); p.box(2, 24, 62, 19, OAK[1]).box(5, 27, 15, 6, OAK[3]).box(5, 35, 15, 6, OAK[3]).box(11, 29, 3, 2, GOLD[2]).box(11, 37, 3, 2, GOLD[2]).box(23, 26, 37, 18, null).box(60, 26, 4, 17, OAK[1]); plank(p, 1, 14, 64, 11, OAK, false, 6); p.box(1, 24, 64, 2, OAK[4]).box(8, 1, 25, 15, '#4a4155').box(10, 3, 21, 11, '#2c3f5e').box(12, 5, 8, 1, '#7ddc9a').box(12, 7, 13, 1, '#8cc8dc').box(14, 9, 9, 1, '#f7cf5f').box(12, 11, 6, 1, '#f3a6b4').box(6, 16, 29, 4, '#8c86a0').box(8, 17, 25, 1, '#5b5668').box(57, 8, 5, 8, '#e07c68').box(62, 10, 2, 4, '#e07c68'); return p.outline().canvas(); };
   const page = () => { const p = pix(15, 19); return p.box(1, 1, 13, 17, PAPER).box(3, 3, 7, 1, '#9a4a17').box(3, 5, 9, 1, '#b59a78').box(3, 7, 9, 1, '#b59a78').box(3, 9, 8, 1, '#b59a78').box(3, 11, 9, 1, '#b59a78').box(3, 14, 6, 1, '#b59a78').outline().canvas(); };
@@ -46,9 +46,16 @@ const Rooms = (() => {
   const bowl = () => { const p = pix(20, 11); return p.box(2, 5, 16, 5, '#378ab0').box(1, 4, 18, 2, '#7ab8d0').oval(10, 4, 7, 2.5, '#a86a3c').box(6, 2, 3, 2, '#c98a4b').box(11, 3, 3, 1, '#e0a05c').rows(8, 7, ['a.aa', 'aaaa', 'a.aa'], { a: PAPER }).outline().canvas(); };
 
   const LEAVES = ['#34503a', '#456845', '#5b8354', '#7da068', '#a5c088'];
-  const fern = () => { const p = pix(30, 44); p.box(14, 0, 2, 3, OAK[1]).line(14, 3, 8, 22, '#e8d9b4').line(15, 3, 21, 22, '#e8d9b4').box(7, 22, 16, 10, '#efe2c0').box(7, 22, 16, 1, PAPER).box(19, 22, 4, 10, '#cbb68c').box(9, 32, 12, 1, '#cbb68c').blobs([[8, 21, 5, 3.5], [15, 20, 6, 4], [22, 21, 5, 3.5]], LEAVES, .3); for (const [x, n] of [[4, 16], [9, 9], [14, 13], [20, 7], [25, 18]]) for (let i = 0; i < n; i++) { p.box(x, 22 + i, 1, 1, LEAVES[1]); if (i % 3 === 0) p.box(x - 1, 22 + i, 2, 2, LEAVES[2 + i % 2]); if (i % 3 === 1) p.box(x + 1, 22 + i, 2, 2, LEAVES[3]); } return p.outline().canvas(); };
-  const vine = () => { const p = pix(44, 26); plank(p, 1, 9, 42, 4, OAK, false, 4); p.box(6, 3, 8, 6, '#b2603c').blobs([[10, 2, 5, 3]], LEAVES, .3).box(28, 4, 9, 5, '#efe2c0').blobs([[32, 3, 6, 3]], LEAVES, .3); for (const [x, n] of [[27, 11], [36, 15], [39, 8]]) for (let i = 0; i < n; i++) p.box(x + Math.round(Math.sin(i / 1.8)), 5 + i, 2, 1, LEAVES[1 + i % 3]); return p.outline().canvas(); };
-  const fig = () => { const p = pix(38, 62), r = A.seeded(8); p.box(18, 26, 2, 24, OAK[2]).line(18, 34, 11, 24, OAK[2]).line(19, 30, 27, 20, OAK[2]); for (const [x, y] of [[18, 8], [10, 14], [27, 13], [7, 23], [18, 18], [30, 23], [13, 29], [25, 30], [19, 25]]) p.blobs([[x, y, 6.5, 5]], LEAVES, .12).line(x - 4, y + 1, x + 4, y - 2, LEAVES[3]); return p.box(10, 47, 18, 13, '#efe2c0').box(10, 47, 18, 2, PAPER).box(24, 47, 4, 13, '#cbb68c').box(12, 60, 14, 1, OAK[0]).outline().canvas(); };
+  const palm = dug => { // arching fronds over a slim trunk, in a cream pot
+    const p = pix(64, 78), cx = 32, cy = 26;
+    for (let y = cy; y < 62; y++) { const x = cx - 2 + Math.round(Math.sin((y - cy) / 14) * 2); p.box(x, y, 4, 1, y % 4 ? OAK[3] : OAK[1]).box(x, y, 1, 1, OAK[4]); }
+    for (const [ex, ey, lift, k] of [[8, 20, 13, 1], [56, 20, 13, 1], [3, 36, 20, 2], [61, 36, 20, 2], [20, 5, 5, 2], [45, 5, 5, 2], [13, 46, 22, 3], [51, 46, 22, 3]]) { // each frond is a curve with leaflets hanging off it
+      const mx = (cx + ex) / 2, my = Math.min(cy, ey) - lift / 2;
+      for (let i = 0; i <= 40; i++) { const t = i / 40, x = (1 - t) ** 2 * cx + 2 * t * (1 - t) * mx + t * t * ex, y = (1 - t) ** 2 * cy + 2 * t * (1 - t) * my + t * t * ey, l = Math.sin(Math.min(1, t * 1.15 + .1) * Math.PI) * 6 + 1; if (i % 3 !== 2) p.line(x, y, x + Math.sign(ex - cx) * 2, y + l, LEAVES[i % 3 ? k - 1 : k]); p.box(x, y, 1, 1, LEAVES[k + 1]); }
+    }
+    p.box(20, 60, 24, 4, '#efe2c0').box(20, 60, 24, 1, PAPER).box(22, 64, 20, 12, '#e3d3ab').box(37, 64, 5, 12, '#cbb68c').box(24, 68, 13, 1, '#cbb68c'); if (dug) p.oval(17, 75, 5, 2.5, '#5a392c').oval(46, 75, 4.5, 2, '#5a392c').oval(32, 60, 7, 2, '#5a392c');
+    return p.outline().canvas();
+  };
 
   const paint = (w, h, wall, floor) => { const p = pix(w * T, h * T); wall(p); floor(p); const c = p.canvas(); return c; };
   const boards = (p, F, seed) => { const r = A.seeded(seed); for (let y = 64; y < p.h; y += 8) { let x = -Math.floor(r() * 40); while (x < p.w) { const l = 36 + Math.floor(r() * 34), k = 2 + Math.floor(r() * 2); for (let j = 0; j < 8 && y + j < p.h; j++) for (let i = 0; i < l; i++) if (x + i >= 0 && x + i < p.w) p.dot(x + i, y + j, j === 7 || i === l - 1 ? F[0] : j === 0 ? F[Math.min(4, k + 1)] : F[k]); p.box(Math.max(0, x + 4 + r() * (l - 16)), y + 3, 8, 1, F[1]); x += l; } } };
@@ -65,20 +72,18 @@ const Rooms = (() => {
     // Two framed pictures: a climbing wall and a volleyball
     const f1 = pix(24, 20); f1.box(0, 0, 24, 20, LINE).box(1, 1, 22, 18, OAK[1]).box(3, 3, 18, 14, '#a38679').blobs([[7, 7, 1.6, 1.6], [13, 5, 1.6, 1.6], [16, 10, 1.6, 1.6], [9, 13, 1.6, 1.6]], ['#d2574f', '#f7cf5f']); w.add(f1.canvas(), 18.2, 2.1, { flat: true });
     const f2 = pix(20, 20); f2.box(0, 0, 20, 20, LINE).box(1, 1, 18, 18, OAK[1]).box(3, 3, 14, 14, '#8cc0cc').oval(10, 10, 5, 5, PAPER).line(6, 9, 13, 7, '#378ab0').line(7, 13, 14, 12, '#f0b944'); w.add(f2.canvas(), 21, 2.4, { flat: true });
-    w.add(A.indoors.rug(), 13, 13, { flat: true });
+    w.add(A.indoors.rug(), 13.3, 14.3, { flat: true });
     w.add(A.indoors.bed(), 2.4, 7.4, { solid: [1, 4, 3, 3], act: 'nap', label: 'Nap on the bed', spot: [4, 6], perch: [0, 14] });
     w.add(plush(), 5.8, 5.4, { id: 'school', label: 'Bite the bear: Berkeley', solid: [5, 4, 2, 1], spot: [5, 7], perch: [0, 0], cuddle: true }); w.add(mat('BERKELEY'), 5.9, 6.7, { flat: true });
-    w.add(A.indoors.shelf(), 8.4, 4.4, { id: 'random', label: 'Pull out a book: Random Stuff', solid: [7, 4, 3, 1], spot: [8, 5], top: { art: book(), x: 6, h: 57 }, perch: [-8, 57] });
-    const frames = [sofa(0), sofa(1)]; w.add(frames[0], 13.4, 5.9, { id: 'about', label: 'Sit on Zach: About', frames, fps: .9, solid: [11, 4, 5, 2], spot: [13, 7], perch: [-3, 23], grumble: 'five more minutes.' }); w.add(mat('ABOUT ZACH'), 13.4, 7.2, { flat: true });
-    w.add(stand(), 17.4, 5.6, { id: 'contact', label: 'Knock off the phone: Contact', solid: [16, 4, 2, 2], spot: [17, 7], top: { art: phone(), x: 0, h: 22 }, perch: [-8, 23] }); w.add(mat('CONTACT'), 17.6, 7.2, { flat: true });
-    w.add(desk(), 21.2, 5.8, { id: 'resume', label: 'Knock off the paper: Resume', solid: [19, 4, 4, 2], spot: [21, 7], top: { art: page(), x: 11, h: 23 }, perch: [-6, 27] }); w.add(mat('RESUME'), 21.4, 7.2, { flat: true });
-    w.add(door(), 25.5, 3.9, { flat: true, go: 'shop', label: 'Sneak next door: Game shop', spot: [25, 4] }); w.add(mat('GAME SHOP', '#f3e6c6', '#9d6c49'), 25.2, 5.5, { flat: true });
-    const plant = w.add(A.indoors.plant(), 3, 14.6, { act: 'dig', label: 'Dig in the plant', solid: [2, 13, 2, 1], spot: [4, 13] }); plant.dug = A.indoors.plant(true);
+    w.add(A.indoors.shelf(), 8.2, 4.4, { id: 'random', label: 'Pull out a book: Random Stuff', solid: [7, 4, 3, 1], spot: [8, 5], top: { art: book(), x: 6, h: 57 }, perch: [-8, 57] });
+    const frames = [sofa(0), sofa(1)]; w.add(frames[0], 13.3, 6.2, { id: 'about', label: 'Sit on Zach: About', frames, fps: .9, solid: [10, 4, 7, 2], spot: [13, 7], perch: [-3, 26], grumble: 'five more minutes.' }); w.add(mat('ABOUT ZACH'), 13.3, 7.4, { flat: true });
+    w.add(stand(), 17.9, 5.6, { id: 'contact', label: 'Knock off the phone: Contact', solid: [17, 4, 2, 2], spot: [17, 7], top: { art: phone(), x: 0, h: 22 }, perch: [-8, 23] }); w.add(mat('CONTACT'), 17.8, 7.4, { flat: true });
+    w.add(desk(), 21.3, 5.8, { id: 'resume', label: 'Knock off the paper: Resume', solid: [19, 4, 4, 2], spot: [21, 7], top: { art: page(), x: 11, h: 23 }, perch: [-6, 27] }); w.add(mat('RESUME'), 21.6, 7.4, { flat: true });
+    w.add(door(), 25.5, 3.9, { flat: true, go: 'shop', label: 'Sneak next door: Game shop', spot: [25, 4] }); w.add(mat('GAME SHOP', '#f3e6c6', '#9d6c49'), 25.5, 5.5, { flat: true });
+    const plant = w.add(palm(), 2.7, 12.6, { act: 'dig', label: 'Dig in the palm', solid: [2, 11, 2, 1], spot: [4, 11] }); plant.dug = palm(true);
     w.add(A.indoors.crate(), 7.4, 12, { act: 'box', label: 'Get in the box', solid: [6, 11, 2, 1], spot: [7, 12], perch: [0, 1] });
     w.add(tower(), 24.8, 13.2, { act: 'tower', label: 'Climb the cat tree', solid: [23, 12, 3, 1], spot: [24, 13], perch: [-8, 56] });
     w.add(bowl(), 20.6, 13.6, { act: 'eat', label: 'Eat', solid: [20, 13, 1, 1], spot: [20, 12] });
-    // Greenery, and a lamp
-    w.add(fern(), 22.9, 3.3, { flat: true }); w.add(fig(), 1.6, 11.6, { solid: [1, 10, 2, 1] }); w.add(vine(), 5.8, 1.9, { flat: true });
     w.glow(21, 3.4, 60, [255, 214, 150]);
     w.wand = [11, 11.2]; return w;
   };
@@ -130,7 +135,6 @@ const Rooms = (() => {
     // A pile that is asking for it
     const pile = ['#c4524a', '#378ab0', '#66a84c', '#f0b944', '#855c86', '#e07c68', '#4b7a72']; w.pile = pile.map((c, i) => ({ art: oneGame(c), x: 31.6 * T + (i % 2 ? 1 : -1), y: 15 * T, h: i * 6, vx: 0, vy: 0, vh: 0, turn: 0, spin: 0 })); 
     w.add(pix(20, 4).canvas(), 31.6, 15, { act: 'topple', label: 'Lean on the pile', solid: [30, 14, 3, 1], spot: [29, 14], tall: 44 });
-    w.add(A.indoors.plant(), 2.4, 15.4, { solid: [1, 14, 2, 1] });
     w.add(mat('HOME', '#f3e6c6', '#9d6c49'), 17, 15.6, { flat: true, go: 'home', label: 'Back home', spot: [16, 14] });
     return w;
   };
