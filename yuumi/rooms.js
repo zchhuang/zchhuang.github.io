@@ -88,19 +88,19 @@ const Rooms = (() => {
     w.add(expedition(), 18.1, 3.05, { flat: true }); w.add(rift(), 20.7, 3.05, { flat: true }); w.add(racquet(), 25.3, 3.2, { flat: true });
     w.add(A.things.ball(), 20.8, 11.4, { act: 'ball', label: 'Bat the volleyball', roll: { vx: 0, vy: 0, turn: 0 }, spot: [20, 11] });
     w.add(A.indoors.rug(), 13.3, 14.3, { flat: true });
-    w.add(A.indoors.bed(), 2.4, 7.4, { solid: [1, 4, 3, 3], act: 'nap', label: 'Nap on the bed', spot: [4, 6], perch: [0, 14] });
+    w.add(A.indoors.bed(), 2.4, 7.4, { solid: [1, 4, 3, 3], act: 'nap', label: 'Nap on the bed', spot: [4, 6], perch: [0, 14], tops: [[-12, 12, 12, -15]] });
     w.add(plush(), 5.8, 5.4, { id: 'school', label: 'Berkeley', trick: 'Bite the bear', solid: [5, 4, 2, 1], spot: [5, 7], perch: [0, 0], cuddle: true }); w.add(mat('BERKELEY'), 5.9, 6.7, { flat: true });
-    w.add(A.indoors.shelf(), 8.2, 4.4, { id: 'books', label: 'Top 5 books', trick: 'Pull out a book', solid: [7, 4, 3, 1], spot: [8, 5], top: { art: book(), x: 6, h: 57 }, perch: [-8, 57] }); w.add(mat('BOOKS'), 8.4, 5.6, { flat: true });
-    const frames = [sofa(0), sofa(1)]; w.add(frames[0], 13.3, 6.2, { id: 'about', label: 'About Zach', trick: 'Sit on him', frames, fps: .9, solid: [10, 4, 7, 2], spot: [13, 7], perch: [-3, 26], grumble: 'five more minutes.' }); w.add(mat('ABOUT ZACH'), 13.3, 7.4, { flat: true });
-    w.add(stand(), 18.6, 5.6, { id: 'contact', label: 'Contact', trick: 'Knock off the phone', solid: [17, 4, 3, 2], spot: [18, 7], top: { art: phone(), x: 0, h: 22 }, perch: [-8, 23] }); w.add(mat('CONTACT'), 18.6, 7.4, { flat: true });
-    w.add(desk(), 23.2, 5.8, { id: 'resume', label: 'Resume', trick: 'Knock off the paper', solid: [21, 4, 5, 2], spot: [23, 7], top: { art: page(), x: 11, h: 23 }, perch: [-6, 27] }); w.add(mat('RESUME'), 23.2, 7.4, { flat: true });
+    w.add(A.indoors.shelf(), 8.2, 4.4, { id: 'books', tops: [[-20, 20, 57]], label: 'Top 5 books', trick: 'Pull out a book', solid: [7, 4, 3, 1], spot: [8, 5], top: { art: book(), x: 6, h: 57 }, perch: [-8, 57] }); w.add(mat('BOOKS'), 8.4, 5.6, { flat: true });
+    const frames = [sofa(0), sofa(1)]; w.add(frames[0], 13.3, 6.2, { id: 'about', tops: [[-32, 28, 26]], label: 'About Zach', trick: 'Sit on him', frames, fps: .9, solid: [10, 4, 7, 2], spot: [13, 7], perch: [-3, 26], grumble: 'five more minutes.' }); w.add(mat('ABOUT ZACH'), 13.3, 7.4, { flat: true });
+    w.add(stand(), 18.6, 5.6, { id: 'contact', tops: [[-11, 11, 23]], label: 'Contact', trick: 'Knock off the phone', solid: [17, 4, 3, 2], spot: [18, 7], top: { art: phone(), x: 0, h: 22 }, perch: [-8, 23] }); w.add(mat('CONTACT'), 18.6, 7.4, { flat: true });
+    w.add(desk(), 23.2, 5.8, { id: 'resume', tops: [[-28, 28, 27]], label: 'Resume', trick: 'Knock off the paper', solid: [21, 4, 5, 2], spot: [23, 7], top: { art: page(), x: 11, h: 23 }, perch: [-6, 27] }); w.add(mat('RESUME'), 23.2, 7.4, { flat: true });
     // What Zach is into right now
-    w.add(A.indoors.tv(), 27.7, 6, { id: 'movies', label: 'Top 5 movies', trick: 'Knock off the popcorn', solid: [26, 4, 4, 2], spot: [27, 7], top: { art: popcorn(), x: 7, h: 42 }, perch: [-10, 42] }); w.add(mat('MOVIES'), 27.7, 7.4, { flat: true }); w.glow(27.4, 5, 44, [190, 215, 220]);
-    w.add(fridge(), 31, 5.8, { id: 'eats', label: 'Top 5 restaurants', trick: 'Knock off the takeout', solid: [30, 4, 2, 2], spot: [30, 7], top: { art: takeout(), x: 7, h: 57 }, perch: [-8, 56] }); w.add(mat('EATS'), 31, 7.4, { flat: true });
-    w.add(coffeeTable(), 15.4, 12.4, { id: 'thoughts', label: 'Thoughts', trick: 'Knock off the notebook', solid: [14, 11, 3, 1], spot: [15, 13], top: { art: notebook(), x: 9, h: 20 }, perch: [-12, 20] }); w.add(mat('THOUGHTS'), 15.4, 13.7, { flat: true });
+    w.add(A.indoors.tv(), 27.7, 6, { id: 'movies', tops: [[-22, 22, 42]], label: 'Top 5 movies', trick: 'Knock off the popcorn', solid: [26, 4, 4, 2], spot: [27, 7], top: { art: popcorn(), x: 7, h: 42 }, perch: [-10, 42] }); w.add(mat('MOVIES'), 27.7, 7.4, { flat: true }); w.glow(27.4, 5, 44, [190, 215, 220]);
+    w.add(fridge(), 31, 5.8, { id: 'eats', tops: [[-11, 11, 56]], label: 'Top 5 restaurants', trick: 'Knock off the takeout', solid: [30, 4, 2, 2], spot: [30, 7], top: { art: takeout(), x: 7, h: 57 }, perch: [-8, 56] }); w.add(mat('EATS'), 31, 7.4, { flat: true });
+    w.add(coffeeTable(), 15.4, 12.4, { id: 'thoughts', tops: [[-20, 20, 20]], label: 'Thoughts', trick: 'Knock off the notebook', solid: [14, 11, 3, 1], spot: [15, 13], top: { art: notebook(), x: 9, h: 20 }, perch: [-12, 20] }); w.add(mat('THOUGHTS'), 15.4, 13.7, { flat: true });
     const plant = w.add(palm(), 2.9, 14.9, { act: 'dig', label: 'Dig in the palm', solid: [2, 14, 2, 1], spot: [4, 14] }); plant.dug = palm(true);
     w.add(A.indoors.crate(), 7.4, 12, { act: 'box', label: 'Get in the box', solid: [6, 11, 2, 1], spot: [7, 12], perch: [0, 1] });
-    w.add(tower(), 29.6, 13.2, { act: 'tower', label: 'Climb the cat tree', solid: [28, 12, 3, 1], spot: [29, 13], perch: [-8, 56] });
+    w.add(tower(), 29.6, 13.2, { act: 'tower', tops: [[2, 14, 37], [-14, -2, 56]], label: 'Climb the cat tree', solid: [28, 12, 3, 1], spot: [29, 13], perch: [-8, 56] });
     w.add(bowl(), 24, 12.6, { act: 'eat', label: 'Eat', solid: [24, 12, 1, 1], spot: [23, 12] });
     w.glow(21, 3.4, 60, [255, 214, 150]);
     w.wand = [10.6, 11.2]; return w;
@@ -124,14 +124,14 @@ const Rooms = (() => {
       boards(p, FLOOR, 21); const x = 22, y = 130, W = p.w - 22, H = 44; for (let j = y + 2; j < y + H; j += 3) p.box(x - 4, j, 4, 1, CREAM); p.box(x, y, W, H, GREEN[0]).box(x + 2, y + 2, W, H - 4, GREEN[2]).box(x + 6, y + 6, W, H - 12, CREAM).box(x + 8, y + 8, W, H - 16, GREEN[2]);
       for (let i = x + 22; i < p.w - 90; i += 26) for (let k = 0; k < 6; k++) p.box(i + k, y + H / 2 - k, 2, k * 2 + 1, CREAM); edges(p, OAK[1], OAK[0]); });
     w.add(skyline(), 12.1, 2.7, { flat: true }); w.add(corkboard(), 17.5, 2.1, { flat: true }); w.add(corkboard(), 6.7, 2.1, { flat: true });
-    const job = (x, art, half, top, id, name, dates, label, trick) => { w.add(art, x, 6, { id, label, trick, solid: [Math.floor(x - half), 4, Math.ceil(half * 2), 2], spot: [Math.floor(x), 7], top, perch: [id === 'interns' ? 0 : -20, top.h - 1] }); w.add(mat(name, CREAM, GREEN[1], dates), x, 7.8, { flat: true }); w.glow(x, 5, 54, [255, 214, 150]); };
-    job(20.2, plinth(), 2.2, { art: block(40, 'harvey'), x: 10, h: 28 }, 'harvey', 'HARVEY AI', '2025-NOW', 'Harvey AI', 'Knock off the logo');
-    job(14.8, plinth(), 2.2, { art: block(40, 'merge'), x: 10, h: 28 }, 'merge', 'MERGE', '2024-2025', 'Merge', 'Knock off the logo');
-    job(9.4, plinth(), 2.2, { art: block(40, 'airtable'), x: 10, h: 28 }, 'airtable', 'AIRTABLE', '2022-2024', 'Airtable', 'Knock off the logo');
+    const job = (x, art, half, top, id, name, dates, label, trick) => { w.add(art, x, 6, { id, label, trick, solid: [Math.floor(x - half), 4, Math.ceil(half * 2), 2], spot: [Math.floor(x), 7], top, tops: [[-31, 31, 27]], perch: [id === 'interns' ? 0 : -28, top.h - 1] }); w.add(mat(name, CREAM, GREEN[1], dates), x, 7.8, { flat: true }); w.glow(x, 5, 54, [255, 214, 150]); };
+    job(20.2, plinth(), 2.2, { art: block(40, 'harvey'), x: 0, h: 28 }, 'harvey', 'HARVEY AI', '2025-NOW', 'Harvey AI', 'Knock off the logo');
+    job(14.8, plinth(), 2.2, { art: block(40, 'merge'), x: 0, h: 28 }, 'merge', 'MERGE', '2024-2025', 'Merge', 'Knock off the logo');
+    job(9.4, plinth(), 2.2, { art: block(40, 'airtable'), x: 0, h: 28 }, 'airtable', 'AIRTABLE', '2022-2024', 'Airtable', 'Knock off the logo');
     job(4, plinth('aws'), 2.2, { art: block(28, 'cambly'), x: 18, h: 28 }, 'interns', 'INTERNSHIPS', '2020-2022', 'Internships', 'Knock off the parrot');
-    w.add(rack(), 21, 13.7, { id: 'article', label: 'My Harvey article', trick: 'Knock off the article', solid: [20, 12, 2, 1], spot: [20, 14], top: { art: paper(), x: 0, h: 17 }, perch: [-26, 0] }); w.add(mat('ARTICLE', CREAM, GREEN[1]), 21, 14.8, { flat: true }); w.glow(21, 12, 46, [255, 214, 150]);
-    w.add(table2(), 9.4, 14.2, { act: 'laptop', label: 'Sit on the laptop', solid: [7, 12, 5, 2], spot: [8, 14], perch: [-19, 25] });
-    const chair = w.add(swivel('down'), 16.4, 13.9, { act: 'spin', label: 'Get in the office chair', solid: [16, 13, 1, 1], spot: [15, 13], perch: [0, 15] }); chair.views = { down: chair.art, side: swivel('side'), up: swivel('up') };
+    w.add(rack(), 21, 13.7, { id: 'article', tops: [[-14, 14, 17]], label: 'My Harvey article', trick: 'Knock off the article', solid: [20, 12, 2, 1], spot: [20, 14], top: { art: paper(), x: 0, h: 17 }, perch: [-26, 0] }); w.add(mat('ARTICLE', CREAM, GREEN[1]), 21, 14.8, { flat: true }); w.glow(21, 12, 46, [255, 214, 150]);
+    w.add(table2(), 9.4, 14.2, { act: 'laptop', tops: [[-40, 40, 25]], label: 'Sit on the laptop', solid: [7, 12, 5, 2], spot: [8, 14], perch: [-19, 25] });
+    const chair = w.add(swivel('down'), 16.4, 13.9, { act: 'spin', tops: [[-5, 5, 15]], label: 'Get in the office chair', solid: [16, 13, 1, 1], spot: [15, 13], perch: [0, 15] }); chair.views = { down: chair.art, side: swivel('side'), up: swivel('up') };
     return w;
   };
 
@@ -159,7 +159,7 @@ const Rooms = (() => {
       edges(p, OAK[1], OAK[0]); });
     for (const x of [3.6, 13.5, 23.4]) w.add(shelfOfGames(), x, 2.9, { flat: true });
     [['pandemic', 'PANDEMIC WEB', 'Pandemic Web', 8.2, 6.2], ['money', 'BIG BUDGET', 'Big Budget', 18.8, 6.2], ['website', 'WEBSITES', 'Websites', 8.2, 12.4], ['game', 'GAME (WIP)', 'Game (WIP)', 18.8, 12.4]].forEach(([id, name, label, x, y]) => {
-      const row = Math.floor(y) - 1; w.add(table(), x, y, { id, label, trick: 'Knock it over', project: true, solid: [Math.floor(x - 1.5), row, 4, 1], spot: [Math.floor(x), row + 2], top: { art: COVERS[id](), x: 5, h: 22 }, perch: [-15, 22] }); w.add(mat(name), x, y + 1.25, { flat: true }); w.glow(x, y - 1.4, 56, [255, 214, 160]); });
+      const row = Math.floor(y) - 1; w.add(table(), x, y, { id, label, trick: 'Knock it over', project: true, tops: [[-21, 21, 22]], solid: [Math.floor(x - 1.5), row, 4, 1], spot: [Math.floor(x), row + 2], top: { art: COVERS[id](), x: 5, h: 22 }, perch: [-15, 22] }); w.add(mat(name), x, y + 1.25, { flat: true }); w.glow(x, y - 1.4, 56, [255, 214, 160]); });
     // A pile that is asking for it
     const pile = ['#c4524a', '#378ab0', '#66a84c', '#f0b944', '#855c86', '#e07c68', '#4b7a72']; w.pile = pile.map((c, i) => ({ art: oneGame(c), x: 24.2 * T + (i % 2 ? 1 : -1), y: 14 * T, h: i * 6, vx: 0, vy: 0, vh: 0, turn: 0, spin: 0 }));
     w.add(pix(20, 4).canvas(), 24.2, 14, { act: 'topple', label: 'Lean on the pile', solid: [23, 13, 3, 1], spot: [22, 13], tall: 44 });
