@@ -159,7 +159,7 @@ const Rooms = (() => {
       edges(p, OAK[1], OAK[0]); });
     for (const x of [3.6, 13.5, 23.4]) w.add(shelfOfGames(), x, 2.9, { flat: true });
     [['pandemic', 'PANDEMIC WEB', 'Pandemic Web', 8.2, 6.2], ['money', 'BIG BUDGET', 'Big Budget', 18.8, 6.2], ['website', 'WEBSITES', 'Websites', 8.2, 12.4], ['game', 'GAME (WIP)', 'Game (WIP)', 18.8, 12.4]].forEach(([id, name, label, x, y]) => {
-      const row = Math.floor(y) - 1; w.add(table(), x, y, { id, label, trick: 'Knock it over', project: true, tops: [[-21, 21, 22]], solid: [Math.floor(x - 1.5), row, 4, 1], spot: [Math.floor(x), row + 2], top: { art: COVERS[id](), x: 5, h: 22 }, perch: [-15, 22] }); w.add(mat(name), x, y + 1.25, { flat: true }); w.glow(x, y - 1.4, 56, [255, 214, 160]); });
+      const row = Math.floor(y) - 1; w.add(table(), x, y, { id, label, trick: 'Knock it over', project: true, tops: [[-21, 21, 22]], solid: [Math.floor(x - 1.5), row, 4, 1], spot: [Math.floor(x), row + 2], top: { art: COVERS[id](), x: 0, h: 22 }, perch: [-15, 22] }); w.add(mat(name), x, y + 1.25, { flat: true }); w.glow(x, y - 1.4, 56, [255, 214, 160]); });
     // A pile that is asking for it
     const pile = ['#c4524a', '#378ab0', '#66a84c', '#f0b944', '#855c86', '#e07c68', '#4b7a72']; w.pile = pile.map((c, i) => ({ art: oneGame(c), x: 24.2 * T + (i % 2 ? 1 : -1), y: 14 * T, h: i * 6, vx: 0, vy: 0, vh: 0, turn: 0, spin: 0 }));
     w.add(pix(20, 4).canvas(), 24.2, 14, { act: 'topple', label: 'Lean on the pile', solid: [23, 13, 3, 1], spot: [22, 13], tall: 44 });
