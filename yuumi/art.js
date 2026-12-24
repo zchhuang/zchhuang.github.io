@@ -46,7 +46,7 @@ const Art = (() => {
   }
   const pix = (w, h) => new Pix(w, h);
 
-  const WOOD = ['#5a3324', '#7a4a2e', '#9c653a', '#bd8449', '#d8a660'], STONE = ['#55506a', '#716d84', '#918e9f', '#b1afb8', '#d0cfd0'], GOLD = ['#8a4f1f', '#bd7a26', '#e0a636', '#f6cf5a', '#fff0a6'];
+  const WOOD = ['#42291f', '#5c3a28', '#7b4e33', '#996742', '#ba885a'], STONE = ['#55506a', '#716d84', '#918e9f', '#b1afb8', '#d0cfd0'], GOLD = ['#8a4f1f', '#bd7a26', '#e0a636', '#f6cf5a', '#fff0a6'];
   const SEASONS = {
     spring: { grass: ['#4b8a45', '#5fa14b', '#74b552', '#8bc65c', '#a9d871'], leaf: ['#28553c', '#32703f', '#468a45', '#66a84c', '#93c85e'], other: ['#9b4f6d', '#c3708c', '#e39bb0', '#f3bfcb', '#fde2e4'], flowers: ['#ffffff', '#f7cf5f', '#e98aa5', '#a99be0'] },
     fall: { grass: ['#8c7a3e', '#a8934a', '#bda757', '#cfbb68', '#e6d488'], leaf: ['#6d2c26', '#96402a', '#bf602c', '#dd8838', '#f3b757'], other: ['#7d4a22', '#a86a26', '#cf9331', '#e9b843', '#f8da70'], flowers: ['#c25a2c', '#e09a3a', '#8a4a35', '#f1d9a0'] },
@@ -282,7 +282,7 @@ const Art = (() => {
   };
 
   // ---- Indoor things
-  const FABRIC = ['#33596e', '#3f7086', '#5490a4', '#7ab2be'];
+  const FABRIC = ['#3f5a41', '#4d6b4b', '#62815a', '#87a378'];
   const indoors = {
     bed: () => { const p = pix(44, 58); plank(p, 1, 1, 42, 14, WOOD, true, 6); p.box(3, 10, 38, 44, '#fff6dd').box(6, 13, 14, 9, '#ffffff').box(24, 13, 14, 9, '#ffffff').box(6, 21, 14, 1, '#dcc9a4').box(24, 21, 14, 1, '#dcc9a4').box(3, 26, 38, 28, FABRIC[2]).box(3, 26, 38, 4, '#fff6dd'); for (let y = 32; y < 54; y += 6) for (let x = 3; x < 41; x += 8) p.box(x + (y % 12 ? 4 : 0), y, 3, 3, FABRIC[3]); return p.box(3, 52, 38, 2, FABRIC[1]).box(1, 53, 42, 4, WOOD[2]).box(1, 53, 42, 1, WOOD[4]).outline().canvas(); },
     desk: (top) => { const p = pix(52, 46); p.box(2, 26, 48, 18, WOOD[1]).box(4, 29, 12, 6, WOOD[3]).box(4, 37, 12, 6, WOOD[3]).box(36, 29, 12, 6, WOOD[3]).box(36, 37, 12, 6, WOOD[3]).box(18, 28, 16, 17, '#3d2430').box(9, 31, 2, 2, GOLD[3]).box(9, 39, 2, 2, GOLD[3]).box(41, 31, 2, 2, GOLD[3]).box(41, 39, 2, 2, GOLD[3]); plank(p, 1, 16, 50, 11, WOOD, false, 6); p.box(1, 26, 50, 2, WOOD[4]); top(p); return p.outline().canvas(); },
@@ -301,7 +301,7 @@ const Art = (() => {
     table: () => things.boardgame(),
     plant: dug => { const p = pix(26, 38), T = ['#8d4530', '#b65d38', '#dc7f50', '#f0a274']; p.blobs([[8, 9, 6, 6], [18, 8, 6, 6], [13, 5, 5, 5], [6, 16, 5, 5], [20, 16, 5, 5], [13, 14, 7, 7]], LEAF, .4).box(5, 23, 17, 4, T[2]).box(5, 23, 17, 1, T[3]).box(7, 27, 13, 9, T[1]).box(8, 27, 3, 9, T[2]); if (dug) p.oval(4, 35, 4, 2.5, '#5a392c').oval(22, 35, 3.5, 2, '#5a392c'); return p.outline().canvas(); },
     crate: () => { const p = pix(30, 24), C = ['#a97238', '#bd8a4e', '#dcae74', '#efcb96']; return p.box(3, 5, 24, 6, '#7d5232').box(2, 11, 26, 12, C[2]).box(2, 11, 26, 1, C[3]).box(23, 11, 5, 12, C[1]).box(11, 11, 6, 4, '#f7cf5f').box(1, 7, 4, 5, C[3]).box(25, 7, 4, 5, C[1]).outline().canvas(); },
-    rug: () => { const p = pix(104, 58), R = ['#8c4038', '#ad5641', '#e6c48d']; p.box(4, 1, 96, 56, R[0]).box(6, 3, 92, 52, R[1]).box(10, 7, 84, 44, R[2]).box(12, 9, 80, 40, R[1]); for (let y = 3; y < 56; y += 3) p.box(0, y, 4, 1, R[2]).box(100, y, 4, 1, R[2]); for (let i = 0; i < 5; i++) for (let k = 0; k < 7; k++) { const x = 22 + i * 15, y = 29; p.box(x - k, y - 6 + k, k * 2 + 1, 1, R[2]).box(x - k, y + 6 - k, k * 2 + 1, 1, R[2]); } for (let i = 0; i < 5; i++) p.oval(22 + i * 15, 29, 2, 2, R[0]); return p.canvas(); },
+    rug: () => { const p = pix(104, 58), R = ['#4a6547', '#5f7d57', '#efe2c0']; p.box(4, 1, 96, 56, R[0]).box(6, 3, 92, 52, R[1]).box(10, 7, 84, 44, R[2]).box(12, 9, 80, 40, R[1]); for (let y = 3; y < 56; y += 3) p.box(0, y, 4, 1, R[2]).box(100, y, 4, 1, R[2]); for (let i = 0; i < 5; i++) for (let k = 0; k < 7; k++) { const x = 22 + i * 15, y = 29; p.box(x - k, y - 6 + k, k * 2 + 1, 1, R[2]).box(x - k, y + 6 - k, k * 2 + 1, 1, R[2]); } for (let i = 0; i < 5; i++) p.oval(22 + i * 15, 29, 2, 2, R[0]); return p.canvas(); },
     wallHolds: () => things.holds(),
     chair: () => { const p = pix(38, 40); return p.blobs([[19, 13, 14, 12], [19, 25, 15, 9]], ['#6e3f42', '#8f5550', '#b0705f', '#cb9076'], .1).box(2, 18, 7, 17, '#8f5550').box(29, 18, 7, 17, '#7d484a').oval(5, 18, 4, 4, '#cb9076').oval(32, 18, 4, 4, '#b0705f').box(9, 26, 20, 5, '#cb9076').box(4, 35, 4, 4, WOOD[0]).box(30, 35, 4, 4, WOOD[0]).outline().canvas(); },
   };

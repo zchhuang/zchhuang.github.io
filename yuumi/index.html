@@ -18,7 +18,14 @@
 <button id="list" class="wood" type="button" aria-label="Yuumi’s to-do list"><span></span></button>
 <button id="all" class="wood" type="button" aria-label="Read it all"><span class="w">Read it all</span></button>
 </div>
-<p id="hint">You’re the cat. Walk with WASD or the arrow keys, press E to get into things, or just click.</p>
+<button id="help" class="wood" type="button" aria-controls="controls" aria-expanded="true" aria-label="Controls" title="Controls (H)">?</button>
+<section id="controls" class="wood" aria-label="Controls">
+<h2>You’re the cat</h2>
+<dl class="keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk</dd><dt><kbd>E</kbd></dt><dd>Get into things</dd><dt><kbd>T</kbd></dt><dd>Eat a treat</dd><dt><kbd>M</kbd></dt><dd>Meow</dd><dt><kbd>B</kbd></dt><dd>Read it all</dd><dt><kbd>H</kbd></dt><dd>Hide this</dd></dl>
+<p class="keys">Or use arrows, or just click.</p>
+<dl class="taps"><dt>Tap the floor</dt><dd>Walk there</dd><dt>Tap a thing</dt><dd>Get into it</dd><dt>Tap Yuumi</dt><dd>Pet her</dd><dt>Tap the fish</dt><dd>Eat a treat</dd></dl>
+<button type="button" aria-label="Hide controls">X</button>
+</section>
 <nav id="bar" aria-label="Everything to find"></nav>
 <dialog id="panel" aria-labelledby="panel-title"><header><div id="panel-icon" aria-hidden="true"></div><h2 id="panel-title"></h2><button type="button" data-close aria-label="Close">X</button></header><div id="panel-body" tabindex="-1"></div></dialog>
 

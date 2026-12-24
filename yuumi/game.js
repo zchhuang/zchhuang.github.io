@@ -42,7 +42,7 @@
   const say = (words, ms = 1500, who = me) => { speech = who; hush = ms / 1000; $('#say').textContent = words; };
 
   const fillBar = () => {
-    if (!bar.childElementCount) { const ids = Object.keys(NAMES); bar.style.setProperty('--n', ids.length); bar.replaceChildren(...ids.map(id => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.title = NAMES[id]; b.setAttribute('aria-label', NAMES[id]); b.append(iconOf(id)); b.onclick = () => { $('#hint').hidden = true; screen.focus({ preventScroll: true }); id === 'treat' ? start(eat()) : seen[id] ? open(id) : goTo(id); }; return b; })); }
+    if (!bar.childElementCount) { const ids = Object.keys(NAMES); bar.style.setProperty('--n', ids.length); bar.replaceChildren(...ids.map(id => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.title = NAMES[id]; b.setAttribute('aria-label', NAMES[id]); b.append(iconOf(id)); b.onclick = () => { screen.focus({ preventScroll: true }); id === 'treat' ? start(eat()) : seen[id] ? open(id) : goTo(id); }; return b; })); }
     for (const b of bar.children) b.classList.toggle('new', b.dataset.id !== 'treat' && !seen[b.dataset.id]);
   };
 
@@ -94,14 +94,14 @@
   const keys = new Set(), WAYS = { arrowup: 'u', w: 'u', arrowdown: 'd', s: 'd', arrowleft: 'l', a: 'l', arrowright: 'r', d: 'r' };
   addEventListener('keydown', e => {
     if (dialog.open || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase();
-    if (WAYS[k]) { keys.add(WAYS[k]); me.path = me.goal = me.later = me.want = null; me.nudge = true; e.preventDefault(); $('#hint').hidden = true; }
+    if (WAYS[k]) { keys.add(WAYS[k]); me.path = me.goal = me.later = me.want = null; me.nudge = true; e.preventDefault(); }
     else if ((k === 'e' || k === ' ' || k === 'enter') && !e.target.closest('button, a')) { e.preventDefault(); if (!e.repeat) { if (me.act) me.nudge = true; else if (target) use(target); else say(pick(['meow.', 'mrrp?', 'mew.', 'what.'])); } }
     else if (k === 'm') say(pick(['meow.', 'MEOW.', 'mrrp?', 'mew.'])); else if (k === 't') start(eat()); else if (k === 'b') readAll();
   });
   addEventListener('keyup', e => keys.delete(WAYS[e.key.toLowerCase()])); addEventListener('blur', () => keys.clear());
   const spotAt = e => { const r = screen.getBoundingClientRect(), s = r.width / VW; return { x: (e.clientX - r.left) / s + cam.x, y: (e.clientY - r.top) / s + cam.y }; };
   const thingAt = p => { if (wand && Math.hypot(p.x - wand.fx, p.y - wand.y + 8) < 14) return wand; return room.things.filter(t => (t.id || t.act || t.go) && p.x > t.x - Math.max(12, t.art.width / 2) && p.x < t.x + Math.max(12, t.art.width / 2) && p.y > t.y - Math.max(t.tall || 0, t.art.height, t.top ? t.top.h + 34 : 0) && p.y < t.y + (t.id ? 24 : 4)).sort((a, b) => Math.abs(p.x - a.x) - Math.abs(p.x - b.x))[0]; };
-  screen.addEventListener('pointerdown', e => { const p = spotAt(e), t = thingAt(p); $('#hint').hidden = true; me.want = null; if (Math.hypot(p.x - me.x, p.y - me.y + me.lift + 8) < 13 && !me.act) { heart(); pose('pet', 'down'); me.calm = .8; say('prrrr'); return; } if (t) go(t); else if (me.act) { me.nudge = true; me.later = { floor: true, x: p.x, y: p.y + 3 }; } else { me.goal = null; me.path = route(me, { x: p.x, y: p.y + 3 }); bits.push({ ring: true, x: p.x, y: p.y, life: .35 }); } });
+  screen.addEventListener('pointerdown', e => { const p = spotAt(e), t = thingAt(p); me.want = null; if (Math.hypot(p.x - me.x, p.y - me.y + me.lift + 8) < 13 && !me.act) { heart(); pose('pet', 'down'); me.calm = .8; say('prrrr'); return; } if (t) go(t); else if (me.act) { me.nudge = true; me.later = { floor: true, x: p.x, y: p.y + 3 }; } else { me.goal = null; me.path = route(me, { x: p.x, y: p.y + 3 }); bits.push({ ring: true, x: p.x, y: p.y, life: .35 }); } });
   screen.addEventListener('pointermove', e => { screen.style.cursor = thingAt(spotAt(e)) ? 'pointer' : 'default'; });
 
   // ---- One moment
@@ -172,7 +172,14 @@
   };
   count(); $('#all').prepend(Art.icons.random.canvas()); { const c = document.createElement('canvas'); c.width = 12; c.height = 10; c.getContext('2d').drawImage(cat('down', 'sit', 0, 0), -23, -25); $('#list').prepend(c); }
   $('#all').onclick = readAll; $('#list').onclick = list; for (const a of document.querySelectorAll('#worlds a')) a.onclick = e => { e.preventDefault(); if (a.dataset.room !== room.name) { fade = 1; enter(a.dataset.room); } screen.focus({ preventScroll: true }); }; addEventListener('resize', size);
-  if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = 'You’re the cat. Tap anything to get into it.'; setTimeout(() => { $('#hint').hidden = true; }, 9000);
+  // The controls show on arrival, then shrink into the button once you are moving. Opened by hand, they stay until closed.
+  const card = $('#controls'), help = $('#help'); let tuck = 0;
+  const controls = on => { clearTimeout(tuck); tuck = 0; if (!on && card.contains(document.activeElement)) help.focus({ preventScroll: true }); card.classList.toggle('away', !on); card.inert = !on; help.setAttribute('aria-expanded', on); };
+  const shown = () => !card.classList.contains('away'), tuckIn = ms => { clearTimeout(tuck); tuck = setTimeout(() => card.matches(':hover') && !matchMedia('(pointer: coarse)').matches ? tuckIn(1500) : controls(false), ms); };
+  const moved = () => { if (tuck && !card.dataset.moved) { card.dataset.moved = true; tuckIn(3500); } };
+  help.onclick = () => { controls(!shown()); screen.focus({ preventScroll: true }); }; card.querySelector('button').onclick = () => { controls(false); screen.focus({ preventScroll: true }); };
+  addEventListener('keydown', e => { if (dialog.open || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(); if ((k === 'h' || k === '?') && !e.repeat) controls(!shown()); else if (k === 'escape' && shown()) controls(false); else if (WAYS[k]) moved(); });
+  screen.addEventListener('pointerdown', moved); if (matchMedia('(pointer: coarse)').matches) card.classList.add('touch'); tuckIn(12000);
   document.body.classList.add('playing'); enter(location.hash.slice(1) || 'home'); requestAnimationFrame(frame);
   // For testing: move time by hand.
   window.catland = { get me() { return me; }, get room() { return room; }, get done() { return done; }, get wand() { return wand; }, use: a => go(a === 'wand' ? wand : room.things.find(t => t.act === a || t.id === a)), goTo, travel: n => enter(n), pause: () => cancelAnimationFrame(running), run: s => { for (let i = 0; i < s * 60 && !dialog.open; i++) step(1 / 60); draw(time); labels(); } };
