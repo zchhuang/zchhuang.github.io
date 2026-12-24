@@ -42,6 +42,7 @@ kbd{display:inline-block;margin-right:8px;padding:0 7px;border:2px solid var(--l
 
 /* The controls, and the button they shrink into */
 #help{position:fixed;left:14px;bottom:12px;width:58px;height:58px;padding:0;font-size:32px;line-height:1}#help:hover{background:#fff3d2}
+#jump{position:fixed;right:14px;bottom:12px;display:flex;align-items:center;gap:8px;height:58px;padding:0 18px;font-size:24px;line-height:1;touch-action:manipulation}#jump:active{background:#fff3d2}#jump canvas{width:22px;height:16px}
 #controls{z-index:2;max-height:calc(100vh - 24px);overflow:auto;position:fixed;left:14px;bottom:80px;width:300px;padding:18px 20px;transform-origin:29px calc(100% + 39px);transition:transform .3s cubic-bezier(.5,0,.8,.4),opacity .3s,visibility 0s}
 #controls.away{transform:scale(.12);opacity:0;visibility:hidden;transition-delay:0s,0s,.3s}
 #controls h2{margin:0 40px 12px 0;font:28px/1 var(--body)}#controls p{margin:10px 0 0;color:var(--soft);font-size:19px}
@@ -74,9 +75,9 @@ dialog section+section{border-top:3px solid #d3bf92}
 .playing #words,body:not(.playing)>:not(#words){display:none!important}
 
 @media(max-width:900px){#worlds{top:92px}}
-@media(max-width:1080px){#bar{width:calc(100vw - 28px);max-width:906px;grid-template-columns:repeat(var(--n),1fr)}#bar canvas{width:min(32px,88%);height:auto}#help{bottom:104px}#controls{bottom:172px}}
+@media(max-width:1080px){#bar{width:calc(100vw - 28px);max-width:906px;grid-template-columns:repeat(var(--n),1fr)}#bar canvas{width:min(32px,88%);height:auto}#help,#jump{bottom:104px}#controls{bottom:172px}}
 @media(max-width:640px){
-  #help{left:8px;bottom:140px;width:52px;height:52px}#controls{left:8px;bottom:200px}
+  #help{left:8px;bottom:140px;width:52px;height:52px}#jump{right:8px;bottom:140px;height:52px}#controls{left:8px;bottom:200px}
   #name{left:8px;top:8px;padding:11px 14px}h1{font-size:27px}#name p{font-size:16px;max-width:128px}
   #tools{right:8px;top:8px;gap:4px}#tools button{padding:9px 11px;min-height:64px;flex-direction:column;justify-content:center;gap:2px;font-size:16px}#tools button .w{display:none}#tools #clock{display:none}
   #worlds{top:102px}#worlds a{padding:8px 14px}
@@ -88,3 +89,4 @@ dialog section+section{border-top:3px solid #d3bf92}
 }
 @media(max-height:600px){#controls{bottom:12px;left:82px;transform-origin:-39px calc(100% - 29px)}}
 @media(prefers-reduced-motion:reduce){.way{animation:none}#controls{transition:none!important}*{animation:none!important}}
+@media(max-height:480px) and (max-width:1080px){#help{left:172px;bottom:96px}#jump{right:172px;bottom:96px}}
