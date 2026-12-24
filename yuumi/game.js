@@ -6,12 +6,12 @@
   const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
   const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', school: 'Berkeley', random: 'Random Stuff', harvey: 'Harvey AI', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Money', website: 'Personal Website', art: 'Art Portfolio', game: 'Game (WIP)' };
   const ICONS = { harvey: 'contract', merge: 'join', airtable: 'stream' }, iconOf = id => Art.icons[ICONS[id] || id].canvas();
-  const TODO = { zach: 'Sit on Zach', paper: 'Knock something off the desk', dig: 'Dig up the palm', box: 'Fit in the box', wand: 'Catch the feather', nap: 'Take a nap', games: 'Knock over all five games', pile: 'Lean on the pile', huge: 'Become enormous' };
+  const TODO = { zach: 'Sit on Zach', paper: 'Knock something off the desk', dig: 'Dig up the palm', box: 'Fit in the box', wand: 'Catch the feather', nap: 'Take a nap', games: 'Knock over all five games', pile: 'Lean on the pile', spin: 'Spin in the office chair', huge: 'Become enormous' };
 
-  let room, me, Z = 3, dpr = 1, VW = 0, VH = 0, time = 0, last = 0, cam = { x: 0, y: 0 }, target = null, bits = [], speech = null, hush = 0, running = 0, wand = null, bug = null, crumbs = [], fade = 0, treats = 0, shake = 0, dt = 0;
-  let seen = store.get('yuumi-seen') || {}, done = store.get('yuumi-did') || {}; const rooms = {}, made = {}, sprite = (k, draw) => made[k] ||= draw();
+  let room, me, Z = 3, dpr = 1, VW = 0, VH = 0, time = 0, last = 0, cam = { x: 0, y: 0 }, target = null, bits = [], speech = null, hush = 0, running = 0, wand = null, bug = null, crumbs = [], treats = 0, shake = 0, dt = 0;
+  let seen = store.get('yuumi-seen') || {}, done = store.get('yuumi-did') || {}; const made = {}, sprite = (k, draw) => made[k] ||= draw();
   const cat = (dir, pose, f, fat) => sprite(`y${dir}${pose}${f}${fat}`, () => Art.yuumi(dir, pose, f, fat));
-  const roomOf = id => ['about', 'resume', 'contact', 'school', 'random'].includes(id) ? 'home' : 'shop';
+  const zoneAt = x => room.zones.find(z => x < z.to) || room.zones.at(-1), zoneOf = name => room.zones.find(z => z.name === name) || room.zones.find(z => z.name === 'home');
 
   // ---- Finding a way there
   const cell = p => [Math.floor(p.x / T), Math.floor((p.y - 3) / T)];
@@ -62,8 +62,7 @@
   const drop = t => { const o = t.top; t.fell = { x: t.x + o.x, y: t.y + 2, h: o.h + 0, vx: rand(22, 34), vy: rand(72, 88), vh: 40, turn: 0, spin: 7, art: o.art }; };
   function* visitThing(t) {
     const [px, lift] = t.perch; if (lift || px) yield* leap(t.x + px, t.y + 1, lift, t.z + 1); else face(t.x - me.x, t.y - me.y);
-    if (t.play) { pose('dig', 'up'); for (let i = 0; i < .7; i += dt) { me.step += dt * 9; yield; } say(pick(['pew pew.', 'high score.', 'beep.']), 1200); yield* rest(.5); }
-    else if (t.top) {
+    if (t.top) {
       if (!t.fell) { me.dir = 'side'; me.flip = t.top.x < px; pose('crouch'); yield* rest(.45); pose('dig'); me.step = 1; yield* rest(.14); me.step = 0; yield* rest(.14); me.step = 1; drop(t); yield* rest(.75); pose('sit', 'down'); say(pick(['oops.', 'it was like that.', 'gravity.', 'much better.']), 1500); if (t.id === 'resume') tick('paper'); if (room.things.filter(o => o.project).length && room.things.filter(o => o.project).every(o => o.fell)) tick('games'); yield* rest(.7); }
       else pose('sit', 'down');
     } else if (t.grumble) { pose('sit', 'down'); tick('zach'); yield* rest(.4); say(t.grumble, 1900, { x: t.x - 28, y: t.y - 18 }); yield* rest(1.3); }
@@ -80,34 +79,35 @@
     *box(t) { yield* leap(t.x, t.y + 1, 4, t.z - 1); me.boxed = t; pose('sit', 'down'); tick('box'); say(me.fat > 2 ? 'it shrank.' : 'mine.'); yield* until(9); me.boxed = null; yield* down(t); },
     *dig(t) { face(t.x - me.x, 0); for (let i = 0; i < 1.8; i += dt) { me.pose = 'dig'; me.step += dt * 11; if (Math.random() < .4) bits.push({ x: t.x + rand(-4, 8), y: t.y - 12, vx: rand(-34, 34), vy: rand(-70, -30), life: .6, c: pick(['#694033', '#7d4f3b', '#4a2d26']) }); yield; } t.art = t.dug; tick('dig'); pose('sit', 'down'); say(pick(['gardening.', 'wasn’t me.'])); yield* rest(1); },
     *tower(t) { yield* leap(t.x + 8, t.y + 1, 37, t.z + 1, 12); yield* leap(t.x - 8, t.y + 1, 56, t.z + 1, 10); pose('sit', 'down'); say('i can see everything.'); yield* until(9); yield* down(t); },
-    *till(t) { yield* leap(t.x + t.perch[0], t.y + 1, t.perch[1], t.z + 1); pose('sit', 'down'); say(pick(['that’ll be one fish.', 'we’re closed.', 'cha-ching.']), 1900); yield* until(8); yield* down(t); },
+    *laptop(t) { yield* leap(t.x + t.perch[0], t.y + 1, t.perch[1], t.z + 1); pose('sit', 'down'); say(pick(['asdfghjkl', 'i’m in a meeting.', 'ship it.', 'jjjjjjjjjj']), 1900); yield* until(8); yield* down(t); },
+    *spin(t) { yield* leap(t.x, t.y, t.perch[1], t.z + 1); pose('sit', 'down'); yield* rest(.3); say('wheeeee', 1900); for (let i = 0, n = 0; i < 2.6; i += dt) { n += dt * (14 - i * 4.4); const k = Math.floor(n) % 4, dir = ['down', 'side', 'up', 'side'][k]; t.art = t.views[dir]; t.mirror = k === 3; me.pose = 'walk'; me.step = 0; me.dir = dir; me.flip = k === 3; me.z = t.z + (dir === 'up' ? -1 : 1); yield; } t.art = t.views.down; t.mirror = false; me.z = t.z + 1; pose('sit', 'down'); tick('spin'); say(pick(['again.', 'dizzy.'])); yield* until(5); yield* down(t); },
     *eat() { yield* eat(); },
     *topple(t) { if (room.toppled) { say('art.'); yield* rest(.6); return; } face(1, 0); pose('crouch'); yield* rest(.5); pose('dig'); me.step = 1; for (const b of room.pile) { b.vx = rand(-20, 46) - b.h * .9; b.vy = rand(-14, 26); b.vh = rand(20, 70); b.spin = rand(-9, 9); b.loose = true; } room.toppled = true; shake = .3; yield* rest(.8); tick('pile'); pose('sit', 'down'); say('it was like that.', 1800); yield* rest(.9); },
     *pounce() { face(wand.fx - me.x, 0); pose('crouch'); yield* rest(.45); yield* leap(wand.fx - (me.flip ? -9 : 9), wand.y + 2, 0, 0, 20, .3); wand.held = 1.4; pose('dig', 'side'); me.step = 0; tick('wand'); say(pick(['got it.', 'mine.', 'mrrp!'])); for (let t = 0; t < 1.3; t += dt) { me.step += dt * 5; yield; } pose('sit', 'down'); yield* rest(.2); },
   };
-  const use = t => { if (!t || me.act) return; if (t === wand) start(TRICKS.pounce()); else if (t.go) travel(t.go); else if (t.id) start(visitThing(t)); else start(TRICKS[t.act](t)); };
+  const use = t => { if (!t || me.act) return; if (t === wand) start(TRICKS.pounce()); else if (t.go) visit(t.go); else if (t.id) start(visitThing(t)); else start(TRICKS[t.act](t)); };
   const go = t => { if (me.act) { me.nudge = true; me.later = t; return; } me.goal = t; me.path = route(me, t === wand ? { x: wand.fx - 30, y: wand.y + 4 } : spotOf(t)); if (!me.path) { me.goal = null; use(t); } };
-  const goTo = id => { if (roomOf(id) !== room.name) { me.want = id; go(room.things.find(t => t.go)); } else go(room.things.find(t => t.id === id)); };
-  const travel = name => { const want = me.want; fade = 1; enter(name, true); if (want) goTo(want); };
+  const goTo = id => go(room.things.find(t => t.id === id));
+  const visit = name => { const [x, y] = zoneOf(name).start, to = { floor: true, x: x * T, y: y * T }; if (me.act) { me.nudge = true; me.later = to; } else { me.goal = null; me.path = route(me, to); } };
 
   // ---- Input
   const keys = new Set(), WAYS = { arrowup: 'u', w: 'u', arrowdown: 'd', s: 'd', arrowleft: 'l', a: 'l', arrowright: 'r', d: 'r' };
   addEventListener('keydown', e => {
     if (dialog.open || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase();
-    if (WAYS[k]) { keys.add(WAYS[k]); me.path = me.goal = me.later = me.want = null; me.nudge = true; e.preventDefault(); }
+    if (WAYS[k]) { keys.add(WAYS[k]); me.path = me.goal = me.later = null; me.nudge = true; e.preventDefault(); }
     else if ((k === 'e' || k === ' ' || k === 'enter') && !e.target.closest('button, a')) { e.preventDefault(); if (!e.repeat) { if (me.act) me.nudge = true; else if (target) use(target); else say(pick(['meow.', 'mrrp?', 'mew.', 'what.'])); } }
     else if (k === 'm') say(pick(['meow.', 'MEOW.', 'mrrp?', 'mew.'])); else if (k === 't') start(eat()); else if (k === 'b') readAll();
   });
   addEventListener('keyup', e => keys.delete(WAYS[e.key.toLowerCase()])); addEventListener('blur', () => keys.clear());
   const spotAt = e => { const r = screen.getBoundingClientRect(), s = r.width / VW; return { x: (e.clientX - r.left) / s + cam.x, y: (e.clientY - r.top) / s + cam.y }; };
   const thingAt = p => { if (wand && Math.hypot(p.x - wand.fx, p.y - wand.y + 8) < 14) return wand; return room.things.filter(t => (t.id || t.act || t.go) && p.x > t.x - Math.max(12, t.art.width / 2) && p.x < t.x + Math.max(12, t.art.width / 2) && p.y > t.y - Math.max(t.tall || 0, t.art.height, t.top ? t.top.h + 34 : 0) && p.y < t.y + (t.id ? 24 : 4)).sort((a, b) => Math.abs(p.x - a.x) - Math.abs(p.x - b.x))[0]; };
-  screen.addEventListener('pointerdown', e => { const p = spotAt(e), t = thingAt(p); me.want = null; if (Math.hypot(p.x - me.x, p.y - me.y + me.lift + 8) < 13 && !me.act) { heart(); pose('pet', 'down'); me.calm = .8; say('prrrr'); return; } if (t) go(t); else if (me.act) { me.nudge = true; me.later = { floor: true, x: p.x, y: p.y + 3 }; } else { me.goal = null; me.path = route(me, { x: p.x, y: p.y + 3 }); bits.push({ ring: true, x: p.x, y: p.y, life: .35 }); } });
+  screen.addEventListener('pointerdown', e => { const p = spotAt(e), t = thingAt(p); if (Math.hypot(p.x - me.x, p.y - me.y + me.lift + 8) < 13 && !me.act) { heart(); pose('pet', 'down'); me.calm = .8; say('prrrr'); return; } if (t) go(t); else if (me.act) { me.nudge = true; me.later = { floor: true, x: p.x, y: p.y + 3 }; } else { me.goal = null; me.path = route(me, { x: p.x, y: p.y + 3 }); bits.push({ ring: true, x: p.x, y: p.y, life: .35 }); } });
   screen.addEventListener('pointermove', e => { screen.style.cursor = thingAt(spotAt(e)) ? 'pointer' : 'default'; });
 
   // ---- One moment
   const walk = () => {
     if (me.act) { if (me.act.next().done) { me.act = null; me.z = 0; me.lift = 0; const l = me.later; me.later = null; if (l) { if (l.floor) me.path = route(me, l); else go(l); } } me.moving = false; me.pace = 0; target = null; return; }
-    let dx = keys.has('r') - keys.has('l'), dy = keys.has('d') - keys.has('u'); me.pace = me.moving ? Math.min(1, me.pace + dt * 1.6) : 0; const speed = 74 + me.pace * 48 - me.fat * 5; let moved = false;
+    let dx = keys.has('r') - keys.has('l'), dy = keys.has('d') - keys.has('u'); me.pace = me.moving ? Math.min(1, me.pace + dt * 1.6) : 0; const speed = 74 + me.pace * 48 - me.fat * 5 + (me.path && me.path.length > 16 ? 90 : 0); let moved = false;
     if (!dx && !dy && me.path) {
       const n = me.path[0];
       if (!n) { me.path = null; if (me.goal) { const g = me.goal; me.goal = null; use(g); return; } }
@@ -124,7 +124,7 @@
   const step = d => {
     dt = d; time += dt; walk(); for (const t of room.things) if (t.fell) tumble(t.fell); if (room.pile) for (const b of room.pile) if (b.loose) tumble(b); for (const c of crumbs) c.h = Math.max(0, c.h - 90 * dt);
     if (wand) { wand.held -= dt; const sway = wand.held > 0 ? Math.sin(time * 20) * 2 : Math.sin(time * 1.7) * 20 + Math.sin(time * 4.1) * 5; wand.fx += (wand.x + sway - wand.fx) * Math.min(1, dt * 7); }
-    for (const b of bits) { b.life -= dt; if (b.vy !== undefined) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 190 * dt; } if (b.heart) b.y -= 16 * dt; } bits = bits.filter(b => b.life > 0); hush -= dt; fade = Math.max(0, fade - dt * 2.4); shake = Math.max(0, shake - dt); look(dt);
+    for (const b of bits) { b.life -= dt; if (b.vy !== undefined) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 190 * dt; } if (b.heart) b.y -= 16 * dt; } bits = bits.filter(b => b.life > 0); hush -= dt; shake = Math.max(0, shake - dt); look(dt); here();
   };
   const look = (dt, snap) => {
     const W = room.w * T, H = room.h * T, top = Math.round((innerWidth > 640 ? 84 : 92) * dpr / Z), low = Math.round((innerWidth > 640 ? 84 : 142) * dpr / Z), aim = (p, size, view, a, b) => size + a + b <= view ? (size + b - a - view) / 2 : clamp(p - view / 2, -a, size - view + b);
@@ -139,7 +139,7 @@
     const all = [];
     for (const o of room.things) if (o.flat) ctx.drawImage(o.art, Math.round(o.x - o.art.width / 2), Math.round(o.y - o.art.height)); else all.push(o);
     if (room.fog) { const [x, y, w, h] = room.fog; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h + 10); ctx.clip(); ctx.fillStyle = 'rgba(255,253,246,.72)'; for (let i = 0; i < 5; i++) { const fx = x + ((t * (2 + i * .6) + i * 31) % (w + 60)) - 50; ctx.fillRect(Math.round(fx), y + 13 + i * 3, 34 + i * 5, 3); ctx.fillRect(Math.round(fx + 6), y + 11 + i * 3, 18 + i * 3, 2); } ctx.restore(); }
-    if (room.beam) { ctx.fillStyle = 'rgba(255,240,190,.14)'; for (const s of [0, 43]) for (let y = 0; y < 92; y++) ctx.fillRect(13 * T - 44 + s - Math.floor(y * .32), 100 + y, 38, 1); }
+    if (room.beam) { ctx.fillStyle = 'rgba(255,240,190,.14)'; for (const s of [0, 43]) for (let y = 0; y < 92; y++) ctx.fillRect(room.beam + s - Math.floor(y * .32), 100 + y, 38, 1); }
     all.push({ z: me.boxed ? me.boxed.z - .5 : me.z || me.y, me: true }); for (const o of room.things) if (o.fell) all.push({ z: o.fell.h > 4 ? o.z + 3 : o.fell.y, loose: o.fell }); for (const b of room.pile || []) all.push({ z: b.y + (b.loose ? 0 : b.h * .001), loose: b }); if (wand) all.push({ z: wand.y, wand: true });
     all.sort((a, b) => a.z - b.z);
     for (const o of all) {
@@ -149,13 +149,13 @@
         if (me.boxed) { const b = me.boxed, c = b.art; ctx.drawImage(c, 0, 11, c.width, c.height - 11, Math.round(b.x - c.width / 2), Math.round(b.y - c.height) + 11, c.width, c.height - 11); }
       } else if (o.loose) loose(o.loose);
       else if (o.wand) { const x = Math.round(wand.x), y = Math.round(wand.y); oval(x, y, 7); ctx.fillStyle = Art.LINE; ctx.fillRect(x - 6, y - 3, 13, 4); ctx.fillStyle = '#bd8449'; ctx.fillRect(x - 5, y - 2, 11, 2); for (let i = 0; i < 34; i++) { ctx.fillStyle = i % 9 < 5 ? '#d8a660' : '#378ab0'; ctx.fillRect(x + Math.round(Math.sin(i / 34 * 1.5) * 3), y - 3 - i, 2, 1); } const tx = x + 3, ty = y - 37, fx = Math.round(wand.fx), fy = Math.round(wand.held > 0 ? y - 6 : y - 14 - Math.abs(wand.fx - wand.x) * .1); ctx.fillStyle = '#6b4238'; for (let i = 0; i <= 14; i++) { const k = i / 14; ctx.fillRect(Math.round(tx + (fx - tx) * k), Math.round(ty + (fy - ty) * k - Math.sin(k * Math.PI) * 3), 1, 1); } ctx.drawImage(sprite('feather', Rooms.feather), fx - 6, fy - 3); }
-      else { const a = o.frames && !still ? o.frames[Math.floor(t * o.fps) % o.frames.length] : o.art, x = Math.round(o.x - a.width / 2 + (o.wobble || 0)), y = Math.round(o.y - a.height); ctx.fillStyle = 'rgba(40,24,50,.18)'; if (!o.tall) ctx.fillRect(x + 1, Math.round(o.y) - 1, a.width, 3); ctx.drawImage(a, x, y); if (o.top && !o.fell) ctx.drawImage(o.top.art, Math.round(o.x + o.top.x - o.top.art.width / 2), Math.round(o.y - o.top.h - o.top.art.height + 2)); }
+      else { const a = o.frames && !still ? o.frames[Math.floor(t * o.fps) % o.frames.length] : o.art, x = Math.round(o.x - a.width / 2 + (o.wobble || 0)), y = Math.round(o.y - a.height); ctx.fillStyle = 'rgba(40,24,50,.18)'; if (!o.tall) ctx.fillRect(x + 1, Math.round(o.y) - 1, a.width, 3); if (o.mirror) { ctx.save(); ctx.translate(x * 2 + a.width, 0); ctx.scale(-1, 1); } ctx.drawImage(a, x, y); if (o.mirror) ctx.restore(); if (o.top && !o.fell) ctx.drawImage(o.top.art, Math.round(o.x + o.top.x - o.top.art.width / 2), Math.round(o.y - o.top.h - o.top.art.height + 2)); }
     }
     for (const c of crumbs) ctx.drawImage(sprite('treat', () => Art.icons.treat.canvas()), Math.round(c.x - 8), Math.round(c.y - 12 - c.h));
     for (const b of bits) if (b.ring) { const r = Math.round((.35 - b.life) * 20) + 2; ctx.fillStyle = '#fff6dd'; for (const [i, j] of [[-r, 0], [r, 0], [0, -r * .6], [0, r * .6]]) ctx.fillRect(Math.round(b.x + i), Math.round(b.y + j), 2, 1); } else if (b.heart) ctx.drawImage(sprite('heart', Art.heart), Math.round(b.x - 4), Math.round(b.y)); else { ctx.fillStyle = b.c; ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2); }
     dark.setTransform(1, 0, 0, 1, 0, 0); dark.globalCompositeOperation = 'source-over'; dark.fillStyle = `rgb(${room.light})`; dark.fillRect(0, 0, VW, VH); dark.globalCompositeOperation = 'lighter'; dark.translate(-X, -Y);
-    for (const l of room.lights) { const r = l.r * (1 + (still ? 0 : l.flicker * Math.sin(t * 7 + l.x))), g = dark.createRadialGradient(l.x, l.y, 0, l.x, l.y, r); g.addColorStop(0, `rgba(${l.c},.4)`); g.addColorStop(1, `rgba(${l.c},0)`); dark.fillStyle = g; dark.fillRect(l.x - r, l.y - r, r * 2, r * 2); }
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(shade, 0, 0); ctx.globalCompositeOperation = 'source-over'; if (fade > 0) { ctx.fillStyle = `rgba(42,28,38,${Math.min(1, fade * 1.4)})`; ctx.fillRect(0, 0, VW, VH); }
+    for (const l of room.lights) if (l.x + l.r * 1.1 > X && l.x - l.r * 1.1 < X + VW) { const r = l.r * (1 + (still ? 0 : l.flicker * Math.sin(t * 7 + l.x))), g = dark.createRadialGradient(l.x, l.y, 0, l.x, l.y, r); g.addColorStop(0, `rgba(${l.c},.4)`); g.addColorStop(1, `rgba(${l.c},0)`); dark.fillStyle = g; dark.fillRect(l.x - r, l.y - r, r * 2, r * 2); }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(shade, 0, 0); ctx.globalCompositeOperation = 'source-over';
   };
   const words = (el, x, y) => { const s = screen.getBoundingClientRect().width / VW, w = el.offsetWidth / 2; el.style.transform = `translate(${Math.round(clamp((x - cam.x) * s - w, 6, innerWidth - w * 2 - 6))}px,${Math.round(Math.max(70, (y - cam.y) * s - el.offsetHeight))}px)`; };
   const labels = () => {
@@ -165,13 +165,14 @@
   const frame = now => { const d = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!dialog.open) step(d); draw(time); labels(); running = requestAnimationFrame(frame); };
   const size = () => { dpr = devicePixelRatio || 1; Z = Math.max(1, Math.round(clamp(Math.min(innerWidth / 430, innerHeight / 262), 2, 9) * dpr)); VW = Math.ceil(innerWidth * dpr / Z); VH = Math.ceil(innerHeight * dpr / Z); screen.width = shade.width = VW; screen.height = shade.height = VH; screen.style.width = VW * Z / dpr + 'px'; screen.style.height = VH * Z / dpr + 'px'; look(0, true); };
 
-  const enter = (name, byDoor) => {
-    if (!Rooms[name]) name = 'home'; room = rooms[name] ||= Rooms[name](); const at = byDoor ? [room.door.x + .5, room.door.y + .8] : room.start, fat = me ? me.fat : 0; bits = []; crumbs = []; hush = 0; target = null;
-    me = { x: at[0] * T, y: at[1] * T, z: 0, lift: 0, dir: 'down', flip: false, pose: 'sit', step: 0, fat, idle: 1, calm: 0, pace: 0, act: null, path: null, goal: null }; wand = room.wand ? { x: room.wand[0] * T, y: room.wand[1] * T, fx: room.wand[0] * T, held: 0 } : null;
-    for (const a of document.querySelectorAll('#worlds a')) a.toggleAttribute('aria-current', a.dataset.room === name); fillBar(); size(); draw(time);
+  const here = () => { const n = zoneAt(me.x).name; if (n === here.now) return; here.now = n; for (const a of document.querySelectorAll('#worlds a')) a.toggleAttribute('aria-current', a.dataset.room === n); };
+  const enter = name => {
+    room ||= Rooms.flat(); const at = zoneOf(name).start, fat = me ? me.fat : 0; bits = []; crumbs = []; hush = 0; target = null;
+    me = { x: at[0] * T, y: at[1] * T, z: 0, lift: 0, dir: 'down', flip: false, pose: 'sit', step: 0, fat, idle: 1, calm: 0, pace: 0, act: null, path: null, goal: null }; wand ||= { x: room.wand[0] * T, y: room.wand[1] * T, fx: room.wand[0] * T, held: 0 };
+    here(); fillBar(); size(); draw(time);
   };
   count(); $('#all').prepend(Art.icons.random.canvas()); { const c = document.createElement('canvas'); c.width = 12; c.height = 10; c.getContext('2d').drawImage(cat('down', 'sit', 0, 0), -23, -25); $('#list').prepend(c); }
-  $('#all').onclick = readAll; $('#list').onclick = list; for (const a of document.querySelectorAll('#worlds a')) a.onclick = e => { e.preventDefault(); if (a.dataset.room !== room.name) { fade = 1; enter(a.dataset.room); } screen.focus({ preventScroll: true }); }; addEventListener('resize', size);
+  $('#all').onclick = readAll; $('#list').onclick = list; for (const a of document.querySelectorAll('#worlds a')) a.onclick = e => { e.preventDefault(); visit(a.dataset.room); screen.focus({ preventScroll: true }); }; addEventListener('resize', size);
   // The controls show on arrival, then shrink into the button once you are moving. Opened by hand, they stay until closed.
   const card = $('#controls'), help = $('#help'); let tuck = 0;
   const controls = on => { clearTimeout(tuck); tuck = 0; if (!on && card.contains(document.activeElement)) help.focus({ preventScroll: true }); card.classList.toggle('away', !on); card.inert = !on; help.setAttribute('aria-expanded', on); };
@@ -179,8 +180,8 @@
   const moved = () => { if (tuck && !card.dataset.moved) { card.dataset.moved = true; tuckIn(3500); } };
   help.onclick = () => { controls(!shown()); screen.focus({ preventScroll: true }); }; card.querySelector('button').onclick = () => { controls(false); screen.focus({ preventScroll: true }); };
   addEventListener('keydown', e => { if (dialog.open || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(); if ((k === 'h' || k === '?') && !e.repeat) controls(!shown()); else if (k === 'escape' && shown()) controls(false); else if (WAYS[k]) moved(); });
-  screen.addEventListener('pointerdown', moved); if (matchMedia('(pointer: coarse)').matches) card.classList.add('touch'); tuckIn(12000);
+  for (const el of [screen, bar, $('#worlds')]) el.addEventListener('pointerdown', moved); if (matchMedia('(pointer: coarse)').matches) card.classList.add('touch'); tuckIn(12000);
   document.body.classList.add('playing'); enter(location.hash.slice(1) || 'home'); requestAnimationFrame(frame);
   // For testing: move time by hand.
-  window.catland = { get me() { return me; }, get room() { return room; }, get done() { return done; }, get wand() { return wand; }, use: a => go(a === 'wand' ? wand : room.things.find(t => t.act === a || t.id === a)), goTo, travel: n => enter(n), pause: () => cancelAnimationFrame(running), run: s => { for (let i = 0; i < s * 60 && !dialog.open; i++) step(1 / 60); draw(time); labels(); } };
+  window.catland = { get me() { return me; }, get room() { return room; }, get done() { return done; }, get wand() { return wand; }, use: a => go(a === 'wand' ? wand : room.things.find(t => t.act === a || t.id === a)), goTo, travel: n => enter(n), visit, pause: () => cancelAnimationFrame(running), run: s => { for (let i = 0; i < s * 60 && !dialog.open; i++) step(1 / 60); draw(time); labels(); } };
 }
