@@ -1,0 +1,59 @@
+/* Read it all: an ordinary page with the same words as the game, in the style of the original site. */
+@font-face{font-family:Figtree;src:url(../fonts/figtree.woff2);font-weight:300 900;font-display:swap}
+html:has(body:not(.playing)){height:auto;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body:not(.playing){height:auto;background:#f7e8cd}
+#words{--ink:#2d2c25;--soft:#66645a;--olive:#5c5f35;--amber:#d99a45;--hot:#9a4a17;--tint:rgba(154,132,70,.13);--side:max(24px,calc((100vw - 1060px)/2));color:var(--ink);background:linear-gradient(#fffdf8,#fdf8ee 30%,#faf0dc 70%,#f7e8cd);font:17px/1.65 Figtree,system-ui,sans-serif;outline:0}
+#words section{padding:36px var(--side)}
+#words :focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+#words h2,#words h3,#words h4,.title{margin:0;font-family:inherit;font-weight:650;text-wrap:balance}
+#words h2{font-size:29px;line-height:1.3;margin-bottom:26px}
+#words h3,#words h4{font-size:19px;line-height:1.45}
+#words p{margin:0 0 1em;max-width:78ch}
+#words a{color:var(--olive);text-underline-offset:4px;text-decoration-thickness:1px}#words a:hover{color:var(--hot)}
+#words .when{margin:0;font-size:15px;color:var(--soft)}#words .when b{font-weight:400;font-style:italic;font-size:17px;color:var(--ink)}
+#words ul{margin:0;padding-left:1.1em}#words li{margin:0}#words li+li{margin-top:.45em}#words li::marker{content:normal;color:var(--amber)}
+#words #article,#words #resume,#words .empty,#words .tech{display:none}
+
+#words .top-nav{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:4px 26px;padding:12px var(--side);background:#fffdf8}
+#words .top-nav a{padding:8px 0;color:var(--soft);font-size:16px;text-decoration:none;white-space:nowrap}#words .top-nav a:hover{color:var(--hot)}
+#words a.pill{display:inline-block;padding:10px 20px;border-radius:99px;background:rgba(92,95,53,.14);color:var(--olive);font-size:15px;font-weight:600;line-height:1.4;text-decoration:none;transition:background .2s,color .2s}#words a.pill:hover{background:var(--olive);color:#fff}
+#words .top-nav .pill{margin-left:auto}
+
+#words .hello{padding-top:64px}
+#words .title{margin:0;font-size:clamp(34px,4.4vw,48px);line-height:1.1;letter-spacing:-.02em}#words .sub{margin:8px 0 30px;font-size:19px;color:var(--soft)}
+#words .facts{display:grid;grid-template-columns:repeat(4,auto);grid-template-rows:auto auto;grid-auto-flow:column;justify-content:space-between;gap:0 28px;margin:26px 0;padding:18px 26px;border-radius:20px;background:var(--tint)}
+#words dt{font-size:14px;font-weight:600;color:var(--soft)}
+
+/* A job: who, where and when on the left, what on the right */
+#words .job{position:relative;display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 64px}
+#words .job>*{grid-column:1}#words .job>ul{grid-area:1/2/3/3}
+#words .job+.job,#words #article+.job,#words .more{margin-top:40px}
+#words .job::after{content:"";position:absolute;left:255px;top:7px;width:15px;height:15px;border-radius:50%;background:var(--amber)}
+#words .job::before{content:"";position:absolute;left:260px;top:10px;bottom:0;width:5px;border-radius:5px;background:var(--tint)}
+
+#words summary{cursor:pointer;list-style:none}#words summary::-webkit-details-marker{display:none}
+#words .more>summary{display:inline-block;margin-left:294px;padding:10px 20px;border-radius:99px;background:var(--tint);color:var(--olive);font-size:15px;font-weight:600;line-height:1.4}#words .more>summary:hover{background:rgba(154,132,70,.24)}
+.more>summary::before{content:"Show "}.more[open]>summary::before{content:"Hide "}#words .more[open]>summary{margin-bottom:36px}
+
+#words .hint{margin:-16px 0 22px;color:var(--soft)}
+#words .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+#words .card{border-radius:20px;background:rgba(255,255,255,.62);transition:background .25s}#words .card:hover{background:#fff}#words .card[open]{grid-column:1/-1}
+#words .card summary{position:relative;padding:20px 60px 20px 26px;border-radius:20px}#words .card summary:hover h3{color:var(--hot)}
+#words .card summary::after{content:"";position:absolute;right:28px;top:50%;width:8px;height:8px;margin-top:-7px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}#words .card[open] summary::after{transform:translateY(5px) rotate(-135deg)}
+#words .tags{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-size:15px;color:var(--soft)}
+#words .card article{max-width:872px;padding:8px 26px 26px}
+#words .shot{border:0;border-radius:12px;margin:0 0 20px}
+#words .links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:16px;padding:0;list-style:none}#words .links li{margin:0}#words .links li::marker{content:""}
+#words .links a{padding:9px 0;border:0;background:none;box-shadow:none;text-decoration:underline;text-decoration-thickness:1px;line-height:1.5}
+#words .links .main{padding:9px 20px;border-radius:99px;background:var(--olive);color:#fff;font-weight:600;text-decoration:none}#words .links .main:hover{background:var(--hot);color:#fff}
+
+#words #lately article+article{margin-top:36px}
+#words .top{margin:0}#words .top li{border-color:var(--tint)}#words .top li::before{background:var(--tint);color:var(--olive);border-radius:50%;font-size:18px;font-weight:600}#words .top b,#words .top a{font-size:18px;font-weight:600;line-height:1.4}#words .top .soon{display:none}
+#words footer{padding:12px var(--side) 44px;font-size:15px;color:var(--soft)}
+
+@media(max-width:900px){
+  #words .facts{grid-template-columns:auto 1fr;grid-auto-flow:row;grid-template-rows:none;justify-content:start;gap:4px 18px;padding:14px 20px}#words dt{line-height:28px}
+  #words .job{display:block;padding-left:28px}#words .job::before{left:5px}#words .job::after{left:0}#words .job .when{margin-bottom:8px}
+  #words .more>summary{margin-left:28px}#words .cards{grid-template-columns:1fr}
+}
+@media(max-width:640px){#words .top-nav{flex-wrap:wrap;gap:0 18px;position:static}#words .top-nav .pill{order:-1;margin:0 40% 6px 0}#words .hello{padding-top:32px}}
