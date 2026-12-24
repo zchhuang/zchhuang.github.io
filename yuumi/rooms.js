@@ -44,6 +44,12 @@ const Rooms = (() => {
   const tower = () => { const p = pix(38, 66); const F = ['#c0ab86', '#dccaa4', '#ede0c0', '#fbf2da']; return p.box(8, 14, 5, 46, OAK[3]).box(26, 28, 5, 32, '#c9a06a').box(8, 14, 1, 46, '#e6c48d').box(2, 57, 34, 8, F[1]).box(2, 57, 34, 2, F[3]).box(1, 9, 20, 7, F[2]).box(1, 9, 20, 2, F[3]).box(17, 27, 20, 6, F[2]).box(17, 27, 20, 2, F[3]).box(2, 40, 16, 17, F[1]).oval(10, 49, 5, 6, '#4a3036').box(33, 33, 1, 8, PAPER).oval(33, 43, 2, 2, '#d2574f').outline().canvas(); };
   const bowl = () => { const p = pix(20, 11); return p.box(2, 5, 16, 5, '#378ab0').box(1, 4, 18, 2, '#7ab8d0').oval(10, 4, 7, 2.5, '#a86a3c').box(6, 2, 3, 2, '#c98a4b').box(11, 3, 3, 1, '#e0a05c').rows(8, 7, ['a.aa', 'aaaa', 'a.aa'], { a: PAPER }).outline().canvas(); };
 
+  const popcorn = () => pix(14, 15).blobs([[4, 4, 3, 3], [9, 3, 3, 3], [7, 5, 3.4, 3]], ['#d9b45c', '#f4dc93', PAPER]).box(2, 6, 10, 8, PAPER).box(2, 6, 2, 8, '#b8453f').box(6, 6, 2, 8, '#b8453f').box(10, 6, 2, 8, '#b8453f').outline().canvas();
+  const takeout = () => pix(17, 16).box(5, 1, 7, 1, STONE[1]).box(4, 2, 1, 4, STONE[1]).box(12, 2, 1, 4, STONE[1]).box(1, 5, 15, 3, PAPER).box(2, 8, 13, 7, '#efe2c0').box(2, 5, 13, 1, '#ffffff').oval(8, 10, 2.4, 2.4, '#b8453f').outline().canvas();
+  const notebook = () => pix(22, 12).box(1, 3, 20, 8, GREEN[1]).box(2, 2, 9, 8, PAPER).box(11, 2, 9, 8, '#f3e3bd').box(10, 2, 1, 8, '#cbb68c').box(4, 4, 5, 1, '#b59a78').box(4, 6, 5, 1, '#b59a78').box(13, 4, 5, 1, '#b59a78').line(14, 8, 19, 5, GOLD[2]).outline().canvas();
+  const coffeeTable = () => { const p = pix(52, 26); p.box(4, 14, 4, 11, OAK[1]).box(44, 14, 4, 11, OAK[1]).box(8, 18, 36, 2, OAK[0]); plank(p, 1, 3, 50, 12, OAK, false, 5); return p.box(1, 14, 50, 3, OAK[1]).outline().canvas(); };
+  const fridge = () => { const p = pix(34, 60), C = ['#c4b590', '#ddcfa9', '#efe4c4', '#fbf4de']; p.box(2, 1, 30, 56, C[2]).box(2, 1, 30, 2, C[3]).box(28, 1, 4, 56, C[1]).box(2, 21, 30, 2, C[0]).box(5, 8, 2, 9, OAK[2]).box(5, 27, 2, 13, OAK[2]).box(4, 57, 4, 2, LINE).box(26, 57, 4, 2, LINE); return p.box(11, 5, 8, 11, PAPER).box(12, 7, 5, 1, '#b8453f').box(12, 9, 6, 1, '#b59a78').box(12, 11, 4, 1, '#b59a78').box(14, 4, 2, 2, '#b8453f').box(20, 9, 6, 7, '#a8c29a').box(22, 8, 2, 2, GOLD[3]).box(12, 27, 13, 9, '#f3d77c').box(14, 29, 9, 1, OAK[2]).box(14, 32, 6, 1, OAK[2]).box(17, 26, 2, 2, GREEN[1]).box(11, 40, 7, 8, PAPER).box(12, 42, 5, 1, '#b59a78').box(12, 44, 4, 1, '#b59a78').box(13, 39, 2, 2, '#b8453f').outline().canvas(); };
+
   const LEAVES = ['#34503a', '#456845', '#5b8354', '#7da068', '#a5c088'];
   const palm = dug => { // arching fronds over a slim trunk, in a cream pot
     const p = pix(64, 78), cx = 32, cy = 26;
@@ -61,8 +67,8 @@ const Rooms = (() => {
   const edges = (p, c, d) => p.box(0, 0, 6, p.h, c).box(6, 0, 2, p.h, d).box(p.w - 6, 0, 6, p.h, c).box(p.w - 8, 0, 2, p.h, d).box(0, p.h - 12, p.w, 12, c).box(0, p.h - 13, p.w, 2, d);
 
   const home = () => {
-    const w = new Room({ name: 'home', w: 28, h: 16, start: [14.6, 8.4], light: [255, 247, 232] });
-    w.canvas = paint(28, 16, p => {
+    const w = new Room({ name: 'home', w: 33, h: 16, start: [14.6, 8.4], light: [255, 247, 232] });
+    w.canvas = paint(33, 16, p => {
       p.box(0, 0, p.w, 64, '#98a981'); for (let y = 10; y < 50; y += 11) for (let x = (Math.floor(y / 11) % 2) * 10 + 8; x < p.w; x += 20) p.box(x, y, 1, 5, '#8a9c74').box(x - 2, y, 2, 1, '#8a9c74').box(x + 1, y + 2, 2, 1, '#8a9c74');
       p.box(0, 0, p.w, 4, OAK[1]).box(0, 4, p.w, 1, OAK[0]).box(0, 53, p.w, 9, PAPER).box(0, 53, p.w, 1, '#ffffff').box(0, 61, p.w, 1, '#cdb48c').box(0, 62, p.w, 2, OAK[0]);
     }, p => { boards(p, FLOOR, 6); edges(p, OAK[1], OAK[0]); });
@@ -73,27 +79,30 @@ const Rooms = (() => {
     const f2 = pix(20, 20); f2.box(0, 0, 20, 20, LINE).box(1, 1, 18, 18, OAK[1]).box(3, 3, 14, 14, '#8cc0cc').oval(10, 10, 5, 5, PAPER).line(6, 9, 13, 7, '#378ab0').line(7, 13, 14, 12, '#f0b944'); w.add(f2.canvas(), 22.6, 2.5, { flat: true });
     w.add(A.indoors.rug(), 13.3, 14.3, { flat: true });
     w.add(A.indoors.bed(), 2.4, 7.4, { solid: [1, 4, 3, 3], act: 'nap', label: 'Nap on the bed', spot: [4, 6], perch: [0, 14] });
-    w.add(plush(), 5.8, 5.4, { id: 'school', label: 'Bite the bear: Berkeley', solid: [5, 4, 2, 1], spot: [5, 7], perch: [0, 0], cuddle: true }); w.add(mat('BERKELEY'), 5.9, 6.7, { flat: true });
-    w.add(A.indoors.shelf(), 8.2, 4.4, { id: 'random', label: 'Pull out a book: Random Stuff', solid: [7, 4, 3, 1], spot: [8, 5], top: { art: book(), x: 6, h: 57 }, perch: [-8, 57] });
-    const frames = [sofa(0), sofa(1)]; w.add(frames[0], 13.3, 6.2, { id: 'about', label: 'Sit on Zach: About', frames, fps: .9, solid: [10, 4, 7, 2], spot: [13, 7], perch: [-3, 26], grumble: 'five more minutes.' }); w.add(mat('ABOUT ZACH'), 13.3, 7.4, { flat: true });
-    w.add(stand(), 18.6, 5.6, { id: 'contact', label: 'Knock off the phone: Contact', solid: [17, 4, 3, 2], spot: [18, 7], top: { art: phone(), x: 0, h: 22 }, perch: [-8, 23] }); w.add(mat('CONTACT'), 18.6, 7.4, { flat: true });
-    w.add(desk(), 23.2, 5.8, { id: 'resume', label: 'Knock off the paper: Resume', solid: [21, 4, 5, 2], spot: [23, 7], top: { art: page(), x: 11, h: 23 }, perch: [-6, 27] }); w.add(mat('RESUME'), 23.2, 7.4, { flat: true });
-    w.add(mat('EXPERIENCE', CREAM, OAK[3]), 3.6, 9.1, { flat: true, go: 'work', label: 'Past experience', spot: [2, 8] }); w.add(mat('PROJECTS', CREAM, OAK[3]), 25, 9.1, { flat: true, go: 'projects', label: 'Projects', spot: [25, 8] });
+    w.add(plush(), 5.8, 5.4, { id: 'school', label: 'Berkeley', trick: 'Bite the bear', solid: [5, 4, 2, 1], spot: [5, 7], perch: [0, 0], cuddle: true }); w.add(mat('BERKELEY'), 5.9, 6.7, { flat: true });
+    w.add(A.indoors.shelf(), 8.2, 4.4, { id: 'books', label: 'Top 5 books', trick: 'Pull out a book', solid: [7, 4, 3, 1], spot: [8, 5], top: { art: book(), x: 6, h: 57 }, perch: [-8, 57] }); w.add(mat('BOOKS'), 8.4, 5.6, { flat: true });
+    const frames = [sofa(0), sofa(1)]; w.add(frames[0], 13.3, 6.2, { id: 'about', label: 'About Zach', trick: 'Sit on him', frames, fps: .9, solid: [10, 4, 7, 2], spot: [13, 7], perch: [-3, 26], grumble: 'five more minutes.' }); w.add(mat('ABOUT ZACH'), 13.3, 7.4, { flat: true });
+    w.add(stand(), 18.6, 5.6, { id: 'contact', label: 'Contact', trick: 'Knock off the phone', solid: [17, 4, 3, 2], spot: [18, 7], top: { art: phone(), x: 0, h: 22 }, perch: [-8, 23] }); w.add(mat('CONTACT'), 18.6, 7.4, { flat: true });
+    w.add(desk(), 23.2, 5.8, { id: 'resume', label: 'Resume', trick: 'Knock off the paper', solid: [21, 4, 5, 2], spot: [23, 7], top: { art: page(), x: 11, h: 23 }, perch: [-6, 27] }); w.add(mat('RESUME'), 23.2, 7.4, { flat: true });
+    // What Zach is into right now
+    w.add(A.indoors.tv(), 27.7, 6, { id: 'movies', label: 'Top 5 movies', trick: 'Knock off the popcorn', solid: [26, 4, 4, 2], spot: [27, 7], top: { art: popcorn(), x: 7, h: 42 }, perch: [-10, 42] }); w.add(mat('MOVIES'), 27.7, 7.4, { flat: true }); w.glow(27.4, 5, 44, [190, 215, 220]);
+    w.add(fridge(), 31, 5.8, { id: 'eats', label: 'Top 5 restaurants', trick: 'Knock off the takeout', solid: [30, 4, 2, 2], spot: [30, 7], top: { art: takeout(), x: 7, h: 57 }, perch: [-8, 56] }); w.add(mat('EATS'), 31, 7.4, { flat: true });
+    w.add(coffeeTable(), 15.4, 12.4, { id: 'thoughts', label: 'Thoughts', trick: 'Knock off the notebook', solid: [14, 11, 3, 1], spot: [15, 13], top: { art: notebook(), x: 9, h: 20 }, perch: [-12, 20] }); w.add(mat('THOUGHTS'), 15.4, 13.7, { flat: true });
     const plant = w.add(palm(), 2.9, 14.9, { act: 'dig', label: 'Dig in the palm', solid: [2, 14, 2, 1], spot: [4, 14] }); plant.dug = palm(true);
     w.add(A.indoors.crate(), 7.4, 12, { act: 'box', label: 'Get in the box', solid: [6, 11, 2, 1], spot: [7, 12], perch: [0, 1] });
-    w.add(tower(), 24.8, 13.2, { act: 'tower', label: 'Climb the cat tree', solid: [23, 12, 3, 1], spot: [24, 13], perch: [-8, 56] });
-    w.add(bowl(), 20.6, 13.6, { act: 'eat', label: 'Eat', solid: [20, 13, 1, 1], spot: [20, 12] });
+    w.add(tower(), 29.6, 13.2, { act: 'tower', label: 'Climb the cat tree', solid: [28, 12, 3, 1], spot: [29, 13], perch: [-8, 56] });
+    w.add(bowl(), 24, 12.6, { act: 'eat', label: 'Eat', solid: [24, 12, 1, 1], spot: [23, 12] });
     w.glow(21, 3.4, 60, [255, 214, 150]);
-    w.wand = [11, 11.2]; return w;
+    w.wand = [10.6, 11.2]; return w;
   };
 
-  // ---- Past experience: one piece of furniture for each job, newest nearest the apartment
-  const contract = () => pix(16, 13).box(1, 4, 14, 8, '#e3cfa6').box(2, 2, 13, 8, PAPER).box(4, 4, 6, 1, '#9a4a17').box(4, 6, 9, 1, '#b59a78').box(4, 8, 5, 1, '#b59a78').box(11, 8, 3, 3, '#b8453f').outline().canvas();
-  const headset = () => pix(18, 14).box(4, 1, 10, 2, '#4a4155').box(2, 3, 3, 3, '#4a4155').box(13, 3, 3, 3, '#4a4155').box(1, 6, 5, 6, GREEN[2]).box(12, 6, 5, 6, GREEN[2]).box(1, 6, 5, 1, GREEN[3]).box(12, 6, 5, 1, GREEN[3]).outline().canvas();
-  const duck = () => pix(16, 14).blobs([[7, 9, 6, 4], [10, 5, 3.6, 3.6]], GOLD, .1).box(13, 5, 2, 2, '#e07c3c').box(11, 4, 1, 1, LINE).outline().canvas();
-  const badge = () => pix(14, 18).line(3, 1, 6, 6, GREEN[2]).line(10, 1, 7, 6, GREEN[2]).box(1, 6, 12, 11, PAPER).box(1, 6, 12, 3, GREEN[1]).box(3, 11, 4, 4, '#e0a982').box(8, 11, 4, 1, '#b59a78').box(8, 13, 3, 1, '#b59a78').outline().canvas();
+  // ---- Past experience: a stand with a logo for each job, newest nearest the apartment
+  const block = (n, logo) => { const p = pix(n + 7, n + 4); p.box(n + 1, 3, 4, n - 1, OAK[1]).box(1, 1, n, n, null); A.logos[logo](p, 1, 1, n); return p.box(1, n + 1, n, 1, '#cbb68c').outline().canvas(); };
+  const plinth = extra => { const p = pix(72, extra ? 58 : 32), y = extra ? 26 : 0; p.box(4, y + 8, 64, 22, OAK[1]); plank(p, 6, y + 10, 60, 18, OAK, true, 8); p.box(1, y + 2, 70, 7, OAK[3]).box(1, y + 2, 70, 2, OAK[4]).box(1, y + 8, 70, 1, OAK[0]).box(3, y + 28, 66, 3, OAK[0]).outline(); if (extra) p.put(extra, 4, 1); return p.canvas(); };
   const skyline = () => { const p = pix(74, 38); p.box(0, 0, 74, 38, LINE).box(1, 1, 72, 36, PAPER).box(4, 4, 66, 28, '#f0c99a').box(4, 4, 66, 9, '#a9cfcf').box(4, 13, 66, 5, '#d9d6b4'); for (let x = 4, i = 0; x < 70; i++) { const w = 5 + Math.floor(A.hash(i, 4) * 5), h = 8 + Math.floor(A.hash(i, 9) * 12), k = Math.min(w, 70 - x); p.box(x, 32 - h, k, h, ['#5d7566', '#7a8f78', '#8c7560'][i % 3]); for (let y = 34 - h; y < 31; y += 3) for (let c = x + 1; c < x + k - 1; c += 2) if (A.hash(c, y) > .5) p.dot(c, y, '#f8dc8c'); x += w; } for (let y = 0; y < 22; y++) p.box(36 - y / 6, 10 + y, 1 + y / 3, 1, '#ece2c8'); return p.box(24, 4, 2, 28, PAPER).box(48, 4, 2, 28, PAPER).box(1, 33, 72, 4, OAK[3]).box(1, 36, 72, 1, OAK[1]).canvas(); };
   const corkboard = () => pix(44, 28).box(0, 0, 44, 28, LINE).box(1, 1, 42, 26, OAK[1]).box(3, 3, 38, 22, '#c39a68').box(6, 6, 9, 11, PAPER).box(8, 8, 5, 1, '#b59a78').box(8, 10, 5, 1, '#b59a78').box(18, 5, 8, 8, '#f3d77c').box(29, 7, 9, 7, '#a8c29a').box(19, 16, 11, 7, PAPER).box(21, 18, 7, 1, '#b59a78').box(33, 17, 6, 6, '#e3a98c').dot(10, 6, '#b8453f').dot(22, 5, '#b8453f').dot(33, 7, '#b8453f').canvas();
+  const rack = () => { const p = pix(40, 40); p.box(5, 20, 4, 19, OAK[1]).box(31, 20, 4, 19, OAK[1]).box(9, 30, 22, 2, OAK[0]); plank(p, 2, 18, 36, 7, OAK, false, 4); return p.box(2, 2, 2, 17, OAK[1]).box(36, 2, 2, 17, OAK[1]).box(2, 2, 36, 2, OAK[2]).outline().canvas(); };
+  const paper = () => { const p = pix(30, 36); p.box(1, 1, 28, 34, PAPER).box(27, 1, 2, 34, '#dcc79c').box(4, 4, 7, 7, '#12100d').box(5, 5, 1, 5, PAPER).box(9, 5, 1, 5, PAPER).box(5, 7, 5, 1, PAPER).box(13, 5, 12, 2, '#3d2a24').box(13, 9, 8, 1, '#3d2a24').box(4, 13, 21, 9, GREEN[2]); for (const [x, y] of [[7, 17], [14, 15], [14, 19], [21, 17]]) p.box(x, y, 2, 2, PAPER); p.line(8, 17, 14, 15, GREEN[3]).line(8, 18, 14, 19, GREEN[3]).line(15, 15, 21, 17, GREEN[3]).line(15, 19, 21, 18, GREEN[3]); for (let i = 0; i < 5; i++) p.box(4, 24 + i * 2, i === 4 ? 6 : 10, 1, '#b59a78').box(16, 24 + i * 2, i === 3 ? 7 : 9, 1, '#b59a78'); return p.outline().canvas(); };
   const table2 = () => { const p = pix(92, 42); p.box(5, 22, 5, 19, OAK[1]).box(82, 22, 5, 19, OAK[1]).box(10, 27, 72, 3, OAK[0]); plank(p, 1, 12, 90, 13, OAK, false, 6); p.box(1, 24, 90, 3, OAK[1]).box(14, 1, 25, 14, '#4a4155').box(16, 3, 21, 10, '#2c3f5e').box(18, 5, 9, 1, '#7ddc9a').box(18, 7, 14, 1, '#8cc8dc').box(18, 9, 7, 1, '#f7cf5f').box(12, 15, 29, 5, '#8c86a0').box(14, 16, 25, 1, '#5b5668').box(52, 15, 11, 6, PAPER).box(54, 17, 7, 1, '#b59a78').box(66, 14, 10, 6, PAPER).box(68, 16, 6, 1, '#b59a78'); return p.outline().canvas(); };
   const swivel = side => { const p = pix(30, 38), G = GREEN; p.box(14, 23, 3, 9, '#4a4155').box(5, 32, 21, 2, '#4a4155').box(4, 34, 4, 3, '#2f2938').box(13, 34, 4, 3, '#2f2938').box(23, 34, 4, 3, '#2f2938'); if (side === 'side') p.box(3, 3, 6, 19, G[1]).box(3, 3, 2, 19, G[2]).box(5, 18, 21, 6, G[2]).box(5, 18, 21, 1, G[3]); else if (side === 'up') p.box(4, 18, 22, 6, G[1]).box(4, 3, 22, 18, G[2]).box(4, 3, 22, 2, G[3]).box(8, 8, 14, 1, G[1]).box(8, 13, 14, 1, G[1]); else p.box(5, 3, 20, 17, G[1]).box(5, 3, 20, 2, G[2]).box(3, 17, 24, 7, G[2]).box(3, 17, 24, 1, G[3]); return p.outline().canvas(); };
 
@@ -104,15 +113,15 @@ const Rooms = (() => {
     }, p => { // a runner leads back through the years
       boards(p, FLOOR, 21); const x = 22, y = 130, W = p.w - 22, H = 44; for (let j = y + 2; j < y + H; j += 3) p.box(x - 4, j, 4, 1, CREAM); p.box(x, y, W, H, GREEN[0]).box(x + 2, y + 2, W, H - 4, GREEN[2]).box(x + 6, y + 6, W, H - 12, CREAM).box(x + 8, y + 8, W, H - 16, GREEN[2]);
       for (let i = x + 22; i < p.w - 90; i += 26) for (let k = 0; k < 6; k++) p.box(i + k, y + H / 2 - k, 2, k * 2 + 1, CREAM); edges(p, OAK[1], OAK[0]); });
-    w.add(skyline(), 12.7, 2.6, { flat: true }); w.add(corkboard(), 18, 2.1, { flat: true }); w.add(corkboard(), 6.9, 2.1, { flat: true });
-    const job = (x, art, half, top, id, name, dates, label) => { w.add(art, x, 6, { id, label, solid: [Math.floor(x - half), 4, Math.ceil(half * 2), 2], spot: [Math.floor(x), 7], top, perch: [top.x > 0 ? top.x - 17 : top.x + 17, top.h - 1] }); w.add(mat(name, CREAM, GREEN[1], dates), x, 7.8, { flat: true }); w.glow(x, 5, 54, [255, 214, 150]); };
-    job(20.6, A.indoors.typewriter(), 1.7, { art: contract(), x: 14, h: 32 }, 'harvey', 'HARVEY AI', '2025-NOW', 'Knock off the contract: Harvey AI');
-    job(15.4, A.indoors.switchboard(), 1.5, { art: headset(), x: 9, h: 54 }, 'merge', 'MERGE', '2024-2025', 'Knock off the headset: Merge');
-    job(10, A.indoors.sink(), 1.9, { art: duck(), x: 10, h: 46 }, 'airtable', 'AIRTABLE', '2022-2024', 'Knock off the duck: Airtable');
-    job(4.2, A.indoors.trunk(), 1.3, { art: badge(), x: 9, h: 28 }, 'interns', 'INTERNSHIPS', '2020-2022', 'Knock off the badge: Internships');
+    w.add(skyline(), 12.1, 2.7, { flat: true }); w.add(corkboard(), 17.5, 2.1, { flat: true }); w.add(corkboard(), 6.7, 2.1, { flat: true });
+    const job = (x, art, half, top, id, name, dates, label, trick) => { w.add(art, x, 6, { id, label, trick, solid: [Math.floor(x - half), 4, Math.ceil(half * 2), 2], spot: [Math.floor(x), 7], top, perch: [id === 'interns' ? 0 : -20, top.h - 1] }); w.add(mat(name, CREAM, GREEN[1], dates), x, 7.8, { flat: true }); w.glow(x, 5, 54, [255, 214, 150]); };
+    job(20.2, plinth(), 2.2, { art: block(36, 'harvey'), x: 10, h: 28 }, 'harvey', 'HARVEY AI', '2025-NOW', 'Harvey AI', 'Knock off the logo');
+    job(14.8, plinth(), 2.2, { art: block(36, 'merge'), x: 10, h: 28 }, 'merge', 'MERGE', '2024-2025', 'Merge', 'Knock off the logo');
+    job(9.4, plinth(), 2.2, { art: block(36, 'airtable'), x: 10, h: 28 }, 'airtable', 'AIRTABLE', '2022-2024', 'Airtable', 'Knock off the logo');
+    const aws = pix(31, 30); aws.box(27, 3, 3, 25, OAK[1]); A.logos.aws(aws, 1, 1); aws.outline(); job(4, plinth(aws), 2.2, { art: block(26, 'cambly'), x: 17, h: 28 }, 'interns', 'INTERNSHIPS', '2020-2022', 'Internships', 'Knock off the parrot');
+    w.add(rack(), 21, 13.7, { id: 'article', label: 'My Harvey article', trick: 'Knock off the article', solid: [20, 12, 2, 1], spot: [20, 14], top: { art: paper(), x: 0, h: 17 }, perch: [-26, 0] }); w.add(mat('ARTICLE', CREAM, GREEN[1]), 21, 14.8, { flat: true }); w.glow(21, 12, 46, [255, 214, 150]);
     w.add(table2(), 9.4, 14.2, { act: 'laptop', label: 'Sit on the laptop', solid: [7, 12, 5, 2], spot: [8, 14], perch: [-19, 25] });
     const chair = w.add(swivel('down'), 16.4, 13.9, { act: 'spin', label: 'Get in the office chair', solid: [16, 13, 1, 1], spot: [15, 13], perch: [0, 15] }); chair.views = { down: chair.art, side: swivel('side'), up: swivel('up') };
-    w.add(mat('HOME', CREAM, OAK[3]), 22.4, 10, { flat: true, go: 'home', label: 'Back to the apartment', spot: [22, 9] });
     return w;
   };
 
@@ -121,7 +130,6 @@ const Rooms = (() => {
   const COVERS = {
     pandemic: () => cover(['#27466a', '#35608c', '#6f9cc4'], p => p.blobs([[8, 13, 5, 4], [10, 21, 3, 4], [18, 12, 5, 4], [18, 20, 3.4, 4.4]], ['#5e8a55', '#78a563', '#9cc077']).line(8, 13, 18, 12, '#f7cf5f').line(18, 12, 18, 20, '#f7cf5f').put(A.icons.pandemic, 5, 17).box(3, 3, 20, 5, '#d2574f').box(5, 5, 16, 1, PAPER)),
     money: () => cover(['#3b5f42', '#568456', '#86b27a'], p => p.put(A.icons.money, 5, 11).box(3, 3, 20, 5, '#f7cf5f').box(5, 5, 16, 1, INK).box(5, 30, 4, 2, GOLD[3]).box(11, 28, 4, 4, GOLD[3]).box(17, 25, 4, 7, GOLD[3])),
-    website: () => cover(['#a8794f', '#e6c48d', '#fcecc4'], p => p.put(pix(14, 12).rows(0, 0, ['.K..........K.', 'KOK........KOK', 'KOPK......KPOK', 'KOPCKKKKKKCPOK', 'KCCCCOCCOCCCCK', 'KCCCCOCCOCCCCK', 'KCCCCCCCCCCCCK', 'KCCECCOOCCECCK', 'KCCECCOOCCECCK', 'KCPPCCPPCCPPCK', '.KCCCCCCCCCCK.', '..KKKKKKKKKK..'], { K: '#6b4238', C: '#fffcf8', O: '#ea9247', P: '#f7b7a8', E: '#3f2a2c' }), 6, 14).box(3, 3, 20, 5, '#5490a4').box(5, 5, 16, 1, PAPER).box(5, 29, 16, 1, INK).box(5, 31, 11, 1, INK)),
     art: () => cover(['#8e4f5f', '#c98291', '#ecb3b8'], p => p.put(A.icons.art, 5, 12).box(3, 3, 20, 5, PAPER).box(5, 5, 16, 1, INK).box(5, 30, 4, 3, '#d2574f').box(11, 30, 4, 3, '#f7cf5f').box(17, 30, 4, 3, '#378ab0')),
     game: () => cover(['#4b4458', '#8c86a0', '#b9b4c6'], p => p.rows(8, 11, ['.bbbbb..', 'bbbbbbb.', 'bb...bb.', '.....bb.', '...bbb..', '...bb...', '........', '...bb...', '...bb...'], { b: PAPER }).box(1, 25, 24, 5, GOLD[3]).line(3, 29, 6, 25, LINE).line(9, 29, 12, 25, LINE).line(15, 29, 18, 25, LINE).line(21, 29, 24, 25, LINE)),
   };
@@ -139,13 +147,12 @@ const Rooms = (() => {
       p.box(x, y, W, H, R[0]).box(x + 2, y + 2, W - 4, H - 4, R[2]).box(x + 7, y + 7, W - 14, H - 14, '#e6d8b4').box(x + 9, y + 9, W - 18, H - 18, R[2]);
       for (let j = y + 24, n = 0; j < y + H - 14; j += 16, n++) for (let i = x + 24 + n % 2 * 16; i < x + W - 16; i += 32) for (let k = -3; k <= 3; k++) p.box(i - 3 + Math.abs(k), j + k, 7 - 2 * Math.abs(k), 1, R[1]);
       edges(p, OAK[1], OAK[0]); });
-    for (const x of [9.2, 17.6]) w.add(shelfOfGames(), x, 2.9, { flat: true });
-    [['pandemic', 'PANDEMIC WEB', 'Pandemic Web', 5, 6.2], ['money', 'BIG MONEY', 'Big Money', 13.4, 6.2], ['website', 'THIS WEBSITE', 'Personal Website', 21.8, 6.2], ['art', 'ART PORTFOLIO', 'Art Portfolio', 9.2, 12.4], ['game', 'GAME (WIP)', 'Game (WIP)', 17.6, 12.4]].forEach(([id, name, label, x, y]) => {
-      const row = Math.floor(y) - 1; w.add(table(), x, y, { id, label: `Knock it over: ${label}`, project: true, solid: [Math.floor(x - 1.5), row, 4, 1], spot: [Math.floor(x), row + 2], top: { art: COVERS[id](), x: 5, h: 22 }, perch: [-15, 22] }); w.add(mat(name), x, y + 1.25, { flat: true }); w.glow(x, y - 1.4, 56, [255, 214, 160]); });
+    for (const x of [3.6, 13.5, 23.4]) w.add(shelfOfGames(), x, 2.9, { flat: true });
+    [['pandemic', 'PANDEMIC WEB', 'Pandemic Web', 8.2, 6.2], ['money', 'BIG BUDGET', 'Big Budget', 18.8, 6.2], ['art', 'ART PORTFOLIO', 'Art Portfolio', 8.2, 12.4], ['game', 'GAME (WIP)', 'Game (WIP)', 18.8, 12.4]].forEach(([id, name, label, x, y]) => {
+      const row = Math.floor(y) - 1; w.add(table(), x, y, { id, label, trick: 'Knock it over', project: true, solid: [Math.floor(x - 1.5), row, 4, 1], spot: [Math.floor(x), row + 2], top: { art: COVERS[id](), x: 5, h: 22 }, perch: [-15, 22] }); w.add(mat(name), x, y + 1.25, { flat: true }); w.glow(x, y - 1.4, 56, [255, 214, 160]); });
     // A pile that is asking for it
     const pile = ['#c4524a', '#378ab0', '#66a84c', '#f0b944', '#855c86', '#e07c68', '#4b7a72']; w.pile = pile.map((c, i) => ({ art: oneGame(c), x: 24.2 * T + (i % 2 ? 1 : -1), y: 14 * T, h: i * 6, vx: 0, vy: 0, vh: 0, turn: 0, spin: 0 }));
     w.add(pix(20, 4).canvas(), 24.2, 14, { act: 'topple', label: 'Lean on the pile', solid: [23, 13, 3, 1], spot: [22, 13], tall: 44 });
-    w.add(mat('HOME', CREAM, OAK[3]), 2.6, 9.1, { flat: true, go: 'home', label: 'Back to the apartment', spot: [2, 8] });
     return w;
   };
 

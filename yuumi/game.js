@@ -4,9 +4,9 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.floor(Math.random() * l.length)], key = (x, y) => `${x},${y}`;
   const screen = $('#screen'), ctx = screen.getContext('2d'), shade = document.createElement('canvas'), dark = shade.getContext('2d'), dialog = $('#panel'), body = $('#panel-body'), tip = $('#tip'), bar = $('#bar');
   const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
-  const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', school: 'Berkeley', random: 'Random Stuff', harvey: 'Harvey AI', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Money', website: 'Personal Website', art: 'Art Portfolio', game: 'Game (WIP)' };
-  const ICONS = { harvey: 'contract', merge: 'join', airtable: 'stream' }, iconOf = id => Art.icons[ICONS[id] || id].canvas();
-  const TODO = { zach: 'Sit on Zach', paper: 'Knock something off the desk', dig: 'Dig up the palm', box: 'Fit in the box', wand: 'Catch the feather', nap: 'Take a nap', games: 'Knock over all five games', pile: 'Lean on the pile', spin: 'Spin in the office chair', huge: 'Become enormous' };
+  const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', thoughts: 'Thoughts', books: 'Top 5 books', movies: 'Top 5 movies', eats: 'Top 5 restaurants', school: 'Berkeley', harvey: 'Harvey AI', article: 'My Harvey article', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Budget', art: 'Art Portfolio', game: 'Game (WIP)' };
+  const ICONS = { books: 'random' }, iconOf = id => Art.icons[ICONS[id] || id].canvas();
+  const TODO = { zach: 'Sit on Zach', paper: 'Knock something off the desk', dig: 'Dig up the palm', box: 'Fit in the box', wand: 'Catch the feather', nap: 'Take a nap', games: 'Knock over all four games', pile: 'Lean on the pile', spin: 'Spin in the office chair', huge: 'Become enormous' };
 
   let room, me, Z = 3, dpr = 1, VW = 0, VH = 0, time = 0, last = 0, cam = { x: 0, y: 0 }, target = null, bits = [], speech = null, hush = 0, running = 0, wand = null, bug = null, crumbs = [], treats = 0, shake = 0, dt = 0;
   let seen = store.get('yuumi-seen') || {}, done = store.get('yuumi-did') || {}; const made = {}, sprite = (k, draw) => made[k] ||= draw();
@@ -28,6 +28,15 @@
     }
     return null;
   };
+
+  // ---- The lists in now.js become pages like any other
+  const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  for (const id of ['eats', 'movies', 'books', 'thoughts']) {
+    const a = make('article'), picks = NOW[id]; a.id = id; a.dataset.title = id === 'thoughts' ? 'Thoughts' : `${NAMES[id]} right now`;
+    if (id === 'thoughts') for (const t of picks.length ? picks : [{ text: 'Nothing written down yet.' }]) { if (t.title) a.append(make('h4', t.title)); if (t.date) a.append(make('p', t.date, 'when')); for (const p of t.text.split(/\n\s*\n/)) a.append(make('p', p.trim())); }
+    else { const ol = make('ol', '', 'top'); for (let i = 0; i < 5; i++) { const p = picks[i], li = make('li', '', p ? '' : 'soon'), name = make(p && p.link ? 'a' : 'b', p ? p.name : 'Still deciding'); if (p && p.link) name.href = p.link; li.append(name); if (p && p.note) li.append(make('span', p.note)); ol.append(li); } a.append(ol); if (NOW.updated && picks.length) a.append(make('p', `Updated ${NOW.updated}`, 'when')); }
+    $('#about').after(a);
+  }
 
   // ---- Panels
   const show = (title, icon, nodes, id) => { $('#panel-title').textContent = title; $('#panel-icon').replaceChildren(...(icon ? [icon] : [])); body.replaceChildren(...nodes); dialog.dataset.id = id; keys.clear(); if (!dialog.open) dialog.showModal(); body.scrollTop = 0; };
@@ -60,14 +69,13 @@
   const spotOf = t => { const [x, y] = nearest(t.spot || cell(t)); return { x: x * T + 8, y: y * T + 12 }; };
   function* down(t) { const s = spotOf(t); yield* leap(s.x, s.y, 0, 0, 8, .28); me.z = 0; pose('walk', 'down'); }
   const drop = t => { const o = t.top; t.fell = { x: t.x + o.x, y: t.y + 2, h: o.h + 0, vx: rand(22, 34), vy: rand(72, 88), vh: 40, turn: 0, spin: 7, art: o.art }; };
-  function* visitThing(t) {
+  function* visitThing(t) { face(0, -1); me.pose = 'walk'; me.step = 0; yield* rest(.12); open(t.id); yield; pose('sit', 'down'); } // walk up and read it
+  function* trouble(t) { // only if asked
     const [px, lift] = t.perch; if (lift || px) yield* leap(t.x + px, t.y + 1, lift, t.z + 1); else face(t.x - me.x, t.y - me.y);
-    if (t.top) {
-      if (!t.fell) { me.dir = 'side'; me.flip = t.top.x < px; pose('crouch'); yield* rest(.45); pose('dig'); me.step = 1; yield* rest(.14); me.step = 0; yield* rest(.14); me.step = 1; drop(t); yield* rest(.75); pose('sit', 'down'); say(pick(['oops.', 'it was like that.', 'gravity.', 'much better.']), 1500); if (t.id === 'resume') tick('paper'); if (room.things.filter(o => o.project).length && room.things.filter(o => o.project).every(o => o.fell)) tick('games'); yield* rest(.7); }
-      else pose('sit', 'down');
-    } else if (t.grumble) { pose('sit', 'down'); tick('zach'); yield* rest(.4); say(t.grumble, 1900, { x: t.x - 28, y: t.y - 18 }); yield* rest(1.3); }
+    if (t.top) { me.dir = 'side'; me.flip = t.top.x < px; pose('crouch'); yield* rest(.45); pose('dig'); me.step = 1; yield* rest(.14); me.step = 0; yield* rest(.14); me.step = 1; drop(t); yield* rest(.75); pose('sit', 'down'); say(pick(['oops.', 'it was like that.', 'gravity.', 'much better.']), 1500); if (t.id === 'resume') tick('paper'); if (room.things.filter(o => o.project).every(o => o.fell)) tick('games'); yield* rest(.7); }
+    else if (t.grumble) { pose('sit', 'down'); tick('zach'); yield* rest(.4); say(t.grumble, 1900, { x: t.x - 28, y: t.y - 18 }); yield* until(6); }
     else if (t.cuddle) { me.dir = 'side'; for (let i = 0; i < .8; i += dt) { me.pose = 'dig'; me.step += dt * 9; t.wobble = Math.sin(time * 40); yield; } t.wobble = 0; heart(); say('mine.'); yield* rest(.6); }
-    open(t.id); yield; if (lift || px) yield* down(t);
+    if (lift || px) yield* down(t);
   }
   const heart = () => bits.push({ x: me.x + rand(-6, 6), y: me.y - me.lift - 20, heart: true, life: 1 });
   function* eat() {
@@ -85,7 +93,8 @@
     *topple(t) { if (room.toppled) { say('art.'); yield* rest(.6); return; } face(1, 0); pose('crouch'); yield* rest(.5); pose('dig'); me.step = 1; for (const b of room.pile) { b.vx = rand(-20, 46) - b.h * .9; b.vy = rand(-14, 26); b.vh = rand(20, 70); b.spin = rand(-9, 9); b.loose = true; } room.toppled = true; shake = .3; yield* rest(.8); tick('pile'); pose('sit', 'down'); say('it was like that.', 1800); yield* rest(.9); },
     *pounce() { face(wand.fx - me.x, 0); pose('crouch'); yield* rest(.45); yield* leap(wand.fx - (me.flip ? -9 : 9), wand.y + 2, 0, 0, 20, .3); wand.held = 1.4; pose('dig', 'side'); me.step = 0; tick('wand'); say(pick(['got it.', 'mine.', 'mrrp!'])); for (let t = 0; t < 1.3; t += dt) { me.step += dt * 5; yield; } pose('sit', 'down'); yield* rest(.2); },
   };
-  const use = t => { if (!t || me.act) return; if (t === wand) start(TRICKS.pounce()); else if (t.go) visit(t.go); else if (t.id) start(visitThing(t)); else start(TRICKS[t.act](t)); };
+  const use = t => { if (!t || me.act) return; if (t === wand) start(TRICKS.pounce()); else if (t.id) start(visitThing(t)); else start(TRICKS[t.act](t)); };
+  const naughty = t => t && t.trick && !t.fell, misbehave = () => { if (naughty(target) && !me.act) start(trouble(target)); };
   const go = t => { if (me.act) { me.nudge = true; me.later = t; return; } me.goal = t; me.path = route(me, t === wand ? { x: wand.fx - 30, y: wand.y + 4 } : spotOf(t)); if (!me.path) { me.goal = null; use(t); } };
   const goTo = id => go(room.things.find(t => t.id === id));
   const visit = name => { const [x, y] = zoneOf(name).start, to = { floor: true, x: x * T, y: y * T }; if (me.act) { me.nudge = true; me.later = to; } else { me.goal = null; me.path = route(me, to); } };
@@ -96,11 +105,11 @@
     if (dialog.open || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase();
     if (WAYS[k]) { keys.add(WAYS[k]); me.path = me.goal = me.later = null; me.nudge = true; e.preventDefault(); }
     else if ((k === 'e' || k === ' ' || k === 'enter') && !e.target.closest('button, a')) { e.preventDefault(); if (!e.repeat) { if (me.act) me.nudge = true; else if (target) use(target); else say(pick(['meow.', 'mrrp?', 'mew.', 'what.'])); } }
-    else if (k === 'm') say(pick(['meow.', 'MEOW.', 'mrrp?', 'mew.'])); else if (k === 't') start(eat()); else if (k === 'b') readAll();
+    else if (k === 'q') misbehave(); else if (k === 'm') say(pick(['meow.', 'MEOW.', 'mrrp?', 'mew.'])); else if (k === 't') start(eat()); else if (k === 'b') readAll();
   });
   addEventListener('keyup', e => keys.delete(WAYS[e.key.toLowerCase()])); addEventListener('blur', () => keys.clear());
   const spotAt = e => { const r = screen.getBoundingClientRect(), s = r.width / VW; return { x: (e.clientX - r.left) / s + cam.x, y: (e.clientY - r.top) / s + cam.y }; };
-  const thingAt = p => { if (wand && Math.hypot(p.x - wand.fx, p.y - wand.y + 8) < 14) return wand; return room.things.filter(t => (t.id || t.act || t.go) && p.x > t.x - Math.max(12, t.art.width / 2) && p.x < t.x + Math.max(12, t.art.width / 2) && p.y > t.y - Math.max(t.tall || 0, t.art.height, t.top ? t.top.h + 34 : 0) && p.y < t.y + (t.id ? 24 : 4)).sort((a, b) => Math.abs(p.x - a.x) - Math.abs(p.x - b.x))[0]; };
+  const thingAt = p => { if (wand && Math.hypot(p.x - wand.fx, p.y - wand.y + 8) < 14) return wand; return room.things.filter(t => (t.id || t.act) && p.x > t.x - Math.max(12, t.art.width / 2) && p.x < t.x + Math.max(12, t.art.width / 2) && p.y > t.y - Math.max(t.tall || 0, t.art.height, t.top ? t.top.h + 34 : 0) && p.y < t.y + (t.id ? 24 : 4)).sort((a, b) => Math.abs(p.x - a.x) - Math.abs(p.x - b.x))[0]; };
   screen.addEventListener('pointerdown', e => { const p = spotAt(e), t = thingAt(p); if (Math.hypot(p.x - me.x, p.y - me.y + me.lift + 8) < 13 && !me.act) { heart(); pose('pet', 'down'); me.calm = .8; say('prrrr'); return; } if (t) go(t); else if (me.act) { me.nudge = true; me.later = { floor: true, x: p.x, y: p.y + 3 }; } else { me.goal = null; me.path = route(me, { x: p.x, y: p.y + 3 }); bits.push({ ring: true, x: p.x, y: p.y, life: .35 }); } });
   screen.addEventListener('pointermove', e => { screen.style.cursor = thingAt(spotAt(e)) ? 'pointer' : 'default'; });
 
@@ -117,10 +126,10 @@
       if (ok(nx, me.y)) me.x = nx; if (ok(me.x, ny)) me.y = ny; if (dx) { me.dir = 'side'; me.flip = dx < 0; } else me.dir = dy < 0 ? 'up' : 'down'; moved = true;
     }
     me.moving = moved; me.calm -= dt; if (moved) { me.step += speed * dt / 7; me.pose = me.pace > .8 ? 'run' : 'walk'; me.idle = 0; } else { me.idle += dt; if (me.calm < 0) { me.pose = me.idle > 14 ? 'sleep' : me.idle > .5 ? 'sit' : 'walk'; if (me.idle > .5) me.dir = me.pose === 'sleep' ? 'side' : 'down'; } me.step = 0; }
-    let best = null; for (const t of room.things) if (t.id || t.act || t.go) { const s = t.at ||= spotOf(t), d = Math.hypot(s.x - me.x, s.y - me.y); if (d < 26 && (!best || d < best[1])) best = [t, d]; }
+    let best = null; for (const t of room.things) if (t.id || t.act) { const s = t.at ||= spotOf(t), d = Math.hypot(s.x - me.x, s.y - me.y); if (d < 26 && (!best || d < best[1])) best = [t, d]; }
     if (wand && Math.hypot(wand.fx - me.x, wand.y - me.y) < 38 && (!best || best[1] > 14)) best = [wand, 0]; target = best && best[0];
   };
-  const tumble = o => { if (o.h > 0 || o.vh > 0) { o.vh -= 330 * dt; o.h += o.vh * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.turn += o.spin * dt; if (o.h <= 0) { o.h = 0; if (o.vh < -70) { o.vh *= -.32; o.vx *= .5; o.vy *= .4; o.spin *= .4; shake = Math.max(shake, .12); } else { o.vh = 0; o.vx = o.vy = 0; o.turn = Math.round(o.turn / (Math.PI / 2)) * Math.PI / 2; } } } };
+  const tumble = o => { if (o.h > 0 || o.vh > 0) { o.vh -= 330 * dt; o.h += o.vh * dt; o.x += o.vx * dt; o.y = Math.min(room.h * T - 18, o.y + o.vy * dt); o.turn += o.spin * dt; if (o.h <= 0) { o.h = 0; if (o.vh < -70) { o.vh *= -.32; o.vx *= .5; o.vy *= .4; o.spin *= .4; shake = Math.max(shake, .12); } else { o.vh = 0; o.vx = o.vy = 0; o.turn = Math.round(o.turn / (Math.PI / 2)) * Math.PI / 2; } } } };
   const step = d => {
     dt = d; time += dt; walk(); for (const t of room.things) if (t.fell) tumble(t.fell); if (room.pile) for (const b of room.pile) if (b.loose) tumble(b); for (const c of crumbs) c.h = Math.max(0, c.h - 90 * dt);
     if (wand) { wand.held -= dt; const sway = wand.held > 0 ? Math.sin(time * 20) * 2 : Math.sin(time * 1.7) * 20 + Math.sin(time * 4.1) * 5; wand.fx += (wand.x + sway - wand.fx) * Math.min(1, dt * 7); }
@@ -159,19 +168,24 @@
   };
   const words = (el, x, y) => { const s = screen.getBoundingClientRect().width / VW, w = el.offsetWidth / 2; el.style.transform = `translate(${Math.round(clamp((x - cam.x) * s - w, 6, innerWidth - w * 2 - 6))}px,${Math.round(Math.max(70, (y - cam.y) * s - el.offsetHeight))}px)`; };
   const labels = () => {
-    const on = target && !dialog.open && !me.act && hush <= 0; tip.hidden = !on; if (on) { $('#tip b').textContent = target === wand ? 'Pounce' : target.label; words(tip, me.x, me.y - 28 - me.fat * 3); }
+    const h = Math.round((136 - cam.y) * screen.getBoundingClientRect().width / VW); east.style.top = `${h}px`; west.style.top = `${shown() && card.offsetTop > 150 ? Math.min(h, card.offsetTop - 34) : h}px`; // clear of the controls card
+    const on = target && !dialog.open && !me.act && hush <= 0; tip.hidden = !on; if (on) { $('#look b').textContent = target === wand ? 'Pounce' : target.label; const n = naughty(target); $('#trick').hidden = !n; if (n) $('#trick b').textContent = target.trick; words(tip, me.x, me.y - 28 - me.fat * 3); }
     const s = $('#say'); s.hidden = hush <= 0 || !speech; if (!s.hidden) words(s, speech.x, speech === me ? me.y - me.lift - 25 - me.fat * 3 : speech.y);
   };
   const frame = now => { const d = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!dialog.open) step(d); draw(time); labels(); running = requestAnimationFrame(frame); };
   const size = () => { dpr = devicePixelRatio || 1; Z = Math.max(1, Math.round(clamp(Math.min(innerWidth / 430, innerHeight / 262), 2, 9) * dpr)); VW = Math.ceil(innerWidth * dpr / Z); VH = Math.ceil(innerHeight * dpr / Z); screen.width = shade.width = VW; screen.height = shade.height = VH; screen.style.width = VW * Z / dpr + 'px'; screen.style.height = VH * Z / dpr + 'px'; look(0, true); };
 
-  const here = () => { const n = zoneAt(me.x).name; if (n === here.now) return; here.now = n; for (const a of document.querySelectorAll('#worlds a')) a.toggleAttribute('aria-current', a.dataset.room === n); };
+  const here = () => { const n = zoneAt(me.x).name; if (n === here.now) return; here.now = n; for (const a of document.querySelectorAll('#worlds a')) a.toggleAttribute('aria-current', a.dataset.room === n); const i = room.zones.findIndex(z => z.name === n); sign(west, room.zones[i - 1]); sign(east, room.zones[i + 1]); };
+  // Signs floating at the edges of the screen, level with the doorways, that say what is through there.
+  const west = $('#west'), east = $('#east'), sign = (b, zone) => { b.hidden = !zone; if (!zone) return; const name = document.querySelector(`#worlds [data-room=${zone.name}]`).textContent; b.querySelector('span').textContent = name; b.setAttribute('aria-label', `Go to ${name}`); b.dataset.room = zone.name; };
+  for (const [b, flip] of [[west, false], [east, true]]) { const p = Art.pix(8, 11); for (let i = 0; i < 6; i++) p.box(1 + i, 5 - i, 1, i * 2 + 1, '#4d6b4b'); b[flip ? 'append' : 'prepend'](Art.pix(8, 11).put(p, 0, 0, flip).canvas()); b.onclick = () => { visit(b.dataset.room); screen.focus({ preventScroll: true }); }; b.addEventListener('pointerdown', () => moved()); }
   const enter = name => {
     room ||= Rooms.flat(); const at = zoneOf(name).start, fat = me ? me.fat : 0; bits = []; crumbs = []; hush = 0; target = null;
     me = { x: at[0] * T, y: at[1] * T, z: 0, lift: 0, dir: 'down', flip: false, pose: 'sit', step: 0, fat, idle: 1, calm: 0, pace: 0, act: null, path: null, goal: null }; wand ||= { x: room.wand[0] * T, y: room.wand[1] * T, fx: room.wand[0] * T, held: 0 };
     here(); fillBar(); size(); draw(time);
   };
   count(); $('#all').prepend(Art.icons.random.canvas()); { const c = document.createElement('canvas'); c.width = 12; c.height = 10; c.getContext('2d').drawImage(cat('down', 'sit', 0, 0), -23, -25); $('#list').prepend(c); }
+  $('#look').onclick = () => { use(target); screen.focus({ preventScroll: true }); }; $('#trick').onclick = () => { misbehave(); screen.focus({ preventScroll: true }); };
   $('#all').onclick = readAll; $('#list').onclick = list; for (const a of document.querySelectorAll('#worlds a')) a.onclick = e => { e.preventDefault(); visit(a.dataset.room); screen.focus({ preventScroll: true }); }; addEventListener('resize', size);
   // The controls show on arrival, then shrink into the button once you are moving. Opened by hand, they stay until closed.
   const card = $('#controls'), help = $('#help'); let tuck = 0;
@@ -183,5 +197,5 @@
   for (const el of [screen, bar, $('#worlds')]) el.addEventListener('pointerdown', moved); if (matchMedia('(pointer: coarse)').matches) card.classList.add('touch'); tuckIn(12000);
   document.body.classList.add('playing'); enter(location.hash.slice(1) || 'home'); requestAnimationFrame(frame);
   // For testing: move time by hand.
-  window.catland = { get me() { return me; }, get room() { return room; }, get done() { return done; }, get wand() { return wand; }, use: a => go(a === 'wand' ? wand : room.things.find(t => t.act === a || t.id === a)), goTo, travel: n => enter(n), visit, pause: () => cancelAnimationFrame(running), run: s => { for (let i = 0; i < s * 60 && !dialog.open; i++) step(1 / 60); draw(time); labels(); } };
+  window.catland = { get me() { return me; }, get room() { return room; }, get done() { return done; }, get wand() { return wand; }, use: a => go(a === 'wand' ? wand : room.things.find(t => t.act === a || t.id === a)), trick: id => { target = room.things.find(t => t.id === id); misbehave(); }, goTo, travel: n => enter(n), visit, pause: () => cancelAnimationFrame(running), run: s => { for (let i = 0; i < s * 60 && !dialog.open; i++) step(1 / 60); draw(time); labels(); } };
 }

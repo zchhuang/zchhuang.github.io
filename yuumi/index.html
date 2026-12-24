@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <title>Yuumi’s apartment</title>
-<meta name="claude:search" content="A personal website built as a small cozy pixel-art game. Visitors play as a white and orange cat in an apartment with a room for past experience on one side and a room for projects on the other, and knock things over to read about work history, projects, resume and contacts.">
+<meta name="claude:search" content="A personal website built as a small cozy pixel-art game. Visitors play as a white and orange cat in an apartment with a room for past experience on one side and a room for projects on the other, and look at things to read about work history, projects, resume and contacts.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Zach Huang is a software engineer in San Francisco, CA.">
 <link rel="stylesheet" href="yuumi.css">
 </head>
 <body>
 <canvas id="screen" tabindex="0" aria-label="A small pixel apartment to explore as a cat. The Read it all button has the same content as text."></canvas>
-<div id="tip" hidden><kbd>E</kbd><b></b></div>
+<div id="tip" hidden><button id="look" type="button"><kbd>E</kbd><b></b></button><button id="trick" type="button"><kbd>Q</kbd><b></b></button></div>
 <div id="say" role="status" hidden></div>
 <header id="name" class="wood"><h1>Zach Huang</h1><p>Software engineer in San Francisco</p></header>
 <nav id="worlds" aria-label="Rooms"><a href="#work" data-room="work">Experience</a><a href="#home" data-room="home">Apartment</a><a href="#projects" data-room="projects">Projects</a></nav>
+<button id="west" class="way" type="button"><span></span></button>
+<button id="east" class="way" type="button"><span></span></button>
 <div id="tools">
 <button id="list" class="wood" type="button" aria-label="Yuumi’s to-do list"><span></span></button>
 <button id="all" class="wood" type="button" aria-label="Read it all"><span class="w">Read it all</span></button>
@@ -21,9 +23,9 @@
 <button id="help" class="wood" type="button" aria-controls="controls" aria-expanded="true" aria-label="Controls" title="Controls (H)">?</button>
 <section id="controls" class="wood" aria-label="Controls">
 <h2>You’re the cat</h2>
-<dl class="keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk</dd><dt><kbd>E</kbd></dt><dd>Get into things</dd><dt><kbd>T</kbd></dt><dd>Eat a treat</dd><dt><kbd>M</kbd></dt><dd>Meow</dd><dt><kbd>B</kbd></dt><dd>Read it all</dd><dt><kbd>H</kbd></dt><dd>Hide this</dd></dl>
+<dl class="keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk</dd><dt><kbd>E</kbd></dt><dd>Look at things</dd><dt><kbd>Q</kbd></dt><dd>Cause trouble</dd><dt><kbd>T</kbd></dt><dd>Eat a treat</dd><dt><kbd>M</kbd></dt><dd>Meow</dd><dt><kbd>B</kbd></dt><dd>Read it all</dd><dt><kbd>H</kbd></dt><dd>Hide this</dd></dl>
 <p class="keys">Or use arrows, or just click.</p>
-<dl class="taps"><dt>Tap the floor</dt><dd>Walk there</dd><dt>Tap a thing</dt><dd>Get into it</dd><dt>Tap Yuumi</dt><dd>Pet her</dd><dt>Tap the fish</dt><dd>Eat a treat</dd></dl>
+<dl class="taps"><dt>Tap the floor</dt><dd>Walk there</dd><dt>Tap a thing</dt><dd>Look at it</dd><dt>Tap Yuumi</dt><dd>Pet her</dd><dt>Tap the fish</dt><dd>Eat a treat</dd></dl>
 <button type="button" aria-label="Hide controls">X</button>
 </section>
 <nav id="bar" aria-label="Everything to find"></nav>
@@ -38,6 +40,10 @@
 <article id="harvey" data-title="Harvey AI">
 <p class="when"><b>Software Engineer</b><br>San Francisco, CA, June 2025 – Current</p>
 <ul><li>Helped build Harvey’s agentic Word add-in</li><li>Moved to the contracting team and revamped the contract review flow. I co-wrote an article about it: <a href="https://www.harvey.ai/blog/rebuilding-playbook-review-as-a-multi-agent-system">Rebuilding Playbook Review as a Multi-Agent System</a></li><li>Led development of the first version of <a href="https://www.harvey.ai/blog/introducing-contract-intelligence">Contract Intelligence</a></li></ul>
+</article>
+<article id="article" data-title="Rebuilding Playbook Review as a Multi-Agent System">
+<p>An article I co-wrote about our work on contract review at Harvey.</p>
+<ul class="links"><li><a class="main" href="https://www.harvey.ai/blog/rebuilding-playbook-review-as-a-multi-agent-system">Read it on Harvey’s blog</a></li></ul>
 </article>
 <article id="merge" data-title="Merge API">
 <p class="when"><b>Fullstack Software Engineer</b><br>San Francisco, CA, Sept 2024 – May 2025</p>
@@ -64,26 +70,19 @@
 <p class="when">Javascript, React, MongoDB</p>
 <ul class="links"><li><a class="main" href="https://zchhuang.github.io/pandemic/">Play a round</a></li><li><a href="https://github.com/zchhuang/pandemic-web">See the code</a></li></ul>
 </article>
-<article id="money" data-title="Big Money">
-<img class="shot" src="images/big-money.webp" width="1600" height="821" loading="lazy" alt="The Big Money portfolio page with sample data">
+<article id="money" data-title="Big Budget">
+<img class="shot" src="images/big-money.webp" width="1600" height="821" loading="lazy" alt="The Big Budget portfolio page with sample data">
 <p class="when">Typescript, React. Shown with sample data.</p>
 <ul class="links"><li><a href="https://github.com/zchhuang/big-money">See the code</a></li></ul>
 </article>
-<article id="website" data-title="Personal Website">
-<p>You’re in it. Nice paws.</p>
-<p class="when">HTML, CSS, Javascript</p>
-<ul class="links"><li><a href="https://github.com/zchhuang/zchhuang.github.io">See the code</a></li></ul>
-</article>
 <article id="art" data-title="Art Portfolio">
+<p>Made as a favor.</p>
 <p class="when">HTML, CSS, Javascript</p>
 <ul class="links"><li><a href="https://github.com/zchhuang/sophieyu.github.io">See the code</a></li></ul>
 </article>
 <article id="game" data-title="Game (WIP)">
 <p>Not open yet.</p>
 <p class="when">Godot, C#</p>
-</article>
-<article id="random" data-title="Random Stuff (WIP)">
-<p>Book List, Food List, and random plugs on the way!</p>
 </article>
 <article id="resume" data-title="Resume">
 <p>A copy to take with you.</p>
@@ -95,6 +94,7 @@
 <ul class="links"><li><a class="main" href="https://www.linkedin.com/in/zachary-huang-a57b071aa/">LinkedIn</a></li><li><a href="https://github.com/zchhuang">GitHub</a></li><li><a href="https://www.facebook.com/zachary.huang.395/">Facebook</a></li></ul>
 </article>
 </main>
+<script src="now.js"></script>
 <script src="art.js"></script>
 <script src="rooms.js"></script>
 <script src="game.js"></script>

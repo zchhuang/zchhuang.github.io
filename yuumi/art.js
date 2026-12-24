@@ -16,6 +16,8 @@ const Art = (() => {
     dot(x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.a[y * this.w + x] = c; return this; }
     at(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.a[y * this.w + x] : null; }
     box(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.dot(x + i, y + j, c); return this; }
+    // A filled shape, from its corners.
+    poly(pts, c) { const ys = pts.map(p => p[1]); for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) for (let x = 0; x < this.w; x++) { let hit = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ax, ay] = pts[i], [bx, by] = pts[j]; if (ay > y + .5 !== by > y + .5 && x + .5 < (bx - ax) * (y + .5 - ay) / (by - ay) + ax) hit = !hit; } if (hit) this.dot(x, y, c); } return this; }
     line(x0, y0, x1, y1, c, t = 1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) this.box(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), t, t, c); return this; }
     oval(cx, cy, rx, ry, c) { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) this.dot(x, y, c); return this; }
     // Rows of letters, each letter a colour.
@@ -207,19 +209,23 @@ const Art = (() => {
 
   // ---- Hotbar pictures, 16 by 16
   const small = draw => { const p = pix(16, 16); draw(p); return p.outline(); };
+  // Company logos, redrawn in dots inside a square n dots wide.
+  const logos = {
+    harvey: (p, x, y, n) => { const k = n / 200, at = l => l.map(([a, b]) => [x + a * k, y + b * k]); p.box(x, y, n, n, '#12100d'); for (const m of [0, 1]) { const f = l => at(l.map(([a, b]) => [m ? 215 - a : a, b])); p.poly(f([[46, 50], [106, 50], [92, 70], [92, 146], [106, 166], [46, 166], [66, 146], [66, 70]]), '#fbf8f0'); } p.poly(at([[90, 96], [126, 96], [126, 120], [90, 120]]), '#fbf8f0'); },
+    merge: (p, x, y, n) => { const k = n / 32; p.box(x, y, n, n, '#f7f2e4'); for (let i = 0; i <= 60; i++) { const t = i / 60, e = t * t * (3 - 2 * t); for (const s of [-1, 1]) p.box(Math.round(x + (6 + t * 11) * k), Math.round(y + (14 + s * 7 * (1 - e)) * k), Math.ceil(4 * k), Math.ceil(4 * k), '#23262b'); } p.box(Math.round(x + 17 * k), Math.round(y + 14 * k), Math.round(9 * k), Math.ceil(4 * k), '#23262b'); },
+    airtable: (p, x, y, n) => { const k = n / 40, at = l => l.map(([a, b]) => [x + a * k, y + b * k]); p.box(x, y, n, n, '#fffdf7').poly(at([[20, 5], [35, 11], [35, 12], [20, 18], [5, 12], [5, 11]]), '#fcb400').poly(at([[21.5, 21], [36, 15], [36, 29], [21.5, 35]]), '#18bfff').poly(at([[4, 15], [18.5, 21], [4, 28.5]]), '#f82b60').poly(at([[4, 15], [18.5, 21], [13.5, 23.8]]), '#c4204c'); },
+    aws: (p, x, y) => { p.box(x, y, 26, 26, '#fffdf7').rows(x + 3, y + 7, ['.ss...s...s..sss', '...s..s.s.s.s...', '.sss..s.s.s..ss.', 's..s..s.s.s....s', '.sss...s.s..sss.'].map(r => r.padEnd(20, '.')), { s: '#232f3e' }).rows(x + 3, y + 14, ['...............aaaa', 'a................aa', '.aa............aa.a', '..aaaa......aaaa...', '.....aaaaaaaa......'], { a: '#ff9900' }); },
+    cambly: (p, x, y) => { p.box(x, y, 26, 26, '#ffc72c').oval(x + 10, y + 13, 6, 6.5, '#ee4d2e').box(x + 4, y + 13, 13, 13, '#ee4d2e').oval(x + 7, y + 22, 5.5, 5.5, '#cb2424').box(x, y + 26, 26, 3, null).poly([[x + 11, y + 14], [x + 10, y + 8], [x + 17, y + 3], [x + 23, y + 5], [x + 22, y + 8], [x + 17, y + 9], [x + 14, y + 14]], '#4a4a4a').box(x + 6, y + 10, 4, 3, '#ffffff').box(x + 7, y + 11, 2, 2, '#4a4a4a'); },
+  };
   const icons = {
+    harvey: small(p => logos.harvey(p, 1, 1, 14)), merge: small(p => logos.merge(p, 1, 1, 14)), airtable: small(p => logos.airtable(p, 1, 1, 14)),
+    article: small(p => p.box(2, 1, 12, 14, '#fff6dd').box(4, 3, 3, 3, '#12100d').box(8, 3, 4, 1, '#3d2a24').box(8, 5, 3, 1, '#3d2a24').box(4, 7, 8, 3, '#62815a').box(4, 11, 8, 1, '#b59a78').box(4, 13, 6, 1, '#b59a78')),
+    interns: small(p => p.line(4, 1, 7, 5, '#4d6b4b', 2).line(11, 1, 8, 5, '#4d6b4b', 2).box(3, 5, 10, 10, '#fff6dd').box(3, 5, 10, 2, '#4d6b4b').box(5, 9, 3, 4, '#e0a982').box(9, 9, 3, 1, '#b59a78').box(9, 11, 2, 1, '#b59a78')),
     treat: small(p => p.oval(9, 8, 5, 3, '#e6955a').box(6, 6, 5, 1, '#f8c48c').rows(1, 5, ['a..', 'aa.', 'aaa', 'aaa', 'aa.', 'a..'], { a: '#c96f33' }).dot(11, 7, LINE)),
     about: small(p => p.box(2, 3, 12, 7, WOOD[3]).box(2, 3, 12, 1, WOOD[4]).box(7, 10, 2, 5, WOOD[1]).box(4, 5, 8, 1, WOOD[0]).box(4, 7, 6, 1, WOOD[0])),
     school: small(p => p.rows(1, 3, ['......aa......', '....aabbaa....', '..aabbbbbbaa..', 'aabbbbbbbbbbaa', '..aabbbbbbaa.y', '..caaabbaaac.y', '..cccaaaaccc.y', '...cccccccc..y', '....cccccc...Y'], { a: '#35557c', b: '#4c78a4', c: '#2b4060', y: GOLD[3], Y: GOLD[2] })),
-    harvey: small(p => p.blobs([[5, 9, 3, 5], [11, 9, 3, 5], [8, 9, 3.4, 5.6]], PUMP).box(7, 2, 2, 3, '#6f8c3e')),
-    merge: small(p => p.blobs([[5, 10, 3.6, 3.6], [11, 9, 3.6, 3.6], [8, 6, 3.3, 3.3]], ['#333f86', '#4453a5', '#5e70c4', '#8795de', '#c2ccf7']).box(8, 1, 3, 2, LEAF[3])),
-    airtable: small(p => p.oval(8, 7, 3.4, 5.5, GOLD[3]).rows(6, 3, ['a.a.', '.a.a', 'a.a.', '.a.a', 'a.a.', '.a.a', 'a.a.'], { a: GOLD[2] }).line(3, 7, 6, 14, LEAF[3], 2).line(12, 7, 9, 14, LEAF[2], 2)),
-    join: small(p => p.line(2, 3, 7, 8, '#c4524a', 2).line(2, 8, 7, 8, '#378ab0', 2).line(2, 13, 7, 8, '#e0a636', 2).box(7, 7, 4, 4, '#fff6dd').box(11, 8, 3, 2, '#fff6dd').box(1, 2, 3, 3, '#c4524a').box(1, 7, 3, 3, '#378ab0').box(1, 12, 3, 3, '#e0a636')),
-    stream: small(p => { for (let i = 0; i < 3; i++) for (let x = 1; x < 15; x++) p.box(x, 3 + i * 4 + Math.round(Math.sin(x / 2.2) * 1.2), 1, 3, ['#8cc8dc', '#5f9fc0', '#378ab0'][i]); }),
-    contract: small(p => p.box(5, 1, 7, 6, '#fff6dd').box(6, 3, 5, 1, '#9a4a17').box(6, 5, 4, 1, '#b59a78').box(2, 7, 12, 2, '#3a3f52').box(2, 9, 12, 3, '#4b7a72').box(2, 9, 12, 1, '#77a79a').box(1, 12, 14, 2, '#35594f').rows(3, 12, ['a.a.a.a.a.'], { a: '#fff6dd' })),
     silo: small(p => p.box(2, 5, 3, 7, '#c4524a').box(7, 3, 3, 8, '#378ab0').box(12, 5, 3, 7, '#e0a636').box(2, 5, 1, 7, '#e07c68').box(7, 3, 1, 8, '#7ab8d0').box(12, 5, 1, 7, '#f8d470').box(4, 11, 9, 4, WOOD[3]).box(4, 11, 9, 1, WOOD[4])),
     mill: small(p => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const d = Math.hypot(x - 7.5, y - 7); if (d < 6.4 && d > 4.4) p.dot(x, y, WOOD[3]); } p.line(7, 2, 7, 12, WOOD[2], 2).line(2, 6, 12, 6, WOOD[2], 2).box(7, 6, 2, 2, GOLD[3]).box(1, 13, 14, 2, '#5f9fc0').box(3, 13, 4, 1, '#cfeaf2'); }),
-    interns: small(p => p.oval(8, 13, 5, 2, '#6f4631').box(7, 7, 2, 6, LEAF[2]).oval(5, 5, 3, 2, LEAF[3]).oval(11, 4, 3, 2, LEAF[4])),
     pandemic: small(p => p.oval(8, 4, 2.6, 2.6, '#d2574f').rows(3, 7, ['..aaaaaa..', '.aaaaaaaa.', '...aaaa...', '..aaaaaa..', '.aaaaaaaa.', '.aaaaaaaa.', 'bbbbbbbbbb'], { a: '#d2574f', b: '#a83f3b' }).dot(7, 3, '#f7b7a8')),
     money: small(p => p.oval(8, 8, 6, 6, GOLD[2]).oval(7.5, 7.5, 5, 5, GOLD[3]).rows(5, 4, ['..a..', '.aaaa', 'a.a..', '.aaa.', '..a.a', 'aaaa.', '..a..'], { a: GOLD[0] }).box(4, 4, 2, 1, GOLD[4])),
     website: small(p => p.box(2, 3, 12, 10, '#3f74a8').box(2, 3, 12, 1, '#7aa9d0').rows(4, 5, ['aaaaaaaa', 'a..a...a', 'a..a...a', 'aaaa.aaa', 'a......a', 'aaaaaaaa'], { a: '#cfe6f2' }).box(1, 2, 2, 12, '#6f9cc4')),
@@ -227,6 +233,9 @@ const Art = (() => {
     game: small(p => p.rows(1, 5, ['..aaaa....aaaa..', '.aabaaaaaaaacaa.', 'aabbbaaaaaacacca', 'aaabaaaaaaaacaaa', 'aaaaaaddddaaaaaa', 'aaaa........aaaa', '.aa..........aa.'].map(r => r.slice(0, 14)), { a: '#8c86a0', b: '#3f3a50', c: '#d2574f', d: '#6d6883' })),
     resume: small(p => p.box(3, 2, 10, 12, '#fff6dd').box(3, 13, 10, 1, '#dcc08e').box(5, 4, 5, 1, '#9a4a17').box(5, 6, 6, 1, '#b59a78').box(5, 8, 6, 1, '#b59a78').box(5, 10, 4, 1, '#b59a78').oval(11, 12, 1.8, 1.8, '#d2574f')),
     contact: small(p => p.box(1, 4, 14, 9, '#fff6dd').line(1, 4, 7, 9, '#c9a878').line(14, 4, 8, 9, '#c9a878').box(1, 12, 14, 1, '#dcc08e').box(7, 8, 2, 2, '#d2574f')),
+    thoughts: small(p => p.box(2, 2, 10, 12, '#4d6b4b').box(4, 2, 8, 12, '#fff6dd').box(6, 5, 5, 1, '#b59a78').box(6, 7, 4, 1, '#b59a78').box(6, 9, 5, 1, '#b59a78').line(9, 12, 14, 7, GOLD[2], 2).box(8, 13, 1, 1, LINE)),
+    movies: small(p => p.box(1, 6, 14, 8, '#4a4155').box(3, 8, 10, 1, '#fff6dd').box(3, 11, 6, 1, '#b1afb8').rows(1, 2, ['aabbaabbaabbaa', 'abbaabbaabbaab', 'bbaabbaabbaabb'], { a: '#fff6dd', b: '#4a4155' })),
+    eats: small(p => p.box(2, 8, 12, 2, '#b8453f').box(3, 10, 10, 3, '#a03a35').box(5, 13, 6, 1, '#7c2c33').box(3, 6, 10, 2, '#f6cf5a').box(4, 5, 2, 1, '#f6cf5a').box(8, 5, 3, 1, '#7da068').line(9, 5, 12, 1, WOOD[3]).line(11, 6, 14, 2, WOOD[3])),
     random: small(p => p.box(2, 4, 4, 10, '#d2574f').box(6, 3, 3, 11, '#378ab0').box(9, 5, 4, 9, '#66a84c').box(3, 6, 2, 1, GOLD[3]).box(7, 5, 1, 2, '#ffffff').box(10, 7, 2, 1, GOLD[4])),
   };
 
@@ -374,5 +383,5 @@ const Art = (() => {
   const heart = () => pix(9, 8).rows(1, 1, ['.aa.aa.', 'abaaaaa', 'aaaaaaa', '.aaaaa.', '..aaa..', '...a...'], { a: '#e2566a', b: '#ffc4c4' }).outline('#7c2c44').canvas();
   const mark = () => pix(13, 16).box(1, 1, 11, 10, '#fff6dd').box(4, 11, 4, 1, '#fff6dd').box(5, 12, 2, 1, '#fff6dd').box(5, 3, 3, 4, '#c4524a').box(5, 8, 3, 2, '#c4524a').outline().canvas();
   const mound = () => pix(18, 9).blobs([[9, 6, 7, 4]], ['#4a2d26', '#64402f', '#80563a']).outline('#3b2523').canvas();
-  return { letters, BIG, TINY, seeded, hash, noise, rgb, Pix, pix, LINE, WOOD, STONE, GOLD, SEASONS, tree, pine, bush, pumpkin, crops, house, board, signpost, barn, silos, wheel, greenhouse, post, things, indoors, icons, farmer, hat, yuumi, heart, mark, mound, plank, windowed };
+  return { letters, BIG, TINY, seeded, hash, noise, rgb, Pix, pix, LINE, WOOD, STONE, GOLD, SEASONS, tree, pine, bush, pumpkin, crops, house, board, signpost, barn, silos, wheel, greenhouse, post, things, indoors, icons, logos, farmer, hat, yuumi, heart, mark, mound, plank, windowed };
 })();
