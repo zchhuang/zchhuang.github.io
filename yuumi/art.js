@@ -352,10 +352,11 @@ const Art = (() => {
   const HEAD_BIG = ['.K..........K.', 'KOK........KOK', 'KOPK......KPOK', 'KOPCKKKKKKCPOK', 'KCCCCOCCOCCCCK', 'KCCCCOCCOCCCCK', 'KCCCCCCCCCCCCK', 'KCCECCOOCCECCK', 'KCCECCOOCCECCK', 'KCPPCCPPCCPPCK', '.KCCCCCCCCCCK.', '..KKKKKKKKKK..'];
   const back = rows => rows.map((r, y) => y < 3 ? r.replace(/P/g, 'O') : r.replace(/[EP]/g, 'C').replace(/OO/g, 'CC'));
   const shut = rows => { const last = rows.reduce((n, r, y) => r.includes('E') ? y : n, 0); return rows.map((r, y) => y === last ? r : r.replace(/E/g, 'C')); };
-  const yuumi = (dir, pose, frame, fat) => {
+  const crownArt = () => pix(9, 7).rows(1, 1, ['a..b..a', 'aa.b.aa', 'aarbraa', 'cbbbbbc', 'ccccccc'], { a: GOLD[3], b: GOLD[4], c: GOLD[2], r: '#d2574f' }).outline(GOLD[0]);
+  const yuumi = (dir, pose, frame, fat, crown) => {
     const p = pix(56, 48), x = 28, g = 44, big = fat >= 3, head = big ? HEAD_BIG : HEAD, hw = head[0].length, hh = head.length, len = 6.5 + fat * 1.5, tall = 3.6 + fat * 1.25;
     const layer = draw => { const q = pix(56, 48); draw(q); p.put(q.outline(Y.K), 0, 0); }, FUR = [Y.D, Y.C, Y.C, Y.C, Y.C];
-    const face = (hx, hy, rows) => { p.rows(Math.round(hx), Math.round(hy), rows, Y); };
+    const face = (hx, hy, rows) => { p.rows(Math.round(hx), Math.round(hy), rows, Y); if (crown) p.put(crownArt(), Math.round(hx + hw / 2 - 4.5), Math.round(hy) - 4); };
     const tail = points => layer(q => points.forEach(([a, b], i) => q.box(a, b, 2, 2, i % 4 === 2 || i === points.length - 1 ? Y.O : Y.C)));
     const step = [0, 1, 0, -1][frame], run = pose === 'run' ? 2 : 1;
     if (pose === 'sleep') { const cy = g - tall; layer(q => q.blobs([[x, cy, len + 1, tall + .5]], FUR)); face(x + len - hw + 3, g - hh + 1, shut(head)); tail(Array.from({ length: 8 }, (_, i) => [x - len - 1 + i * 1.6, g - 2 + Math.sin(i) * .4])); return p.canvas(); }
@@ -383,5 +384,5 @@ const Art = (() => {
   const heart = () => pix(9, 8).rows(1, 1, ['.aa.aa.', 'abaaaaa', 'aaaaaaa', '.aaaaa.', '..aaa..', '...a...'], { a: '#e2566a', b: '#ffc4c4' }).outline('#7c2c44').canvas();
   const mark = () => pix(13, 16).box(1, 1, 11, 10, '#fff6dd').box(4, 11, 4, 1, '#fff6dd').box(5, 12, 2, 1, '#fff6dd').box(5, 3, 3, 4, '#c4524a').box(5, 8, 3, 2, '#c4524a').outline().canvas();
   const mound = () => pix(18, 9).blobs([[9, 6, 7, 4]], ['#4a2d26', '#64402f', '#80563a']).outline('#3b2523').canvas();
-  return { letters, BIG, TINY, seeded, hash, noise, rgb, Pix, pix, LINE, WOOD, STONE, GOLD, SEASONS, tree, pine, bush, pumpkin, crops, house, board, signpost, barn, silos, wheel, greenhouse, post, things, indoors, icons, logos, farmer, hat, yuumi, heart, mark, mound, plank, windowed };
+  return { letters, BIG, TINY, seeded, hash, noise, rgb, Pix, pix, LINE, WOOD, STONE, GOLD, SEASONS, tree, pine, bush, pumpkin, crops, house, board, signpost, barn, silos, wheel, greenhouse, post, things, indoors, icons, logos, farmer, hat, yuumi, crownArt, heart, mark, mound, plank, windowed };
 })();

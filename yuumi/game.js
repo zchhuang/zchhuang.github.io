@@ -4,13 +4,14 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.floor(Math.random() * l.length)], key = (x, y) => `${x},${y}`;
   const screen = $('#screen'), ctx = screen.getContext('2d'), shade = document.createElement('canvas'), dark = shade.getContext('2d'), dialog = $('#panel'), body = $('#panel-body'), tip = $('#tip'), bar = $('#bar');
   const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
-  const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', thoughts: 'Thoughts', books: 'Top 5 books', movies: 'Top 5 movies', eats: 'Top 5 restaurants', school: 'Berkeley', harvey: 'Harvey AI', article: 'My Harvey article', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Budget', art: 'Art Portfolio', game: 'Game (WIP)' };
+  const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', thoughts: 'Thoughts', books: 'Top 5 books', movies: 'Top 5 movies', eats: 'Top 5 restaurants', school: 'Berkeley', harvey: 'Harvey AI', article: 'My Harvey article', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Budget', website: 'Websites', game: 'Game (WIP)' };
   const ICONS = { books: 'random' }, iconOf = id => { if (!Art.logos[id]) return Art.icons[ICONS[id] || id].canvas(); const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 192; c.className = 'logo'; g.scale(1.92, 1.92); Art.logos[id](g); return c; };
+  const PLAY = { nap: 'Bed', box: 'Cardboard box', dig: 'Palm', tower: 'Cat tree', eat: 'Food bowl', wand: 'Feather wand', laptop: 'Laptop', spin: 'Office chair', topple: 'Pile of games' }; // things that are only for fun, but still count as found
   const TODO = { zach: 'Sit on Zach', paper: 'Knock something off the desk', dig: 'Dig up the palm', box: 'Fit in the box', wand: 'Catch the feather', nap: 'Take a nap', games: 'Knock over all four games', pile: 'Lean on the pile', spin: 'Spin in the office chair', huge: 'Become enormous' };
 
-  let room, me, Z = 3, dpr = 1, VW = 0, VH = 0, time = 0, last = 0, cam = { x: 0, y: 0 }, target = null, bits = [], speech = null, hush = 0, running = 0, wand = null, bug = null, crumbs = [], treats = 0, shake = 0, dt = 0;
-  let seen = store.get('yuumi-seen') || {}, done = store.get('yuumi-did') || {}; const made = {}, sprite = (k, draw) => made[k] ||= draw();
-  const cat = (dir, pose, f, fat) => sprite(`y${dir}${pose}${f}${fat}`, () => Art.yuumi(dir, pose, f, fat));
+  let room, me, Z = 3, dpr = 1, VW = 0, VH = 0, time = 0, last = 0, cam = { x: 0, y: 0 }, target = null, bits = [], speech = null, hush = 0, running = 0, wand = null, bug = null, crumbs = [], treats = 0, shake = 0, dt = 0, crown = null;
+  let seen = store.get('yuumi-seen') || {}, done = store.get('yuumi-did') || {}, crowned = !!store.get('yuumi-crown'); const made = {}, sprite = (k, draw) => made[k] ||= draw();
+  const cat = (dir, pose, f, fat) => sprite(`y${dir}${pose}${f}${fat}${crowned}`, () => Art.yuumi(dir, pose, f, fat, crowned));
   const zoneAt = x => room.zones.find(z => x < z.to) || room.zones.at(-1), zoneOf = name => room.zones.find(z => z.name === name) || room.zones.find(z => z.name === 'home');
 
   // ---- Finding a way there
@@ -40,14 +41,21 @@
 
   // ---- Panels
   const show = (title, icon, nodes, id) => { $('#panel-title').textContent = title; $('#panel-icon').replaceChildren(...(icon ? [icon] : [])); body.replaceChildren(...nodes); dialog.dataset.id = id; keys.clear(); if (!dialog.open) dialog.showModal(); body.scrollTop = 0; };
-  const open = id => { const a = document.getElementById(id); if (!a) return; seen[id] = true; store.set('yuumi-seen', seen); fillBar(); show(a.dataset.title, iconOf(id), [...a.cloneNode(true).childNodes], id); };
+  const FINDS = [...Object.keys(NAMES).filter(id => id !== 'treat'), ...Object.keys(PLAY)], found = () => FINDS.filter(k => seen[k]).length, find = k => { if (seen[k]) return; seen[k] = true; store.set('yuumi-seen', seen); fillBar(); count(); ding(); };
+  const open = id => { const a = document.getElementById(id); if (!a) return; find(id); show(a.dataset.title, iconOf(id), [...a.cloneNode(true).childNodes], id); };
   const readAll = () => show('Everything, in plain words', iconOf('about'), [...document.querySelectorAll('#words article')].map(a => { const s = document.createElement('section'), h = document.createElement('h3'); h.textContent = a.dataset.title; s.append(h, ...a.cloneNode(true).childNodes); return s; }), 'all');
   const portrait = () => { const c = document.createElement('canvas'); c.width = 22; c.height = 22; c.getContext('2d').drawImage(cat('down', 'sit', 0, 0), -18, -25); return c; };
-  const list = () => { const ul = document.createElement('ul'); ul.className = 'todo'; for (const k in TODO) { const li = document.createElement('li'); li.textContent = TODO[k]; if (done[k]) li.className = 'done'; ul.append(li); } show('Yuumi’s to-do list', portrait(), [ul], 'todo'); };
+  const list = () => {
+    const nodes = [make('p', crowned ? 'Everything found. The crown is Yuumi’s to keep.' : `${found()} of ${FINDS.length} found. There’s a reward for finding them all.`)], keyOf = t => t.id || t.act;
+    for (const z of room.zones) { const ul = make('ul', '', 'finds'); for (const k of [...room.things.filter(t => keyOf(t) && t.x >= z.from && t.x < z.to).map(keyOf), ...(z.name === 'home' ? ['wand'] : [])]) ul.append(make('li', seen[k] ? NAMES[k] || PLAY[k] : '???', seen[k] ? 'done' : '')); nodes.push(make('h3', document.querySelector(`#worlds [data-room=${z.name}]`).textContent), ul); }
+    const ul = make('ul', '', 'todo'); for (const k in TODO) ul.append(make('li', TODO[k], done[k] ? 'done' : '')); nodes.push(make('h3', 'Extra trouble, if you like'), ul);
+    const links = make('ul', '', 'links'), li = make('li'), again = make('button', 'Start over'); again.type = 'button'; again.onclick = () => { seen = {}; done = {}; crowned = false; treats = me.fat = 0; for (const k of ['yuumi-seen', 'yuumi-did', 'yuumi-crown']) store.set(k, null); fillBar(); count(); dialog.close(); }; li.append(again); links.append(li); nodes.push(links);
+    show('What Yuumi has found', portrait(), nodes, 'todo');
+  };
   dialog.addEventListener('click', e => { if (e.target === dialog || e.target.closest('[data-close]')) dialog.close(); });
   dialog.addEventListener('close', () => screen.focus({ preventScroll: true }));
-  const count = () => { $('#list span').textContent = `${Object.keys(TODO).filter(k => done[k]).length}/${Object.keys(TODO).length}`; };
-  const tick = k => { if (done[k]) return; done[k] = true; store.set('yuumi-did', done); count(); const b = $('#list'); b.classList.remove('ding'); void b.offsetWidth; b.classList.add('ding'); };
+  const count = () => { $('#list span').textContent = `${found()}/${FINDS.length}`; }, ding = () => { const b = $('#list'); b.classList.remove('ding'); void b.offsetWidth; b.classList.add('ding'); };
+  const tick = k => { if (done[k]) return; done[k] = true; store.set('yuumi-did', done); };
   const say = (words, ms = 1500, who = me) => { speech = who; hush = ms / 1000; $('#say').textContent = words; };
 
   const fillBar = () => {
@@ -93,7 +101,14 @@
     *topple(t) { if (room.toppled) { say('art.'); yield* rest(.6); return; } face(1, 0); pose('crouch'); yield* rest(.5); pose('dig'); me.step = 1; for (const b of room.pile) { b.vx = rand(-20, 46) - b.h * .9; b.vy = rand(-14, 26); b.vh = rand(20, 70); b.spin = rand(-9, 9); b.loose = true; } room.toppled = true; shake = .3; yield* rest(.8); tick('pile'); pose('sit', 'down'); say('it was like that.', 1800); yield* rest(.9); },
     *pounce() { face(wand.fx - me.x, 0); pose('crouch'); yield* rest(.45); yield* leap(wand.fx - (me.flip ? -9 : 9), wand.y + 2, 0, 0, 20, .3); wand.held = 1.4; pose('dig', 'side'); me.step = 0; tick('wand'); say(pick(['got it.', 'mine.', 'mrrp!'])); for (let t = 0; t < 1.3; t += dt) { me.step += dt * 5; yield; } pose('sit', 'down'); yield* rest(.2); },
   };
-  const use = t => { if (!t || me.act) return; if (t === wand) start(TRICKS.pounce()); else if (t.id) start(visitThing(t)); else start(TRICKS[t.act](t)); };
+  // The reward for finding everything: a crown, confetti, and gold dust when she sprints.
+  function* coronation() {
+    pose('sit', 'down'); say('…?', 900); crown = { h: 90 }; for (let t = 0; t < 1.2; t += dt) { crown.h = Math.max(0, 90 - t * 76); yield; }
+    crown = null; crowned = true; store.set('yuumi-crown', true); say('QUEEN.', 2600); shake = .2;
+    for (let t = 0, n = 0; t < 3; t += dt) { for (n += dt * (still ? 0 : 70); n > 1; n--) bits.push({ x: cam.x + rand(0, VW), y: cam.y + rand(-10, 40), vx: rand(-20, 20), vy: rand(-10, 40), life: rand(1, 1.8), c: pick(['#f6cf5a', '#fff0a6', '#d2574f', '#62815a', '#7ab8d0', '#f3bfcb']) }); yield; }
+    show('You found everything', portrait(), [make('p', `All ${FINDS.length} things, in all three rooms. Yuumi has been crowned, and she’s keeping it.`), make('p', 'She also leaves gold dust when she sprints now.')], 'reward'); yield;
+  }
+  const use = t => { if (!t || me.act) return; if (t !== wand && !t.id) find(t.act); if (t === wand) { find('wand'); start(TRICKS.pounce()); } else if (t.id) start(visitThing(t)); else start(TRICKS[t.act](t)); };
   const naughty = t => t && t.trick && !t.fell, misbehave = () => { if (naughty(target) && !me.act) start(trouble(target)); };
   const go = t => { if (me.act) { me.nudge = true; me.later = t; return; } me.goal = t; me.path = route(me, t === wand ? { x: wand.fx - 30, y: wand.y + 4 } : spotOf(t)); if (!me.path) { me.goal = null; use(t); } };
   const goTo = id => go(room.things.find(t => t.id === id));
@@ -127,13 +142,13 @@
       const d = Math.hypot(dx, dy), ok = (x, y) => [[-6, -5], [6, -5], [-6, 0], [6, 0]].every(([i, j]) => room.free(Math.floor((x + i) / T), Math.floor((y + j) / T))), nx = me.x + dx / d * speed * dt, ny = me.y + dy / d * speed * dt;
       if (ok(nx, me.y)) me.x = nx; if (ok(me.x, ny)) me.y = ny; if (dx) { me.dir = 'side'; me.flip = dx < 0; } else me.dir = dy < 0 ? 'up' : 'down'; moved = true;
     }
-    me.moving = moved; me.calm -= dt; if (moved) { if (fast && !still && Math.random() < dt * 16) bits.push({ x: me.x - (me.dir === 'side' ? (me.flip ? -9 : 9) : rand(-4, 4)), y: me.y - 1, vx: rand(-10, 10), vy: rand(-34, -16), life: .28, c: pick(['#e6d6ae', '#cbb68c']) }); me.step += speed * dt / 7; me.pose = fast || me.pace > .8 ? 'run' : 'walk'; me.idle = 0; } else { me.idle += dt; if (me.calm < 0) { me.pose = me.idle > 14 ? 'sleep' : me.idle > .5 ? 'sit' : 'walk'; if (me.idle > .5) me.dir = me.pose === 'sleep' ? 'side' : 'down'; } me.step = 0; }
+    me.moving = moved; me.calm -= dt; if (moved) { if (fast && !still && Math.random() < dt * 16) bits.push({ x: me.x - (me.dir === 'side' ? (me.flip ? -9 : 9) : rand(-4, 4)), y: me.y - 1, vx: rand(-10, 10), vy: rand(-34, -16), life: .28, c: pick(crowned ? ['#f6cf5a', '#fff0a6', '#e0a636'] : ['#e6d6ae', '#cbb68c']) }); me.step += speed * dt / 7; me.pose = fast || me.pace > .8 ? 'run' : 'walk'; me.idle = 0; } else { me.idle += dt; if (me.calm < 0) { me.pose = me.idle > 14 ? 'sleep' : me.idle > .5 ? 'sit' : 'walk'; if (me.idle > .5) me.dir = me.pose === 'sleep' ? 'side' : 'down'; } me.step = 0; }
     let best = null; for (const t of room.things) if (t.id || t.act) { const s = t.at ||= spotOf(t), d = Math.hypot(s.x - me.x, s.y - me.y); if (d < 26 && (!best || d < best[1])) best = [t, d]; }
     if (wand && Math.hypot(wand.fx - me.x, wand.y - me.y) < 38 && (!best || best[1] > 14)) best = [wand, 0]; target = best && best[0];
   };
   const tumble = o => { if (o.h > 0 || o.vh > 0) { o.vh -= 330 * dt; o.h += o.vh * dt; o.x += o.vx * dt; o.y = Math.min(room.h * T - 18, o.y + o.vy * dt); o.turn += o.spin * dt; if (o.h <= 0) { o.h = 0; if (o.vh < -70) { o.vh *= -.32; o.vx *= .5; o.vy *= .4; o.spin *= .4; shake = Math.max(shake, .12); } else { o.vh = 0; o.vx = o.vy = 0; o.turn = Math.round(o.turn / (Math.PI / 2)) * Math.PI / 2; } } } };
   const step = d => {
-    dt = d; time += dt; walk(); for (const t of room.things) if (t.fell) tumble(t.fell); if (room.pile) for (const b of room.pile) if (b.loose) tumble(b); for (const c of crumbs) c.h = Math.max(0, c.h - 90 * dt);
+    dt = d; time += dt; if (!crowned && !me.act && found() === FINDS.length) start(coronation()); walk(); for (const t of room.things) if (t.fell) tumble(t.fell); if (room.pile) for (const b of room.pile) if (b.loose) tumble(b); for (const c of crumbs) c.h = Math.max(0, c.h - 90 * dt);
     if (wand) { wand.held -= dt; const sway = wand.held > 0 ? Math.sin(time * 20) * 2 : Math.sin(time * 1.7) * 20 + Math.sin(time * 4.1) * 5; wand.fx += (wand.x + sway - wand.fx) * Math.min(1, dt * 7); }
     for (const b of bits) { b.life -= dt; if (b.vy !== undefined) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 190 * dt; } if (b.heart) b.y -= 16 * dt; } bits = bits.filter(b => b.life > 0); hush -= dt; shake = Math.max(0, shake - dt); look(dt); here();
   };
@@ -163,6 +178,7 @@
       else if (o.wand) { const x = Math.round(wand.x), y = Math.round(wand.y); oval(x, y, 7); ctx.fillStyle = Art.LINE; ctx.fillRect(x - 6, y - 3, 13, 4); ctx.fillStyle = '#bd8449'; ctx.fillRect(x - 5, y - 2, 11, 2); for (let i = 0; i < 34; i++) { ctx.fillStyle = i % 9 < 5 ? '#d8a660' : '#378ab0'; ctx.fillRect(x + Math.round(Math.sin(i / 34 * 1.5) * 3), y - 3 - i, 2, 1); } const tx = x + 3, ty = y - 37, fx = Math.round(wand.fx), fy = Math.round(wand.held > 0 ? y - 6 : y - 14 - Math.abs(wand.fx - wand.x) * .1); ctx.fillStyle = '#6b4238'; for (let i = 0; i <= 14; i++) { const k = i / 14; ctx.fillRect(Math.round(tx + (fx - tx) * k), Math.round(ty + (fy - ty) * k - Math.sin(k * Math.PI) * 3), 1, 1); } ctx.drawImage(sprite('feather', Rooms.feather), fx - 6, fy - 3); }
       else { const a = o.frames && !still ? o.frames[Math.floor(t * o.fps) % o.frames.length] : o.art, x = Math.round(o.x - a.width / 2 + (o.wobble || 0)), y = Math.round(o.y - a.height); ctx.fillStyle = 'rgba(40,24,50,.18)'; if (!o.tall) ctx.fillRect(x + 1, Math.round(o.y) - 1, a.width, 3); if (o.mirror) { ctx.save(); ctx.translate(x * 2 + a.width, 0); ctx.scale(-1, 1); } paint(a, x, y); if (o.mirror) ctx.restore(); if (o.top && !o.fell) paint(o.top.art, Math.round(o.x + o.top.x - o.top.art.width / 2), Math.round(o.y - o.top.h - o.top.art.height + 2)); }
     }
+    if (crown) ctx.drawImage(sprite('crown', () => Art.crownArt().canvas()), Math.round(me.x - 5), Math.round(me.y - 26 - me.fat * 3 - crown.h));
     for (const c of crumbs) ctx.drawImage(sprite('treat', () => Art.icons.treat.canvas()), Math.round(c.x - 8), Math.round(c.y - 12 - c.h));
     for (const b of bits) if (b.ring) { const r = Math.round((.35 - b.life) * 20) + 2; ctx.fillStyle = '#fff6dd'; for (const [i, j] of [[-r, 0], [r, 0], [0, -r * .6], [0, r * .6]]) ctx.fillRect(Math.round(b.x + i), Math.round(b.y + j), 2, 1); } else if (b.heart) ctx.drawImage(sprite('heart', Art.heart), Math.round(b.x - 4), Math.round(b.y)); else { ctx.fillStyle = b.c; ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2); }
     dark.setTransform(1, 0, 0, 1, 0, 0); dark.globalCompositeOperation = 'source-over'; dark.fillStyle = `rgb(${room.light})`; dark.fillRect(0, 0, VW, VH); dark.globalCompositeOperation = 'lighter'; dark.translate(-X, -Y);

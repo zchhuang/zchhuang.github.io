@@ -130,7 +130,7 @@ const Rooms = (() => {
   const COVERS = {
     pandemic: () => cover(['#27466a', '#35608c', '#6f9cc4'], p => p.blobs([[8, 13, 5, 4], [10, 21, 3, 4], [18, 12, 5, 4], [18, 20, 3.4, 4.4]], ['#5e8a55', '#78a563', '#9cc077']).line(8, 13, 18, 12, '#f7cf5f').line(18, 12, 18, 20, '#f7cf5f').put(A.icons.pandemic, 5, 17).box(3, 3, 20, 5, '#d2574f').box(5, 5, 16, 1, PAPER)),
     money: () => cover(['#3b5f42', '#568456', '#86b27a'], p => p.put(A.icons.money, 5, 11).box(3, 3, 20, 5, '#f7cf5f').box(5, 5, 16, 1, INK).box(5, 30, 4, 2, GOLD[3]).box(11, 28, 4, 4, GOLD[3]).box(17, 25, 4, 7, GOLD[3])),
-    art: () => cover(['#8e4f5f', '#c98291', '#ecb3b8'], p => p.put(A.icons.art, 5, 12).box(3, 3, 20, 5, PAPER).box(5, 5, 16, 1, INK).box(5, 30, 4, 3, '#d2574f').box(11, 30, 4, 3, '#f7cf5f').box(17, 30, 4, 3, '#378ab0')),
+    website: () => cover(['#a8794f', '#e6c48d', '#fcecc4'], p => p.put(pix(14, 12).rows(0, 0, ['.K..........K.', 'KOK........KOK', 'KOPK......KPOK', 'KOPCKKKKKKCPOK', 'KCCCCOCCOCCCCK', 'KCCCCOCCOCCCCK', 'KCCCCCCCCCCCCK', 'KCCECCOOCCECCK', 'KCCECCOOCCECCK', 'KCPPCCPPCCPPCK', '.KCCCCCCCCCCK.', '..KKKKKKKKKK..'], { K: '#6b4238', C: '#fffcf8', O: '#ea9247', P: '#f7b7a8', E: '#3f2a2c' }), 6, 14).box(3, 3, 20, 5, '#5490a4').box(5, 5, 16, 1, PAPER).box(5, 29, 16, 1, INK).box(5, 31, 11, 1, INK)),
     game: () => cover(['#4b4458', '#8c86a0', '#b9b4c6'], p => p.rows(8, 11, ['.bbbbb..', 'bbbbbbb.', 'bb...bb.', '.....bb.', '...bbb..', '...bb...', '........', '...bb...', '...bb...'], { b: PAPER }).box(1, 25, 24, 5, GOLD[3]).line(3, 29, 6, 25, LINE).line(9, 29, 12, 25, LINE).line(15, 29, 18, 25, LINE).line(21, 29, 24, 25, LINE)),
   };
   const table = () => { const p = pix(54, 30), C = ['#c0ab86', '#dccaa4', '#ede0c0', '#fbf2da']; p.box(2, 6, 50, 23, C[1]); for (let x = 4; x < 52; x += 6) p.box(x, 9, 2, 20, C[0]); p.box(1, 2, 52, 7, C[2]).box(1, 2, 52, 1, C[3]).box(1, 8, 52, 1, C[0]); return p.outline().canvas(); };
@@ -148,7 +148,7 @@ const Rooms = (() => {
       for (let j = y + 24, n = 0; j < y + H - 14; j += 16, n++) for (let i = x + 24 + n % 2 * 16; i < x + W - 16; i += 32) for (let k = -3; k <= 3; k++) p.box(i - 3 + Math.abs(k), j + k, 7 - 2 * Math.abs(k), 1, R[1]);
       edges(p, OAK[1], OAK[0]); });
     for (const x of [3.6, 13.5, 23.4]) w.add(shelfOfGames(), x, 2.9, { flat: true });
-    [['pandemic', 'PANDEMIC WEB', 'Pandemic Web', 8.2, 6.2], ['money', 'BIG BUDGET', 'Big Budget', 18.8, 6.2], ['art', 'ART PORTFOLIO', 'Art Portfolio', 8.2, 12.4], ['game', 'GAME (WIP)', 'Game (WIP)', 18.8, 12.4]].forEach(([id, name, label, x, y]) => {
+    [['pandemic', 'PANDEMIC WEB', 'Pandemic Web', 8.2, 6.2], ['money', 'BIG BUDGET', 'Big Budget', 18.8, 6.2], ['website', 'WEBSITES', 'Websites', 8.2, 12.4], ['game', 'GAME (WIP)', 'Game (WIP)', 18.8, 12.4]].forEach(([id, name, label, x, y]) => {
       const row = Math.floor(y) - 1; w.add(table(), x, y, { id, label, trick: 'Knock it over', project: true, solid: [Math.floor(x - 1.5), row, 4, 1], spot: [Math.floor(x), row + 2], top: { art: COVERS[id](), x: 5, h: 22 }, perch: [-15, 22] }); w.add(mat(name), x, y + 1.25, { flat: true }); w.glow(x, y - 1.4, 56, [255, 214, 160]); });
     // A pile that is asking for it
     const pile = ['#c4524a', '#378ab0', '#66a84c', '#f0b944', '#855c86', '#e07c68', '#4b7a72']; w.pile = pile.map((c, i) => ({ art: oneGame(c), x: 24.2 * T + (i % 2 ? 1 : -1), y: 14 * T, h: i * 6, vx: 0, vy: 0, vh: 0, turn: 0, spin: 0 }));
