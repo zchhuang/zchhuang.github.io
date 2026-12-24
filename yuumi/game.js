@@ -5,7 +5,7 @@
   const screen = $('#screen'), ctx = screen.getContext('2d'), shade = document.createElement('canvas'), dark = shade.getContext('2d'), dialog = $('#panel'), body = $('#panel-body'), tip = $('#tip'), bar = $('#bar');
   const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
   const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', thoughts: 'Thoughts', books: 'Top 5 books', movies: 'Top 5 movies', eats: 'Top 5 restaurants', school: 'Berkeley', harvey: 'Harvey AI', article: 'My Harvey article', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Budget', art: 'Art Portfolio', game: 'Game (WIP)' };
-  const ICONS = { books: 'random' }, iconOf = id => Art.icons[ICONS[id] || id].canvas();
+  const ICONS = { books: 'random' }, iconOf = id => { if (!Art.logos[id]) return Art.icons[ICONS[id] || id].canvas(); const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 192; c.className = 'logo'; g.scale(1.92, 1.92); Art.logos[id](g); return c; };
   const TODO = { zach: 'Sit on Zach', paper: 'Knock something off the desk', dig: 'Dig up the palm', box: 'Fit in the box', wand: 'Catch the feather', nap: 'Take a nap', games: 'Knock over all four games', pile: 'Lean on the pile', spin: 'Spin in the office chair', huge: 'Become enormous' };
 
   let room, me, Z = 3, dpr = 1, VW = 0, VH = 0, time = 0, last = 0, cam = { x: 0, y: 0 }, target = null, bits = [], speech = null, hush = 0, running = 0, wand = null, bug = null, crumbs = [], treats = 0, shake = 0, dt = 0;
@@ -107,16 +107,18 @@
     else if ((k === 'e' || k === ' ' || k === 'enter') && !e.target.closest('button, a')) { e.preventDefault(); if (!e.repeat) { if (me.act) me.nudge = true; else if (target) use(target); else say(pick(['meow.', 'mrrp?', 'mew.', 'what.'])); } }
     else if (k === 'q') misbehave(); else if (k === 'm') say(pick(['meow.', 'MEOW.', 'mrrp?', 'mew.'])); else if (k === 't') start(eat()); else if (k === 'b') readAll();
   });
-  addEventListener('keyup', e => keys.delete(WAYS[e.key.toLowerCase()])); addEventListener('blur', () => keys.clear());
+  let sprint = false, tapped = { at: 0, x: 0, y: 0 }; // hold Shift, or tap twice
+  addEventListener('keydown', e => { if (e.key === 'Shift' && !dialog.open) sprint = true; });
+  addEventListener('keyup', e => { if (e.key === 'Shift') sprint = false; keys.delete(WAYS[e.key.toLowerCase()]); }); addEventListener('blur', () => { keys.clear(); sprint = false; }); dialog.addEventListener('close', () => { sprint = false; });
   const spotAt = e => { const r = screen.getBoundingClientRect(), s = r.width / VW; return { x: (e.clientX - r.left) / s + cam.x, y: (e.clientY - r.top) / s + cam.y }; };
   const thingAt = p => { if (wand && Math.hypot(p.x - wand.fx, p.y - wand.y + 8) < 14) return wand; return room.things.filter(t => (t.id || t.act) && p.x > t.x - Math.max(12, t.art.width / 2) && p.x < t.x + Math.max(12, t.art.width / 2) && p.y > t.y - Math.max(t.tall || 0, t.art.height, t.top ? t.top.h + 34 : 0) && p.y < t.y + (t.id ? 24 : 4)).sort((a, b) => Math.abs(p.x - a.x) - Math.abs(p.x - b.x))[0]; };
-  screen.addEventListener('pointerdown', e => { const p = spotAt(e), t = thingAt(p); if (Math.hypot(p.x - me.x, p.y - me.y + me.lift + 8) < 13 && !me.act) { heart(); pose('pet', 'down'); me.calm = .8; say('prrrr'); return; } if (t) go(t); else if (me.act) { me.nudge = true; me.later = { floor: true, x: p.x, y: p.y + 3 }; } else { me.goal = null; me.path = route(me, { x: p.x, y: p.y + 3 }); bits.push({ ring: true, x: p.x, y: p.y, life: .35 }); } });
+  screen.addEventListener('pointerdown', e => { const p = spotAt(e), t = thingAt(p), twice = e.timeStamp - tapped.at < 380 && Math.hypot(e.clientX - tapped.x, e.clientY - tapped.y) < 34; tapped = { at: e.timeStamp, x: e.clientX, y: e.clientY }; me.dash = twice; if (Math.hypot(p.x - me.x, p.y - me.y + me.lift + 8) < 13 && !me.act) { heart(); pose('pet', 'down'); me.calm = .8; say('prrrr'); return; } if (t) go(t); else if (me.act) { me.nudge = true; me.later = { floor: true, x: p.x, y: p.y + 3 }; } else { me.goal = null; me.path = route(me, { x: p.x, y: p.y + 3 }); bits.push({ ring: true, x: p.x, y: p.y, life: .35 }); } });
   screen.addEventListener('pointermove', e => { screen.style.cursor = thingAt(spotAt(e)) ? 'pointer' : 'default'; });
 
   // ---- One moment
   const walk = () => {
     if (me.act) { if (me.act.next().done) { me.act = null; me.z = 0; me.lift = 0; const l = me.later; me.later = null; if (l) { if (l.floor) me.path = route(me, l); else go(l); } } me.moving = false; me.pace = 0; target = null; return; }
-    let dx = keys.has('r') - keys.has('l'), dy = keys.has('d') - keys.has('u'); me.pace = me.moving ? Math.min(1, me.pace + dt * 1.6) : 0; const speed = 74 + me.pace * 48 - me.fat * 5 + (me.path && me.path.length > 16 ? 90 : 0); let moved = false;
+    const fast = sprint || (me.path && (me.dash || me.path.length > 16)); if (!me.path) me.dash = false; let dx = keys.has('r') - keys.has('l'), dy = keys.has('d') - keys.has('u'); me.pace = me.moving ? Math.min(1, me.pace + dt * 1.6) : 0; const speed = 74 + me.pace * 48 - me.fat * 5 + (fast ? 90 : 0); let moved = false;
     if (!dx && !dy && me.path) {
       const n = me.path[0];
       if (!n) { me.path = null; if (me.goal) { const g = me.goal; me.goal = null; use(g); return; } }
@@ -125,7 +127,7 @@
       const d = Math.hypot(dx, dy), ok = (x, y) => [[-6, -5], [6, -5], [-6, 0], [6, 0]].every(([i, j]) => room.free(Math.floor((x + i) / T), Math.floor((y + j) / T))), nx = me.x + dx / d * speed * dt, ny = me.y + dy / d * speed * dt;
       if (ok(nx, me.y)) me.x = nx; if (ok(me.x, ny)) me.y = ny; if (dx) { me.dir = 'side'; me.flip = dx < 0; } else me.dir = dy < 0 ? 'up' : 'down'; moved = true;
     }
-    me.moving = moved; me.calm -= dt; if (moved) { me.step += speed * dt / 7; me.pose = me.pace > .8 ? 'run' : 'walk'; me.idle = 0; } else { me.idle += dt; if (me.calm < 0) { me.pose = me.idle > 14 ? 'sleep' : me.idle > .5 ? 'sit' : 'walk'; if (me.idle > .5) me.dir = me.pose === 'sleep' ? 'side' : 'down'; } me.step = 0; }
+    me.moving = moved; me.calm -= dt; if (moved) { if (fast && !still && Math.random() < dt * 16) bits.push({ x: me.x - (me.dir === 'side' ? (me.flip ? -9 : 9) : rand(-4, 4)), y: me.y - 1, vx: rand(-10, 10), vy: rand(-34, -16), life: .28, c: pick(['#e6d6ae', '#cbb68c']) }); me.step += speed * dt / 7; me.pose = fast || me.pace > .8 ? 'run' : 'walk'; me.idle = 0; } else { me.idle += dt; if (me.calm < 0) { me.pose = me.idle > 14 ? 'sleep' : me.idle > .5 ? 'sit' : 'walk'; if (me.idle > .5) me.dir = me.pose === 'sleep' ? 'side' : 'down'; } me.step = 0; }
     let best = null; for (const t of room.things) if (t.id || t.act) { const s = t.at ||= spotOf(t), d = Math.hypot(s.x - me.x, s.y - me.y); if (d < 26 && (!best || d < best[1])) best = [t, d]; }
     if (wand && Math.hypot(wand.fx - me.x, wand.y - me.y) < 38 && (!best || best[1] > 14)) best = [wand, 0]; target = best && best[0];
   };
@@ -142,9 +144,10 @@
 
   // ---- Drawing
   const oval = (x, y, r) => { ctx.fillStyle = 'rgba(40,24,50,.22)'; ctx.fillRect(Math.round(x - r + 2), Math.round(y - 2), r * 2 - 4, 5); ctx.fillRect(Math.round(x - r), Math.round(y - 1), r * 2, 3); };
-  const loose = o => { oval(o.x, o.y, Math.min(11, o.art.width / 2.4)); ctx.save(); ctx.translate(Math.round(o.x), Math.round(o.y - o.h - 5)); ctx.rotate(Math.round(o.turn / (Math.PI / 8)) * Math.PI / 8); ctx.drawImage(o.art, -Math.round(o.art.width / 2), -Math.round(o.art.height / 2)); ctx.restore(); };
+  const paint = (a, x, y) => { ctx.drawImage(a, x, y); for (const [id, i, j, n] of a.logos || []) { ctx.save(); ctx.translate(x + i, y + j); ctx.scale(n / 100, n / 100); Art.logos[id](ctx); ctx.restore(); } };
+  const loose = o => { oval(o.x, o.y, Math.min(11, o.art.width / 2.4)); ctx.save(); ctx.translate(Math.round(o.x), Math.round(o.y - o.h - 5)); ctx.rotate(Math.round(o.turn / (Math.PI / 8)) * Math.PI / 8); paint(o.art, -Math.round(o.art.width / 2), -Math.round(o.art.height / 2)); ctx.restore(); };
   const draw = t => {
-    const X = Math.round(cam.x), Y = Math.round(cam.y + (shake > 0 && !still ? Math.sin(t * 70) * 1.5 : 0)); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#2a1c26'; ctx.fillRect(0, 0, VW, VH); ctx.translate(-X, -Y); ctx.drawImage(room.canvas, 0, 0);
+    const X = Math.round(cam.x), Y = Math.round(cam.y + (shake > 0 && !still ? Math.sin(t * 70) * 1.5 : 0)); ctx.setTransform(Z, 0, 0, Z, 0, 0); ctx.fillStyle = '#2a1c26'; ctx.fillRect(0, 0, VW, VH); ctx.translate(-X, -Y); ctx.drawImage(room.canvas, 0, 0);
     const all = [];
     for (const o of room.things) if (o.flat) ctx.drawImage(o.art, Math.round(o.x - o.art.width / 2), Math.round(o.y - o.art.height)); else all.push(o);
     if (room.fog) { const [x, y, w, h] = room.fog; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h + 10); ctx.clip(); ctx.fillStyle = 'rgba(255,253,246,.72)'; for (let i = 0; i < 5; i++) { const fx = x + ((t * (2 + i * .6) + i * 31) % (w + 60)) - 50; ctx.fillRect(Math.round(fx), y + 13 + i * 3, 34 + i * 5, 3); ctx.fillRect(Math.round(fx + 6), y + 11 + i * 3, 18 + i * 3, 2); } ctx.restore(); }
@@ -158,13 +161,13 @@
         if (me.boxed) { const b = me.boxed, c = b.art; ctx.drawImage(c, 0, 11, c.width, c.height - 11, Math.round(b.x - c.width / 2), Math.round(b.y - c.height) + 11, c.width, c.height - 11); }
       } else if (o.loose) loose(o.loose);
       else if (o.wand) { const x = Math.round(wand.x), y = Math.round(wand.y); oval(x, y, 7); ctx.fillStyle = Art.LINE; ctx.fillRect(x - 6, y - 3, 13, 4); ctx.fillStyle = '#bd8449'; ctx.fillRect(x - 5, y - 2, 11, 2); for (let i = 0; i < 34; i++) { ctx.fillStyle = i % 9 < 5 ? '#d8a660' : '#378ab0'; ctx.fillRect(x + Math.round(Math.sin(i / 34 * 1.5) * 3), y - 3 - i, 2, 1); } const tx = x + 3, ty = y - 37, fx = Math.round(wand.fx), fy = Math.round(wand.held > 0 ? y - 6 : y - 14 - Math.abs(wand.fx - wand.x) * .1); ctx.fillStyle = '#6b4238'; for (let i = 0; i <= 14; i++) { const k = i / 14; ctx.fillRect(Math.round(tx + (fx - tx) * k), Math.round(ty + (fy - ty) * k - Math.sin(k * Math.PI) * 3), 1, 1); } ctx.drawImage(sprite('feather', Rooms.feather), fx - 6, fy - 3); }
-      else { const a = o.frames && !still ? o.frames[Math.floor(t * o.fps) % o.frames.length] : o.art, x = Math.round(o.x - a.width / 2 + (o.wobble || 0)), y = Math.round(o.y - a.height); ctx.fillStyle = 'rgba(40,24,50,.18)'; if (!o.tall) ctx.fillRect(x + 1, Math.round(o.y) - 1, a.width, 3); if (o.mirror) { ctx.save(); ctx.translate(x * 2 + a.width, 0); ctx.scale(-1, 1); } ctx.drawImage(a, x, y); if (o.mirror) ctx.restore(); if (o.top && !o.fell) ctx.drawImage(o.top.art, Math.round(o.x + o.top.x - o.top.art.width / 2), Math.round(o.y - o.top.h - o.top.art.height + 2)); }
+      else { const a = o.frames && !still ? o.frames[Math.floor(t * o.fps) % o.frames.length] : o.art, x = Math.round(o.x - a.width / 2 + (o.wobble || 0)), y = Math.round(o.y - a.height); ctx.fillStyle = 'rgba(40,24,50,.18)'; if (!o.tall) ctx.fillRect(x + 1, Math.round(o.y) - 1, a.width, 3); if (o.mirror) { ctx.save(); ctx.translate(x * 2 + a.width, 0); ctx.scale(-1, 1); } paint(a, x, y); if (o.mirror) ctx.restore(); if (o.top && !o.fell) paint(o.top.art, Math.round(o.x + o.top.x - o.top.art.width / 2), Math.round(o.y - o.top.h - o.top.art.height + 2)); }
     }
     for (const c of crumbs) ctx.drawImage(sprite('treat', () => Art.icons.treat.canvas()), Math.round(c.x - 8), Math.round(c.y - 12 - c.h));
     for (const b of bits) if (b.ring) { const r = Math.round((.35 - b.life) * 20) + 2; ctx.fillStyle = '#fff6dd'; for (const [i, j] of [[-r, 0], [r, 0], [0, -r * .6], [0, r * .6]]) ctx.fillRect(Math.round(b.x + i), Math.round(b.y + j), 2, 1); } else if (b.heart) ctx.drawImage(sprite('heart', Art.heart), Math.round(b.x - 4), Math.round(b.y)); else { ctx.fillStyle = b.c; ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2); }
     dark.setTransform(1, 0, 0, 1, 0, 0); dark.globalCompositeOperation = 'source-over'; dark.fillStyle = `rgb(${room.light})`; dark.fillRect(0, 0, VW, VH); dark.globalCompositeOperation = 'lighter'; dark.translate(-X, -Y);
     for (const l of room.lights) if (l.x + l.r * 1.1 > X && l.x - l.r * 1.1 < X + VW) { const r = l.r * (1 + (still ? 0 : l.flicker * Math.sin(t * 7 + l.x))), g = dark.createRadialGradient(l.x, l.y, 0, l.x, l.y, r); g.addColorStop(0, `rgba(${l.c},.4)`); g.addColorStop(1, `rgba(${l.c},0)`); dark.fillStyle = g; dark.fillRect(l.x - r, l.y - r, r * 2, r * 2); }
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(shade, 0, 0); ctx.globalCompositeOperation = 'source-over';
+    ctx.setTransform(Z, 0, 0, Z, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(shade, 0, 0); ctx.globalCompositeOperation = 'source-over';
   };
   const words = (el, x, y) => { const s = screen.getBoundingClientRect().width / VW, w = el.offsetWidth / 2; el.style.transform = `translate(${Math.round(clamp((x - cam.x) * s - w, 6, innerWidth - w * 2 - 6))}px,${Math.round(Math.max(70, (y - cam.y) * s - el.offsetHeight))}px)`; };
   const labels = () => {
@@ -173,7 +176,7 @@
     const s = $('#say'); s.hidden = hush <= 0 || !speech; if (!s.hidden) words(s, speech.x, speech === me ? me.y - me.lift - 25 - me.fat * 3 : speech.y);
   };
   const frame = now => { const d = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!dialog.open) step(d); draw(time); labels(); running = requestAnimationFrame(frame); };
-  const size = () => { dpr = devicePixelRatio || 1; Z = Math.max(1, Math.round(clamp(Math.min(innerWidth / 430, innerHeight / 262), 2, 9) * dpr)); VW = Math.ceil(innerWidth * dpr / Z); VH = Math.ceil(innerHeight * dpr / Z); screen.width = shade.width = VW; screen.height = shade.height = VH; screen.style.width = VW * Z / dpr + 'px'; screen.style.height = VH * Z / dpr + 'px'; look(0, true); };
+  const size = () => { dpr = devicePixelRatio || 1; Z = Math.max(1, Math.round(clamp(Math.min(innerWidth / 430, innerHeight / 262), 2, 9) * dpr)); VW = Math.ceil(innerWidth * dpr / Z); VH = Math.ceil(innerHeight * dpr / Z); shade.width = VW; shade.height = VH; screen.width = VW * Z; screen.height = VH * Z; ctx.imageSmoothingEnabled = false; screen.style.width = VW * Z / dpr + 'px'; screen.style.height = VH * Z / dpr + 'px'; look(0, true); };
 
   const here = () => { const n = zoneAt(me.x).name; if (n === here.now) return; here.now = n; for (const a of document.querySelectorAll('#worlds a')) a.toggleAttribute('aria-current', a.dataset.room === n); const i = room.zones.findIndex(z => z.name === n); sign(west, room.zones[i - 1]); sign(east, room.zones[i + 1]); };
   // Signs floating at the edges of the screen, level with the doorways, that say what is through there.

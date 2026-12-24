@@ -28,7 +28,7 @@ h1{margin:0;font:33px/.95 var(--body)}#name p{margin:3px 0 0;font-size:18px;line
 
 #bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(var(--n),46px);gap:3px;padding:12px}
 #bar button{position:relative;height:46px;padding:0;border:2px solid #a98a5c;border-radius:4px;background:var(--sunk);display:grid;place-items:center;box-shadow:inset 2px 2px 0 rgba(107,63,42,.28)}
-#bar canvas{width:32px;height:32px}#bar .new canvas{filter:grayscale(1) opacity(.42)}
+#bar canvas{width:32px;height:32px}#bar .new canvas{filter:saturate(.8) opacity(.55)}canvas.logo{image-rendering:auto;border-radius:5px;box-shadow:0 0 0 2px rgba(61,36,48,.35)}#bar canvas.logo{width:28px;height:28px}
 #bar button:hover{background:#fff3d2;border-color:var(--hot)}#bar button:hover canvas{filter:none}
 #bar button[data-id=treat]{background:#d9e4b6}
 #tip,#say{position:fixed;left:0;top:0;pointer-events:none;max-width:min(330px,88vw);will-change:transform}
