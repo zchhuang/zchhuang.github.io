@@ -4,7 +4,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.floor(Math.random() * l.length)], key = (x, y) => `${x},${y}`;
   const screen = $('#screen'), ctx = screen.getContext('2d', { alpha: false }), small = document.createElement('canvas'), g = small.getContext('2d', { alpha: false }), dialog = $('#panel'), body = $('#panel-body'), tip = $('#tip'), bar = $('#bar');
   const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
-  const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', thoughts: 'Thoughts', books: 'Top of mind books', movies: 'Top of mind movies', eats: 'Top of mind restaurants', games: 'Top of mind games', school: 'Berkeley', harvey: 'Harvey AI', article: 'My Harvey article', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Budget', website: 'Websites', game: 'Game (WIP)' };
+  const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', thoughts: 'Thoughts', books: 'Some personal recs: books', movies: 'Some personal recs: movies', eats: 'Some personal recs: restaurants', games: 'Some personal recs: games', school: 'Berkeley', harvey: 'Harvey AI', article: 'My Harvey article', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Budget', website: 'Websites', game: 'Game (WIP)' };
   const ICONS = { books: 'random' }, iconOf = id => { if (!Art.logos[id]) return Art.icons[ICONS[id] || id].canvas(); const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 192; c.className = 'logo'; g.scale(1.92, 1.92); Art.logos[id](g); return c; };
   // The to-do list, room by room. Doing all of it earns the reward. Looking at things to read is separate and never required.
   const TODO = {
@@ -37,13 +37,13 @@
   // ---- The lists in now.js become pages like any other
   const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
   for (const id of ['eats', 'movies', 'books', 'games', 'thoughts']) {
-    const a = make('article'), picks = NOW[id]; a.id = id; a.dataset.title = id === 'thoughts' ? 'Thoughts' : NAMES[id]; a.append(make('h3', a.dataset.title, 'page'));
+    const a = make('article'), picks = NOW[id]; a.id = id; a.dataset.title = NAMES[id]; if (id !== 'thoughts') a.append(make('h3', { eats: 'Restaurants', movies: 'Movies', books: 'Books', games: 'Games' }[id], 'page'));
     if (id === 'thoughts') for (const t of picks.length ? picks : [{ text: 'Nothing written down yet.' }]) { if (t.title) a.append(make('h4', t.title)); if (t.date) a.append(make('p', t.date, 'when')); for (const p of t.text.split(/\n\s*\n/)) a.append(make('p', p.trim())); }
     else { const ul = make('ul', '', 'top'); for (const p of picks.length ? picks : [null]) { const li = make('li', '', p ? '' : 'soon'), name = make(p && p.link ? 'a' : 'b', p ? p.name : 'Still deciding'); if (p && p.link) name.href = p.link; li.append(name); if (p && p.note) li.append(make('span', p.note)); ul.append(li); } a.append(ul); if (NOW.updated && picks.length) a.append(make('p', `Updated ${NOW.updated}`, 'when')); }
-    if (!picks.length) a.className = 'empty'; $('#lately h2').after(a);
+    if (!picks.length) a.className = 'empty'; $(id === 'thoughts' ? '#musings h2' : '#recs h2').after(a);
   }
 
-  $('#lately').hidden = $('#to-lately').hidden = !document.querySelector('#lately article:not(.empty)');
+  for (const id of ['recs', 'musings']) $(`#${id}`).hidden = $(`#to-${id}`).hidden = !document.querySelector(`#${id} article:not(.empty)`);
 
   // ---- Panels
   const show = (title, icon, nodes, id) => { $('#panel-title').textContent = title; $('#panel-icon').replaceChildren(...(icon ? [icon] : [])); body.replaceChildren(...nodes); dialog.dataset.id = id; keys.clear(); if (!dialog.open) dialog.showModal(); body.scrollTop = 0; };
