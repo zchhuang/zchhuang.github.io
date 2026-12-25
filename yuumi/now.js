@@ -11,7 +11,11 @@ const NOW = {
     { name: 'Viewfinder', note: 'Really enjoyed this small puzzle game, super interesting photo mechanic, a fun 4-5 hours.' },
   ],
   books: [],
-  movies: [],
+  movies: [
+    { name: 'The Invite' },
+    { name: 'Project Hail Mary' },
+    { name: 'Wildwood' },
+  ],
   eats: [
     { name: 'Khao Tiew', note: 'Top tier Thai food, kaya toast to die for, love the crab rice.' },
     { name: 'Yuan Bao Jiao Zi', note: 'Home-feeling dumplings, good prices.' },
