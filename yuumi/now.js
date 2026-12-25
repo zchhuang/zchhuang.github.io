@@ -11,7 +11,11 @@ const NOW = {
     { name: 'Viewfinder', note: 'Really enjoyed this small puzzle game, super interesting photo mechanic, a fun 4-5 hours.' },
   ],
   books: [],
-  movies: [],
+  movies: [
+    { name: 'The Invite' },
+    { name: 'Project Hail Mary' },
+    { name: 'Wildwood' },
+  ],
   eats: [
     { name: 'Khao Tiew', note: 'Top tier Thai food, kaya toast to die for, love the crab rice.' },
     { name: 'Yuan Bao Jiao Zi', note: 'Home-feeling dumplings, good prices.' },
@@ -19,5 +23,14 @@ const NOW = {
     { name: 'Farolito', note: 'I really like the tripe super burrito.' },
     { name: 'Tony’s', note: 'Love their margh, pizzas are in general pretty good.' },
   ],
-  thoughts: [],
+  thoughts: [
+    {
+      date: 'December 25, 2026',
+      text: `These days, I’ve been feeling a lack of “quickness”. Doing a chess puzzle, or even mental math feels a little bit more difficult than it ever did in the past. In this time, where we (as engineers) spend 50% of the day talking to AI and the other 50% talking to people, most of the problem solving has been compressed, with even the design choices often chalked up to choosing between the pros and cons of Options A / B (as put together by AI).
+
+Right now, I’m trying to combat this (restarting the chess puzzle grind, doing more individual prototypes, playing Baba Is You (I swear by this actually)). I’m genuinely afraid of becoming dumb, or even worse, speeding along the development of Alzheimer’s.
+
+Will report back later.`,
+    },
+  ],
 };
