@@ -71,7 +71,6 @@ dialog section+section{border-top:3px solid #d3bf92}
 .links a,.links button{display:block;padding:9px 18px;border:3px solid var(--line);border-radius:5px;background:#e3b566;box-shadow:inset 0 0 0 2px #f6d592;color:var(--ink);text-decoration:none;line-height:1.1}.links a:hover,.links button:hover{background:#f3cd84}
 .links .main{background:#5d8a4c;color:#fffbe9;box-shadow:inset 0 0 0 2px #86b26a}.links .main:hover{background:#4c7640}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;margin:0 0 14px}dt{color:var(--soft)}dd{margin:0}
-.finds{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px}.finds li{margin:0;color:var(--soft)}.finds li::marker{content:""}.finds .done{color:var(--ink)}.finds .done::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;background:var(--hot)}
 .todo{list-style:none;padding:0;font-size:24px}.todo li::marker{content:""}.todo .done{color:var(--soft);text-decoration:line-through 3px var(--hot)}
 .playing #words,body:not(.playing)>:not(#words){display:none!important}
 
@@ -84,7 +83,6 @@ dialog section+section{border-top:3px solid #d3bf92}
   #worlds{top:102px}#worlds a{padding:8px 14px}
   #bar{bottom:8px;width:calc(100vw - 16px);max-width:420px;grid-template-columns:repeat(10,1fr)}#bar button{height:42px}#bar canvas,#bar canvas.logo{width:25px;height:25px}
   #west{left:8px}#east{right:8px}.way{height:44px;margin-top:-22px;padding:0 10px;gap:6px;font-size:18px}
-  .finds{grid-template-columns:1fr 1fr}
   #tip kbd{display:none}
   #panel-body{padding:14px 22px 24px}dialog header{padding:18px 12px 12px;gap:10px}dialog h2{font-size:29px}#panel-icon{width:50px;height:50px}#panel-icon canvas{width:38px}
 }
