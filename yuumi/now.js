@@ -12,6 +12,12 @@ const NOW = {
   ],
   books: [],
   movies: [],
-  eats: [],
+  eats: [
+    { name: 'Khao Tiew', note: 'Top tier Thai food, kaya toast to die for, love the crab rice.' },
+    { name: 'Yuan Bao Jiao Zi', note: 'Home-feeling dumplings, good prices.' },
+    { name: 'Mensho', note: 'Best ramen in SF for sure.' },
+    { name: 'Farolito', note: 'I really like the tripe super burrito.' },
+    { name: 'Tony’s', note: 'Love their margh, pizzas are in general pretty good.' },
+  ],
   thoughts: [],
 };
