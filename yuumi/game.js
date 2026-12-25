@@ -6,8 +6,12 @@
   const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
   const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', thoughts: 'Thoughts', books: 'Top of mind books', movies: 'Top of mind movies', eats: 'Top of mind restaurants', games: 'Top of mind games', school: 'Berkeley', harvey: 'Harvey AI', article: 'My Harvey article', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Budget', website: 'Websites', game: 'Game (WIP)' };
   const ICONS = { books: 'random' }, iconOf = id => { if (!Art.logos[id]) return Art.icons[ICONS[id] || id].canvas(); const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 192; c.className = 'logo'; g.scale(1.92, 1.92); Art.logos[id](g); return c; };
-  const PLAY = { nap: 'Bed', box: 'Cardboard box', dig: 'Palm', tower: 'Cat tree', eat: 'Food bowl', wand: 'Feather wand', ball: 'Volleyball', wheel: 'Exercise wheel', laptop: 'Laptop', spin: 'Office chair', topple: 'Pile of games' }; // things that are only for fun, but still count as found
-  const TODO = { zach: 'Sit on Zach', paper: 'Knock something off the desk', dig: 'Dig up the palm', box: 'Fit in the box', wand: 'Catch the feather', nap: 'Take a nap', games: 'Knock over all four games', pile: 'Lean on the pile', spin: 'Spin in the office chair', huge: 'Become enormous' };
+  // The to-do list, room by room. Doing all of it earns the reward. Looking at things to read is separate and never required.
+  const TODO = {
+    work: { laptop: 'Sit on the laptop', spin: 'Spin in the office chair' },
+    home: { zach: 'Sit on Zach', bear: 'Bite the bear', paper: 'Knock the resume off the desk', nap: 'Take a nap', box: 'Fit in the box', dig: 'Dig up the palm', wand: 'Catch the feather', ball: 'Bat the volleyball', wheel: 'Run on the wheel' },
+    projects: { game: 'Knock over a game', pile: 'Lean on the pile' },
+  }, JOBS = Object.values(TODO).flatMap(Object.keys);
 
   let room, me, Z = 3, dpr = 1, VW = 0, VH = 0, time = 0, last = 0, cam = { x: 0, y: 0 }, target = null, bits = [], speech = null, hush = 0, running = 0, wand = null, bug = null, crumbs = [], treats = 0, shake = 0, dt = 0, crown = null, laser = null;
   let seen = store.get('yuumi-seen') || {}, done = store.get('yuumi-did') || {}, crowned = !!store.get('yuumi-crown'); const made = {}, sprite = (k, draw) => made[k] ||= draw();
@@ -43,7 +47,7 @@
 
   // ---- Panels
   const show = (title, icon, nodes, id) => { $('#panel-title').textContent = title; $('#panel-icon').replaceChildren(...(icon ? [icon] : [])); body.replaceChildren(...nodes); dialog.dataset.id = id; keys.clear(); if (!dialog.open) dialog.showModal(); body.scrollTop = 0; };
-  const FINDS = [...Object.keys(NAMES).filter(id => id !== 'treat'), ...Object.keys(PLAY)], found = () => FINDS.filter(k => seen[k]).length, find = k => { if (seen[k]) return; seen[k] = true; store.set('yuumi-seen', seen); fillBar(); count(); ding(); };
+  const did = k => crowned || !!done[k], tally = () => JOBS.filter(did).length, find = k => { if (seen[k]) return; seen[k] = true; store.set('yuumi-seen', seen); fillBar(); };
   const open = id => { const a = document.getElementById(id); if (!a) return; find(id); show(a.dataset.title, iconOf(id), [...a.cloneNode(true).childNodes].filter(n => !n.matches?.('.page')), id); };
   // Read it all: the same words as an ordinary page. #read opens it, and so does a link to any of its sections.
   const playing = () => document.body.classList.contains('playing'), busy = () => dialog.open || !playing();
@@ -56,16 +60,15 @@
   addEventListener('hashchange', sync);
   const portrait = () => { const c = document.createElement('canvas'); c.width = 22; c.height = 22; c.getContext('2d').drawImage(cat('down', 'sit', 0, 0), -18, -25); return c; };
   const list = () => {
-    const nodes = [make('p', crowned ? 'Everything found. The crown is Yuumi’s to keep.' : `${found()} of ${FINDS.length} found. There’s a reward for finding them all.`)], keyOf = t => t.id || t.act;
-    for (const z of room.zones) { const ul = make('ul', '', 'finds'); for (const k of [...room.things.filter(t => keyOf(t) && t.x >= z.from && t.x < z.to).map(keyOf), ...(z.name === 'home' ? ['wand'] : [])]) ul.append(make('li', seen[k] ? NAMES[k] || PLAY[k] : '???', seen[k] ? 'done' : '')); nodes.push(make('h3', document.querySelector(`#worlds [data-room=${z.name}]`).textContent), ul); }
-    const ul = make('ul', '', 'todo'); for (const k in TODO) ul.append(make('li', TODO[k], done[k] ? 'done' : '')); nodes.push(make('h3', 'Extra trouble, if you like'), ul);
+    const nodes = [make('p', crowned ? 'All done. The crown is Yuumi’s to keep.' : `${tally()} of ${JOBS.length} done. There’s a reward for doing them all.`)];
+    for (const z in TODO) { const ul = make('ul', '', 'todo'); for (const k in TODO[z]) ul.append(make('li', TODO[z][k], did(k) ? 'done' : '')); nodes.push(make('h3', document.querySelector(`#worlds [data-room=${z}]`).textContent), ul); }
     const links = make('ul', '', 'links'), li = make('li'), again = make('button', 'Start over'), see = make('button', 'See the reward'); see.type = 'button'; see.onclick = prize; if (crowned) { const top = make('ul', '', 'links'), li = make('li'); li.append(see); top.append(li); nodes.splice(1, 0, top); } again.type = 'button'; again.onclick = () => { seen = {}; done = {}; crowned = false; treats = me.fat = 0; for (const k of ['yuumi-seen', 'yuumi-did', 'yuumi-crown']) store.set(k, null); fillBar(); count(); dialog.close(); }; li.append(again); links.append(li); nodes.push(links);
-    show('What Yuumi has found', portrait(), nodes, 'todo');
+    show('Yuumi’s to-do list', portrait(), nodes, 'todo');
   };
   dialog.addEventListener('click', e => { if (e.target === dialog || e.target.closest('[data-close]')) dialog.close(); });
   dialog.addEventListener('close', () => screen.focus({ preventScroll: true }));
-  const count = () => { $('#list span').textContent = `${found()}/${FINDS.length}`; }, ding = () => { const b = $('#list'); b.classList.remove('ding'); void b.offsetWidth; b.classList.add('ding'); };
-  const tick = k => { if (done[k]) return; done[k] = true; store.set('yuumi-did', done); };
+  const count = () => { $('#list span').textContent = `${tally()}/${JOBS.length}`; }, ding = () => { const b = $('#list'); b.classList.remove('ding'); void b.offsetWidth; b.classList.add('ding'); };
+  const tick = k => { if (done[k]) return; done[k] = true; store.set('yuumi-did', done); count(); ding(); };
   const say = (words, ms = 1500, who = me) => { speech = who; hush = ms / 1000; $('#say').textContent = words; };
 
   const fillBar = () => {
@@ -91,15 +94,15 @@
   function* visitThing(t) { face(0, -1); me.pose = 'walk'; me.step = 0; yield* rest(.12); open(t.id); yield; pose('sit', 'down'); } // walk up and read it
   function* trouble(t) { // only if asked
     const [px, lift] = t.perch; if (lift || px) yield* leap(t.x + px, t.y + 1, lift, t.z + 1); else face(t.x - me.x, t.y - me.y);
-    if (t.top) { me.dir = 'side'; me.flip = t.top.x < px; pose('crouch'); yield* rest(.45); pose('dig'); me.step = 1; yield* rest(.14); me.step = 0; yield* rest(.14); me.step = 1; drop(t); yield* rest(.75); pose('sit', 'down'); say(pick(['oops.', 'it was like that.', 'gravity.', 'much better.']), 1500); if (t.id === 'resume') tick('paper'); if (room.things.filter(o => o.project).every(o => o.fell)) tick('games'); yield* rest(.7); }
+    if (t.top) { me.dir = 'side'; me.flip = t.top.x < px; pose('crouch'); yield* rest(.45); pose('dig'); me.step = 1; yield* rest(.14); me.step = 0; yield* rest(.14); me.step = 1; drop(t); yield* rest(.75); pose('sit', 'down'); say(pick(['oops.', 'it was like that.', 'gravity.', 'much better.']), 1500); if (t.id === 'resume') tick('paper'); if (t.project) tick('game'); yield* rest(.7); }
     else if (t.grumble) { pose('sit', 'down'); tick('zach'); yield* rest(.4); say(t.grumble, 1900, { x: t.x - 28, y: t.y - 18 }); yield* until(6); }
-    else if (t.cuddle) { me.dir = 'side'; for (let i = 0; i < .8; i += dt) { me.pose = 'dig'; me.step += dt * 9; t.wobble = Math.sin(time * 40); yield; } t.wobble = 0; heart(); say('mine.'); yield* rest(.6); }
+    else if (t.cuddle) { me.dir = 'side'; for (let i = 0; i < .8; i += dt) { me.pose = 'dig'; me.step += dt * 9; t.wobble = Math.sin(time * 40); yield; } t.wobble = 0; tick('bear'); heart(); say('mine.'); yield* rest(.6); }
     if (lift || px) yield* down(t);
   }
   const heart = () => bits.push({ x: me.x + rand(-6, 6), y: me.y - me.lift - 20, heart: true, life: 1 });
   function* eat() {
     pose('sit', 'down'); crumbs.push({ x: me.x + 14, y: me.y + 1, h: 26 + me.lift, rest: me.lift }); yield* rest(.35); me.dir = 'side'; me.flip = false; for (let t = 0; t < .6; t += dt) { me.pose = 'dig'; me.step += dt * 9; yield; } crumbs.pop();
-    const bigger = weigh(1) > 0; say(me.fat === 5 ? 'ENORMOUS.' : bigger ? pick(['bigger.', 'more.', 'burp.']) : pick(['nom.', 'crunch.', 'nom nom.']), 1000); if (me.fat === 5) tick('huge'); pose('sit', 'down'); yield* rest(.3);
+    const bigger = weigh(1) > 0; say(me.fat === 5 ? 'ENORMOUS.' : bigger ? pick(['bigger.', 'more.', 'burp.']) : pick(['nom.', 'crunch.', 'nom nom.']), 1000); pose('sit', 'down'); yield* rest(.3);
   }
   // A jump of her own, any time. Next to furniture she lands on top of it; anywhere else it is a hop, and she keeps walking while she is up there.
   const heading = () => [keys.has('r') - keys.has('l'), keys.has('d') - keys.has('u')], baseline = () => me.on ? me.on.h : 0;
@@ -122,11 +125,11 @@
   const busyWith = next => { if (!me.act && !me.on) return false; me.later = next; if (me.act) me.nudge = true; else start(off()); return true; }; // finish up, or get down, and then go
   const fly = () => {
     me.lift += me.hop.v * dt; me.hop.v -= 360 * dt; me.pose = 'run'; me.step = 1; me.idle = 0;
-    if (me.lift > 5 && !me.on && wand.held <= 0 && Math.abs(wand.fx - me.x) < 13 && Math.abs(wand.y - me.y) < 12) { wand.held = 1.4; find('wand'); tick('wand'); say(pick(['got it.', 'mine.', 'mrrp!'])); }
+    if (me.lift > 5 && !me.on && wand.held <= 0 && Math.abs(wand.fx - me.x) < 13 && Math.abs(wand.y - me.y) < 12) { wand.held = 1.4; tick('wand'); say(pick(['got it.', 'mine.', 'mrrp!'])); }
     if (me.lift > baseline()) return; const next = me.then; me.lift = baseline(); me.hop = me.then = null; if (!still) for (const x of [-7, -4, 4, 7]) bits.push({ x: me.x + x, y: me.y - me.lift - 1, vx: x * 3, vy: -18, life: .22, c: '#e6d6ae' }); if (next) start(next);
   };
   // The volleyball rolls until it runs out of push, and bounces off anything solid. Walking into it counts too.
-  const bat = (t, dx, dy, push) => { t.roll.vx = dx * push; t.roll.vy = dy * push; find('ball'); };
+  const bat = (t, dx, dy, push) => { t.roll.vx = dx * push; t.roll.vy = dy * push; tick('ball'); };
   const roll = t => { const r = t.roll, fast = Math.hypot(r.vx, r.vy); if (me.moving && me.lift < 8 && Math.hypot(t.x - me.x, t.y - me.y) < 11 && fast < 90) { const d = Math.hypot(t.x - me.x, t.y - me.y) || 1; bat(t, (t.x - me.x) / d, (t.y - me.y) / d, 150); } if (fast < 4) { r.vx = r.vy = 0; return; }
     const ok = (x, y) => [[-5, -2], [5, -2], [-5, 1], [5, 1]].every(([i, j]) => room.free(Math.floor((x + i) / T), Math.floor((y + j) / T))); if (ok(t.x + r.vx * dt, t.y)) t.x += r.vx * dt; else r.vx *= -.75; if (ok(t.x, t.y + r.vy * dt)) t.y += r.vy * dt; else r.vy *= -.75;
     r.turn += r.vx * dt / 6; const drag = Math.exp(-dt * 1.3); r.vx *= drag; r.vy *= drag; t.z = t.y; t.at = null; t.spot = [Math.floor(t.x / T) - 1, Math.floor((t.y - 3) / T)]; };
@@ -135,12 +138,12 @@
     *box(t) { yield* leap(t.x, t.y + 1, 4, t.z - 1); me.boxed = t; pose('sit', 'down'); tick('box'); say(me.fat > 2 ? 'it shrank.' : 'mine.'); yield* until(9); me.boxed = null; yield* down(t); },
     *dig(t) { face(t.x - me.x, 0); for (let i = 0; i < 1.8; i += dt) { me.pose = 'dig'; me.step += dt * 11; if (Math.random() < .4) bits.push({ x: t.x + rand(-4, 8), y: t.y - 12, vx: rand(-34, 34), vy: rand(-70, -30), life: .6, c: pick(['#694033', '#7d4f3b', '#4a2d26']) }); yield; } t.art = t.dug; tick('dig'); pose('sit', 'down'); say(pick(['gardening.', 'wasn’t me.'])); yield* rest(1); },
     *tower(t) { yield* leap(t.x + 8, t.y + 1, 37, t.z + 1, 12); yield* leap(t.x - 8, t.y + 1, 56, t.z + 1, 10); pose('sit', 'down'); say('i can see everything.'); yield* until(9); yield* down(t); },
-    *laptop(t) { yield* leap(t.x + t.perch[0], t.y + 1, t.perch[1], t.z + 1); pose('sit', 'down'); say(pick(['asdfghjkl', 'i’m in a meeting.', 'ship it.', 'jjjjjjjjjj']), 1900); yield* until(8); yield* down(t); },
+    *laptop(t) { yield* leap(t.x + t.perch[0], t.y + 1, t.perch[1], t.z + 1); pose('sit', 'down'); tick('laptop'); say(pick(['asdfghjkl', 'i’m in a meeting.', 'ship it.', 'jjjjjjjjjj']), 1900); yield* until(8); yield* down(t); },
     *spin(t) { yield* leap(t.x, t.y, t.perch[1], t.z + 1); pose('sit', 'down'); yield* rest(.3); say('wheeeee', 1900); for (let i = 0, n = 0; i < 2.6; i += dt) { n += dt * (14 - i * 4.4); const k = Math.floor(n) % 4, dir = ['down', 'side', 'up', 'side'][k]; t.art = t.views[dir]; t.mirror = k === 3; me.pose = 'walk'; me.step = 0; me.dir = dir; me.flip = k === 3; me.z = t.z + (dir === 'up' ? -1 : 1); yield; } t.art = t.views.down; t.mirror = false; me.z = t.z + 1; pose('sit', 'down'); tick('spin'); say(pick(['again.', 'dizzy.'])); yield* until(5); yield* down(t); },
     *ball(t) { face(t.x - me.x, 0); pose('crouch'); yield* rest(.3); pose('dig'); me.step = 1; bat(t, t.x < me.x ? -1 : 1, rand(-.5, .5), 190); yield* rest(.35); say(pick(['spike!', 'mine.', 'boop.']), 1000); },
     *eat() { yield* eat(); },
     *wheel(t) {
-      yield* leap(t.x, t.y + 1, 9, t.z + 1); pose('run', 'side'); me.flip = false; me.nudge = false; let turn = 0, pace = 0; const plump = me.fat > 0;
+      yield* leap(t.x, t.y + 1, 9, t.z + 1); tick('wheel'); pose('run', 'side'); me.flip = false; me.nudge = false; let turn = 0, pace = 0; const plump = me.fat > 0;
       for (let i = 0, slim = 0; !me.nudge && slim < (plump ? 2 : 7) && i < 40; i += dt) { pace = Math.min(1, pace + dt); turn += dt * pace * 34; me.step += dt * (6 + pace * 16); t.art = t.turns[Math.floor(turn) % 6]; const lost = weigh(-dt * pace * 1.3); if (lost < 0) say(me.fat ? pick(['lighter.', 'huff.', 'puff.']) : 'svelte.', 1100); if (!me.fat) slim += dt; yield; }
       if (!plump) say(pick(['zoom.', 'going nowhere.', 'again later.'])); pose('walk', 'side'); yield* rest(.15); yield* down(t);
     },
@@ -148,16 +151,16 @@
     *topple(t) { if (room.toppled) { say('art.'); yield* rest(.6); return; } face(1, 0); pose('crouch'); yield* rest(.5); pose('dig'); me.step = 1; for (const b of room.pile) { b.vx = rand(-20, 46) - b.h * .9; b.vy = rand(-14, 26); b.vh = rand(20, 70); b.spin = rand(-9, 9); b.loose = true; } room.toppled = true; shake = .3; yield* rest(.8); tick('pile'); pose('sit', 'down'); say('it was like that.', 1800); yield* rest(.9); },
     *pounce() { face(wand.fx - me.x, 0); pose('crouch'); yield* rest(.45); yield* leap(wand.fx - (me.flip ? -9 : 9), wand.y + 2, 0, 0, 20, .3); wand.held = 1.4; pose('dig', 'side'); me.step = 0; tick('wand'); say(pick(['got it.', 'mine.', 'mrrp!'])); for (let t = 0; t < 1.3; t += dt) { me.step += dt * 5; yield; } pose('sit', 'down'); yield* rest(.2); },
   };
-  // The reward for finding everything: a photo of the real Yuumi, a crown, confetti, and gold dust when she sprints.
+  // The reward for finishing the to-do list: a photo of the real Yuumi, a crown, confetti, and gold dust when she sprints.
   const photo = () => { const i = new Image(960, 1071); i.src = 'images/yuumi-reward.webp'; i.alt = 'The real Yuumi, a white cat with pale orange ears, wearing a red Santa hat'; i.className = 'photo'; return i; };
-  const prize = () => show('You found everything', portrait(), [make('p', `All ${FINDS.length} things, in all three rooms. Here’s the real Yuumi.`), photo(), make('p', 'She keeps the crown, and leaves gold dust when she sprints now.')], 'reward');
+  const prize = () => show('You did everything', portrait(), [make('p', `All ${JOBS.length} things, in all three rooms. Here’s the real Yuumi.`), photo(), make('p', 'She keeps the crown, and leaves gold dust when she sprints now.')], 'reward');
   function* coronation() {
     photo(); pose('sit', 'down'); say('…?', 900); crown = { h: 90 }; for (let t = 0; t < 1.2; t += dt) { crown.h = Math.max(0, 90 - t * 76); yield; }
     crown = null; crowned = true; store.set('yuumi-crown', true); say('QUEEN.', 2600); shake = .2;
     for (let t = 0, n = 0; t < 3; t += dt) { for (n += dt * (still ? 0 : 70); n > 1; n--) bits.push({ x: cam.x + rand(0, VW), y: cam.y + rand(-10, 40), vx: rand(-20, 20), vy: rand(-10, 40), life: rand(1, 1.8), c: pick(['#f6cf5a', '#fff0a6', '#d2574f', '#62815a', '#7ab8d0', '#f3bfcb']) }); yield; }
     prize(); yield;
   }
-  const use = t => { if (!t || me.act) return; laser = null; if (t !== wand && !t.id) find(t.act); if (t === wand) { find('wand'); start(TRICKS.pounce()); } else if (t.id) start(visitThing(t)); else start(TRICKS[t.act](t)); };
+  const use = t => { if (!t || me.act) return; laser = null; if (t === wand) start(TRICKS.pounce()); else if (t.id) start(visitThing(t)); else start(TRICKS[t.act](t)); };
   const naughty = t => t && t.trick && !t.fell, misbehave = () => { if (naughty(target) && !me.act) start(trouble(target)); };
   const go = t => { if (me.on && !me.act && t === me.on.t) { use(t); return; } if (busyWith(t)) return; me.goal = t; me.path = route(me, t === wand ? { x: wand.fx - 30, y: wand.y + 4 } : spotOf(t)); if (!me.path) { me.goal = null; use(t); } };
   const goTo = id => { laser = null; go(room.things.find(t => t.id === id)); };
@@ -204,7 +207,7 @@
   };
   const tumble = o => { if (o.h > 0 || o.vh > 0) { o.vh -= 330 * dt; o.h += o.vh * dt; o.x += o.vx * dt; o.y = Math.min(room.h * T - 18, o.y + o.vy * dt); o.turn += o.spin * dt; if (o.h <= 0) { o.h = 0; if (o.vh < -70) { o.vh *= -.32; o.vx *= .5; o.vy *= .4; o.spin *= .4; shake = Math.max(shake, .12); } else { o.vh = 0; o.vx = o.vy = 0; o.turn = Math.round(o.turn / (Math.PI / 2)) * Math.PI / 2; } } } };
   const step = d => {
-    dt = d; time += dt; if (!crowned && !me.act && !me.hop && found() === FINDS.length) start(coronation()); walk(); for (const t of room.things) { if (t.fell) tumble(t.fell); if (t.roll) roll(t); } if (room.pile) for (const b of room.pile) if (b.loose) tumble(b); for (const c of crumbs) c.h = Math.max(c.rest, c.h - 90 * dt);
+    dt = d; time += dt; if (!crowned && !me.act && !me.hop && tally() === JOBS.length) start(coronation()); walk(); for (const t of room.things) { if (t.fell) tumble(t.fell); if (t.roll) roll(t); } if (room.pile) for (const b of room.pile) if (b.loose) tumble(b); for (const c of crumbs) c.h = Math.max(c.rest, c.h - 90 * dt);
     if (wand) { wand.held -= dt; const sway = wand.held > 0 ? Math.sin(time * 20) * 2 : Math.sin(time * 1.7) * 20 + Math.sin(time * 4.1) * 5; wand.fx += (wand.x + sway - wand.fx) * Math.min(1, dt * 7); }
     if (laser && !laser.held && !me.path && !me.act && !me.later && (laser.spent += dt) > .5) laser = null;
     for (const b of bits) { b.life -= dt; if (b.vy !== undefined) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 190 * dt; } if (b.heart) b.y -= 16 * dt; } bits = bits.filter(b => b.life > 0); hush -= dt; shake = Math.max(0, shake - dt); look(dt); here();
