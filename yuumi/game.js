@@ -6,10 +6,10 @@
   const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
   const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', thoughts: 'Thoughts', books: 'Top 5 books', movies: 'Top 5 movies', eats: 'Top 5 restaurants', school: 'Berkeley', harvey: 'Harvey AI', article: 'My Harvey article', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Budget', website: 'Websites', game: 'Game (WIP)' };
   const ICONS = { books: 'random' }, iconOf = id => { if (!Art.logos[id]) return Art.icons[ICONS[id] || id].canvas(); const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 192; c.className = 'logo'; g.scale(1.92, 1.92); Art.logos[id](g); return c; };
-  const PLAY = { nap: 'Bed', box: 'Cardboard box', dig: 'Palm', tower: 'Cat tree', eat: 'Food bowl', wand: 'Feather wand', ball: 'Volleyball', laptop: 'Laptop', spin: 'Office chair', topple: 'Pile of games' }; // things that are only for fun, but still count as found
+  const PLAY = { nap: 'Bed', box: 'Cardboard box', dig: 'Palm', tower: 'Cat tree', eat: 'Food bowl', wand: 'Feather wand', ball: 'Volleyball', wheel: 'Exercise wheel', laptop: 'Laptop', spin: 'Office chair', topple: 'Pile of games' }; // things that are only for fun, but still count as found
   const TODO = { zach: 'Sit on Zach', paper: 'Knock something off the desk', dig: 'Dig up the palm', box: 'Fit in the box', wand: 'Catch the feather', nap: 'Take a nap', games: 'Knock over all four games', pile: 'Lean on the pile', spin: 'Spin in the office chair', huge: 'Become enormous' };
 
-  let room, me, Z = 3, dpr = 1, VW = 0, VH = 0, time = 0, last = 0, cam = { x: 0, y: 0 }, target = null, bits = [], speech = null, hush = 0, running = 0, wand = null, bug = null, crumbs = [], treats = 0, shake = 0, dt = 0, crown = null;
+  let room, me, Z = 3, dpr = 1, VW = 0, VH = 0, time = 0, last = 0, cam = { x: 0, y: 0 }, target = null, bits = [], speech = null, hush = 0, running = 0, wand = null, bug = null, crumbs = [], treats = 0, shake = 0, dt = 0, crown = null, laser = null;
   let seen = store.get('yuumi-seen') || {}, done = store.get('yuumi-did') || {}, crowned = !!store.get('yuumi-crown'); const made = {}, sprite = (k, draw) => made[k] ||= draw();
   const cat = (dir, pose, f, fat) => sprite(`y${dir}${pose}${f}${fat}${crowned}`, () => Art.yuumi(dir, pose, f, fat, crowned));
   const zoneAt = x => room.zones.find(z => x < z.to) || room.zones.at(-1), zoneOf = name => room.zones.find(z => z.name === name) || room.zones.find(z => z.name === 'home');
@@ -76,6 +76,7 @@
   // ---- Mischief. Each trick is a little script, played a moment at a time.
   const face = (dx, dy) => { if (Math.abs(dx) >= Math.abs(dy)) { me.dir = 'side'; me.flip = dx < 0; } else me.dir = dy < 0 ? 'up' : 'down'; };
   const pose = (p, dir) => { me.pose = p; if (dir) me.dir = dir; };
+  const weigh = change => { const was = me.fat; treats = clamp(treats + change, 0, 11); me.fat = Math.min(5, Math.floor(treats / 2)); return me.fat - was; }; // two treats make a size, and running takes them off again
   const start = act => { if (me.act) return; me.path = null; me.goal = null; if (me.hop) me.then = act; else me.act = act; }; // in the air, it waits for the landing
   function* rest(s) { for (let t = 0; t < s; t += dt) yield; }
   function* until(s) { me.nudge = false; for (let t = 0; t < s && !me.nudge; t += dt) yield; } // stay a while, or until the visitor wants to move
@@ -97,8 +98,8 @@
   }
   const heart = () => bits.push({ x: me.x + rand(-6, 6), y: me.y - me.lift - 20, heart: true, life: 1 });
   function* eat() {
-    pose('sit', 'down'); crumbs.push({ x: me.x + 14, y: me.y + 1, h: 26 + me.lift, rest: me.lift }); yield* rest(.35); me.dir = 'side'; me.flip = false; for (let t = 0; t < .6; t += dt) { me.pose = 'dig'; me.step += dt * 9; yield; } crumbs.pop(); treats++;
-    const was = me.fat; me.fat = Math.min(5, Math.floor(treats / 2)); say(me.fat === 5 ? 'ENORMOUS.' : me.fat > was ? pick(['bigger.', 'more.', 'burp.']) : pick(['nom.', 'crunch.', 'nom nom.']), 1000); if (me.fat === 5) tick('huge'); pose('sit', 'down'); yield* rest(.3);
+    pose('sit', 'down'); crumbs.push({ x: me.x + 14, y: me.y + 1, h: 26 + me.lift, rest: me.lift }); yield* rest(.35); me.dir = 'side'; me.flip = false; for (let t = 0; t < .6; t += dt) { me.pose = 'dig'; me.step += dt * 9; yield; } crumbs.pop();
+    const bigger = weigh(1) > 0; say(me.fat === 5 ? 'ENORMOUS.' : bigger ? pick(['bigger.', 'more.', 'burp.']) : pick(['nom.', 'crunch.', 'nom nom.']), 1000); if (me.fat === 5) tick('huge'); pose('sit', 'down'); yield* rest(.3);
   }
   // A jump of her own, any time. Next to furniture she lands on top of it; anywhere else it is a hop, and she keeps walking while she is up there.
   const heading = () => [keys.has('r') - keys.has('l'), keys.has('d') - keys.has('u')], baseline = () => me.on ? me.on.h : 0;
@@ -138,6 +139,12 @@
     *spin(t) { yield* leap(t.x, t.y, t.perch[1], t.z + 1); pose('sit', 'down'); yield* rest(.3); say('wheeeee', 1900); for (let i = 0, n = 0; i < 2.6; i += dt) { n += dt * (14 - i * 4.4); const k = Math.floor(n) % 4, dir = ['down', 'side', 'up', 'side'][k]; t.art = t.views[dir]; t.mirror = k === 3; me.pose = 'walk'; me.step = 0; me.dir = dir; me.flip = k === 3; me.z = t.z + (dir === 'up' ? -1 : 1); yield; } t.art = t.views.down; t.mirror = false; me.z = t.z + 1; pose('sit', 'down'); tick('spin'); say(pick(['again.', 'dizzy.'])); yield* until(5); yield* down(t); },
     *ball(t) { face(t.x - me.x, 0); pose('crouch'); yield* rest(.3); pose('dig'); me.step = 1; bat(t, t.x < me.x ? -1 : 1, rand(-.5, .5), 190); yield* rest(.35); say(pick(['spike!', 'mine.', 'boop.']), 1000); },
     *eat() { yield* eat(); },
+    *wheel(t) {
+      yield* leap(t.x, t.y + 1, 9, t.z + 1); pose('run', 'side'); me.flip = false; me.nudge = false; let turn = 0, pace = 0; const plump = me.fat > 0;
+      for (let i = 0, slim = 0; !me.nudge && slim < (plump ? 2 : 7) && i < 40; i += dt) { pace = Math.min(1, pace + dt); turn += dt * pace * 34; me.step += dt * (6 + pace * 16); t.art = t.turns[Math.floor(turn) % 6]; const lost = weigh(-dt * pace * 1.3); if (lost < 0) say(me.fat ? pick(['lighter.', 'huff.', 'puff.']) : 'svelte.', 1100); if (!me.fat) slim += dt; yield; }
+      if (!plump) say(pick(['zoom.', 'going nowhere.', 'again later.'])); pose('walk', 'side'); yield* rest(.15); yield* down(t);
+    },
+    *swat() { if (laser) face(laser.x - me.x, laser.y - me.y); pose('dig', 'side'); for (let i = 0; i < .5; i += dt) { me.step += dt * 9; yield; } if (laser && !laser.held) { laser = null; if (Math.random() < .4) say(pick(['got it?', 'where’d it go.', 'hm.', 'again.'])); } },
     *topple(t) { if (room.toppled) { say('art.'); yield* rest(.6); return; } face(1, 0); pose('crouch'); yield* rest(.5); pose('dig'); me.step = 1; for (const b of room.pile) { b.vx = rand(-20, 46) - b.h * .9; b.vy = rand(-14, 26); b.vh = rand(20, 70); b.spin = rand(-9, 9); b.loose = true; } room.toppled = true; shake = .3; yield* rest(.8); tick('pile'); pose('sit', 'down'); say('it was like that.', 1800); yield* rest(.9); },
     *pounce() { face(wand.fx - me.x, 0); pose('crouch'); yield* rest(.45); yield* leap(wand.fx - (me.flip ? -9 : 9), wand.y + 2, 0, 0, 20, .3); wand.held = 1.4; pose('dig', 'side'); me.step = 0; tick('wand'); say(pick(['got it.', 'mine.', 'mrrp!'])); for (let t = 0; t < 1.3; t += dt) { me.step += dt * 5; yield; } pose('sit', 'down'); yield* rest(.2); },
   };
@@ -148,17 +155,17 @@
     for (let t = 0, n = 0; t < 3; t += dt) { for (n += dt * (still ? 0 : 70); n > 1; n--) bits.push({ x: cam.x + rand(0, VW), y: cam.y + rand(-10, 40), vx: rand(-20, 20), vy: rand(-10, 40), life: rand(1, 1.8), c: pick(['#f6cf5a', '#fff0a6', '#d2574f', '#62815a', '#7ab8d0', '#f3bfcb']) }); yield; }
     show('You found everything', portrait(), [make('p', `All ${FINDS.length} things, in all three rooms. Yuumi has been crowned, and she’s keeping it.`), make('p', 'She also leaves gold dust when she sprints now.')], 'reward'); yield;
   }
-  const use = t => { if (!t || me.act) return; if (t !== wand && !t.id) find(t.act); if (t === wand) { find('wand'); start(TRICKS.pounce()); } else if (t.id) start(visitThing(t)); else start(TRICKS[t.act](t)); };
+  const use = t => { if (!t || me.act) return; laser = null; if (t !== wand && !t.id) find(t.act); if (t === wand) { find('wand'); start(TRICKS.pounce()); } else if (t.id) start(visitThing(t)); else start(TRICKS[t.act](t)); };
   const naughty = t => t && t.trick && !t.fell, misbehave = () => { if (naughty(target) && !me.act) start(trouble(target)); };
   const go = t => { if (me.on && !me.act && t === me.on.t) { use(t); return; } if (busyWith(t)) return; me.goal = t; me.path = route(me, t === wand ? { x: wand.fx - 30, y: wand.y + 4 } : spotOf(t)); if (!me.path) { me.goal = null; use(t); } };
-  const goTo = id => go(room.things.find(t => t.id === id));
-  const visit = name => { const [x, y] = zoneOf(name).start, to = { floor: true, x: x * T, y: y * T }; if (!busyWith(to)) { me.goal = null; me.path = route(me, to); } };
+  const goTo = id => { laser = null; go(room.things.find(t => t.id === id)); };
+  const visit = name => { laser = null; const [x, y] = zoneOf(name).start, to = { floor: true, x: x * T, y: y * T }; if (!busyWith(to)) { me.goal = null; me.path = route(me, to); } };
 
   // ---- Input
   const keys = new Set(), WAYS = { arrowup: 'u', w: 'u', arrowdown: 'd', s: 'd', arrowleft: 'l', a: 'l', arrowright: 'r', d: 'r' };
   addEventListener('keydown', e => {
     if (busy() || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase();
-    if (WAYS[k]) { keys.add(WAYS[k]); me.path = me.goal = me.later = null; me.nudge = true; e.preventDefault(); }
+    if (WAYS[k]) { laser = null; keys.add(WAYS[k]); me.path = me.goal = me.later = null; me.nudge = true; e.preventDefault(); }
     else if ((k === 'e' || k === 'enter') && !e.target.closest('button, a')) { e.preventDefault(); if (!e.repeat) { if (me.act) me.nudge = true; else if (target) use(target); else say(pick(['meow.', 'mrrp?', 'mew.', 'what.'])); } }
     else if (k === ' ' && !e.target.closest('button, a')) { e.preventDefault(); if (!e.repeat) jump(); }
     else if (k === 'q') misbehave(); else if (k === 'm') say(pick(['meow.', 'MEOW.', 'mrrp?', 'mew.'])); else if (k === 't') start(eat()); else if (k === 'b') readAll();
@@ -168,8 +175,12 @@
   addEventListener('keyup', e => { if (e.key === 'Shift') sprint = false; keys.delete(WAYS[e.key.toLowerCase()]); }); addEventListener('blur', () => { keys.clear(); sprint = false; }); dialog.addEventListener('close', () => { sprint = false; });
   const spotAt = e => { const r = screen.getBoundingClientRect(), s = r.width / VW; return { x: (e.clientX - r.left) / s + cam.x, y: (e.clientY - r.top) / s + cam.y }; };
   const thingAt = p => { if (wand && Math.hypot(p.x - wand.fx, p.y - wand.y + 8) < 14) return wand; return room.things.filter(t => (t.id || t.act) && p.x > t.x - Math.max(12, t.art.width / 2) && p.x < t.x + Math.max(12, t.art.width / 2) && p.y > t.y - Math.max(t.tall || 0, t.art.height, t.top ? t.top.h + 34 : 0) && p.y < t.y + (t.id ? 24 : 4)).sort((a, b) => Math.abs(p.x - a.x) - Math.abs(p.x - b.x))[0]; };
-  screen.addEventListener('pointerdown', e => { const p = spotAt(e), t = thingAt(p), twice = e.timeStamp - tapped.at < 380 && Math.hypot(e.clientX - tapped.x, e.clientY - tapped.y) < 34; tapped = { at: e.timeStamp, x: e.clientX, y: e.clientY }; me.dash = twice; if (Math.hypot(p.x - me.x, p.y - me.y + me.lift + 8) < 13 && !me.act) { heart(); pose('pet', 'down'); me.calm = .8; say('prrrr'); return; } if (t) go(t); else if (!busyWith({ floor: true, x: p.x, y: p.y + 3 })) { me.goal = null; me.path = route(me, { x: p.x, y: p.y + 3 }); bits.push({ ring: true, x: p.x, y: p.y, life: .35 }); } });
-  screen.addEventListener('pointermove', e => { screen.style.cursor = thingAt(spotAt(e)) ? 'pointer' : 'default'; });
+  // Clicking points a laser. She goes to look at the thing it is on, or chases the dot across the floor, for as long as it is held and moved.
+  const chase = p => { const to = { floor: true, x: p.x, y: p.y + 3 }; if (!busyWith(to)) { me.goal = null; me.path = route(me, to); } };
+  const point = e => { if (!laser || !laser.held) return; const p = spotAt(e); if (!laser.moved && Math.hypot(e.clientX - tapped.x, e.clientY - tapped.y) < 10) return; laser.moved = true; laser.x = p.x; laser.y = p.y; if (time - laser.at > .15) { laser.at = time; me.dash = true; chase(p); } };
+  const letGo = () => { if (!laser || !laser.held) return; laser.held = false; if (laser.moved) chase(laser); }; for (const n of ['pointerup', 'pointercancel']) screen.addEventListener(n, letGo); addEventListener('blur', letGo);
+  screen.addEventListener('pointerdown', e => { const p = spotAt(e), t = thingAt(p), twice = e.timeStamp - tapped.at < 380 && Math.hypot(e.clientX - tapped.x, e.clientY - tapped.y) < 34; tapped = { at: e.timeStamp, x: e.clientX, y: e.clientY }; me.dash = twice; if (Math.hypot(p.x - me.x, p.y - me.y + me.lift + 8) < 13 && !me.act) { heart(); pose('pet', 'down'); me.calm = .8; say('prrrr'); return; } laser = { x: p.x, y: p.y, held: true, moved: false, at: time, spent: 0 }; try { screen.setPointerCapture(e.pointerId); } catch { /* already lifted */ } if (t) go(t); else chase(p); });
+  screen.addEventListener('pointermove', e => { point(e); screen.style.cursor = thingAt(spotAt(e)) ? 'pointer' : 'default'; });
 
   // ---- One moment
   const walk = () => {
@@ -178,13 +189,13 @@
     if (me.on) { if (dy > 0 && !me.hop) { start(off()); return; } const x = clamp(me.x + dx * speed * dt, me.on.from, me.on.to); moved = x !== me.x; me.x = x; if (dx) { me.dir = 'side'; me.flip = dx < 0; me.idle = 0; } }
     else if (!dx && !dy && me.path) {
       const n = me.path[0];
-      if (!n && me.hop) { /* lands first */ } else if (!n) { me.path = null; if (me.goal) { const g = me.goal; me.goal = null; use(g); return; } }
+      if (!n && me.hop) { /* lands first */ } else if (!n) { me.path = null; if (me.goal) { const g = me.goal; me.goal = null; use(g); return; } if (laser) { start(TRICKS.swat()); return; } }
       else { dx = n.x - me.x; dy = n.y - me.y; const d = Math.hypot(dx, dy); if (d < speed * dt + .5) { me.x = n.x; me.y = n.y; me.path.shift(); } else { me.x += dx / d * speed * dt; me.y += dy / d * speed * dt; } if (d > 1) face(dx, dy * 1.01); moved = true; }
     } else if (dx || dy) {
       const d = Math.hypot(dx, dy), ok = (x, y) => [[-6, -5], [6, -5], [-6, 0], [6, 0]].every(([i, j]) => room.free(Math.floor((x + i) / T), Math.floor((y + j) / T))), nx = me.x + dx / d * speed * dt, ny = me.y + dy / d * speed * dt;
       if (ok(nx, me.y)) me.x = nx; if (ok(me.x, ny)) me.y = ny; if (dx) { me.dir = 'side'; me.flip = dx < 0; } else me.dir = dy < 0 ? 'up' : 'down'; moved = true;
     }
-    me.moving = moved; me.calm -= dt; if (moved) { if (fast && !still && Math.random() < dt * 16) bits.push({ x: me.x - (me.dir === 'side' ? (me.flip ? -9 : 9) : rand(-4, 4)), y: me.y - 1, vx: rand(-10, 10), vy: rand(-34, -16), life: .28, c: pick(crowned ? ['#f6cf5a', '#fff0a6', '#e0a636'] : ['#e6d6ae', '#cbb68c']) }); me.step += speed * dt / 7; me.pose = fast || me.pace > .8 ? 'run' : 'walk'; me.idle = 0; } else { me.idle += dt; if (me.calm < 0) { me.pose = me.idle > 14 ? 'sleep' : me.idle > .5 ? 'sit' : 'walk'; if (me.idle > .5) me.dir = me.pose === 'sleep' ? 'side' : 'down'; } me.step = 0; }
+    me.moving = moved; me.calm -= dt; if (moved) { if (fast && weigh(-dt * .4) < 0) say(me.fat ? 'lighter.' : 'svelte.', 1100); if (fast && !still && Math.random() < dt * 16) bits.push({ x: me.x - (me.dir === 'side' ? (me.flip ? -9 : 9) : rand(-4, 4)), y: me.y - 1, vx: rand(-10, 10), vy: rand(-34, -16), life: .28, c: pick(crowned ? ['#f6cf5a', '#fff0a6', '#e0a636'] : ['#e6d6ae', '#cbb68c']) }); me.step += speed * dt / 7; me.pose = fast || me.pace > .8 ? 'run' : 'walk'; me.idle = 0; } else { me.idle += dt; if (me.calm < 0) { me.pose = me.idle > 14 ? 'sleep' : me.idle > .5 ? 'sit' : 'walk'; if (me.idle > .5) me.dir = me.pose === 'sleep' ? 'side' : 'down'; } me.step = 0; }
     if (me.hop) fly();
     let best = null; for (const t of me.on ? [me.on.t] : room.things) if (me.on) best = [t, 0]; else if (t.id || t.act) { const s = t.at ||= spotOf(t), d = Math.hypot(s.x - me.x, s.y - me.y); if (d < 26 && (!best || d < best[1])) best = [t, d]; }
     if (wand && !me.on && Math.hypot(wand.fx - me.x, wand.y - me.y) < 38 && (!best || best[1] > 14)) best = [wand, 0]; target = best && best[0];
@@ -193,6 +204,7 @@
   const step = d => {
     dt = d; time += dt; if (!crowned && !me.act && !me.hop && found() === FINDS.length) start(coronation()); walk(); for (const t of room.things) { if (t.fell) tumble(t.fell); if (t.roll) roll(t); } if (room.pile) for (const b of room.pile) if (b.loose) tumble(b); for (const c of crumbs) c.h = Math.max(c.rest, c.h - 90 * dt);
     if (wand) { wand.held -= dt; const sway = wand.held > 0 ? Math.sin(time * 20) * 2 : Math.sin(time * 1.7) * 20 + Math.sin(time * 4.1) * 5; wand.fx += (wand.x + sway - wand.fx) * Math.min(1, dt * 7); }
+    if (laser && !laser.held && !me.path && !me.act && !me.later && (laser.spent += dt) > .5) laser = null;
     for (const b of bits) { b.life -= dt; if (b.vy !== undefined) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 190 * dt; } if (b.heart) b.y -= 16 * dt; } bits = bits.filter(b => b.life > 0); hush -= dt; shake = Math.max(0, shake - dt); look(dt); here();
   };
   const look = (dt, snap) => {
@@ -224,10 +236,11 @@
     }
     if (crown) ctx.drawImage(sprite('crown', () => Art.crownArt().canvas()), Math.round(me.x - 5), Math.round(me.y - me.lift - 26 - me.fat * 3 - crown.h));
     for (const c of crumbs) ctx.drawImage(sprite('treat', () => Art.icons.treat.canvas()), Math.round(c.x - 8), Math.round(c.y - 12 - c.h));
-    for (const b of bits) if (b.ring) { const r = Math.round((.35 - b.life) * 20) + 2; ctx.fillStyle = '#fff6dd'; for (const [i, j] of [[-r, 0], [r, 0], [0, -r * .6], [0, r * .6]]) ctx.fillRect(Math.round(b.x + i), Math.round(b.y + j), 2, 1); } else if (b.heart) ctx.drawImage(sprite('heart', Art.heart), Math.round(b.x - 4), Math.round(b.y)); else { ctx.fillStyle = b.c; ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2); }
+    for (const b of bits) if (b.heart) ctx.drawImage(sprite('heart', Art.heart), Math.round(b.x - 4), Math.round(b.y)); else { ctx.fillStyle = b.c; ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2); }
     dark.setTransform(1, 0, 0, 1, 0, 0); dark.globalCompositeOperation = 'source-over'; dark.fillStyle = `rgb(${room.light})`; dark.fillRect(0, 0, VW, VH); dark.globalCompositeOperation = 'lighter'; dark.translate(-X, -Y);
     for (const l of room.lights) if (l.x + l.r * 1.1 > X && l.x - l.r * 1.1 < X + VW) { const r = l.r * (1 + (still ? 0 : l.flicker * Math.sin(t * 7 + l.x))), g = dark.createRadialGradient(l.x, l.y, 0, l.x, l.y, r); g.addColorStop(0, `rgba(${l.c},.4)`); g.addColorStop(1, `rgba(${l.c},0)`); dark.fillStyle = g; dark.fillRect(l.x - r, l.y - r, r * 2, r * 2); }
     ctx.setTransform(Z, 0, 0, Z, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(shade, 0, 0); ctx.globalCompositeOperation = 'source-over';
+    if (laser) { const x = Math.round(laser.x) - X, y = Math.round(laser.y) - Y, r = !still && Math.sin(t * 22) > 0 ? 4 : 3; ctx.fillStyle = 'rgba(255,40,40,.28)'; ctx.fillRect(x - r, y - r + 1, r * 2 + 1, r * 2 - 1); ctx.fillRect(x - r + 1, y - r, r * 2 - 1, r * 2 + 1); ctx.fillStyle = '#ff2d2d'; ctx.fillRect(x - 1, y - 2, 3, 5); ctx.fillRect(x - 2, y - 1, 5, 3); ctx.fillStyle = '#ffd9d2'; ctx.fillRect(x, y, 1, 1); }
   };
   const words = (el, x, y) => { const s = screen.getBoundingClientRect().width / VW, w = el.offsetWidth / 2; el.style.transform = `translate(${Math.round(clamp((x - cam.x) * s - w, 6, innerWidth - w * 2 - 6))}px,${Math.round(Math.max(70, (y - cam.y) * s - el.offsetHeight))}px)`; };
   const labels = () => {
@@ -243,7 +256,7 @@
   const west = $('#west'), east = $('#east'), sign = (b, zone) => { b.hidden = !zone; if (!zone) return; const name = document.querySelector(`#worlds [data-room=${zone.name}]`).textContent; b.querySelector('span').textContent = name; b.setAttribute('aria-label', `Go to ${name}`); b.dataset.room = zone.name; };
   for (const [b, flip] of [[west, false], [east, true]]) { const p = Art.pix(8, 11); for (let i = 0; i < 6; i++) p.box(1 + i, 5 - i, 1, i * 2 + 1, '#4d6b4b'); b[flip ? 'append' : 'prepend'](Art.pix(8, 11).put(p, 0, 0, flip).canvas()); b.onclick = () => { visit(b.dataset.room); screen.focus({ preventScroll: true }); }; b.addEventListener('pointerdown', () => moved()); }
   const enter = name => {
-    room ||= Rooms.flat(); const at = zoneOf(name).start, fat = me ? me.fat : 0; bits = []; crumbs = []; hush = 0; target = null;
+    room ||= Rooms.flat(); const at = zoneOf(name).start, fat = me ? me.fat : 0; bits = []; crumbs = []; laser = null; hush = 0; target = null;
     me = { x: at[0] * T, y: at[1] * T, z: 0, lift: 0, hop: null, then: null, on: null, dir: 'down', flip: false, pose: 'sit', step: 0, fat, idle: 1, calm: 0, pace: 0, act: null, path: null, goal: null }; wand ||= { x: room.wand[0] * T, y: room.wand[1] * T, fx: room.wand[0] * T, held: 0 };
     here(); fillBar(); size(); draw(time);
   };
@@ -261,5 +274,5 @@
   { const p = Art.pix(11, 8); for (let i = 0; i < 6; i++) p.box(5 - i, 1 + i, i * 2 + 1, 1, '#4d6b4b'); $('#jump').prepend(p.canvas()); $('#jump').addEventListener('pointerdown', e => { e.preventDefault(); jump(); moved(); }); $('#jump').onclick = e => { if (!e.detail) jump(); }; } tuckIn(12000);
   document.body.classList.add('playing'); enter(location.hash.slice(1) || 'home'); sync(); requestAnimationFrame(frame);
   // For testing: move time by hand.
-  window.catland = { get me() { return me; }, get room() { return room; }, get done() { return done; }, get wand() { return wand; }, use: a => go(a === 'wand' ? wand : room.things.find(t => t.act === a || t.id === a)), trick: id => { target = room.things.find(t => t.id === id); misbehave(); }, goTo, travel: n => enter(n), visit, pause: () => cancelAnimationFrame(running), run: s => { for (let i = 0; i < s * 60 && !dialog.open; i++) step(1 / 60); draw(time); labels(); } };
+  window.catland = { get me() { return me; }, get room() { return room; }, get done() { return done; }, get wand() { return wand; }, get laser() { return laser; }, weigh, use: a => go(a === 'wand' ? wand : room.things.find(t => t.act === a || t.id === a)), trick: id => { target = room.things.find(t => t.id === id); misbehave(); }, goTo, travel: n => enter(n), visit, pause: () => cancelAnimationFrame(running), run: s => { for (let i = 0; i < s * 60 && !dialog.open; i++) step(1 / 60); draw(time); labels(); } };
 }

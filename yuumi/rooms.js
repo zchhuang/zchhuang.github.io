@@ -42,6 +42,10 @@ const Rooms = (() => {
   const plush = () => { const p = pix(32, 36); return p.blobs([[10, 31, 5, 4], [22, 31, 5, 4], [16, 24, 9, 9], [7, 23, 3.4, 6], [25, 23, 3.4, 6], [9, 5, 3.6, 3.6], [23, 5, 3.6, 3.6], [16, 11, 9.5, 8.5]], GOLD, .1).box(9, 19, 14, 9, '#35557c').box(9, 19, 14, 1, '#4c78a4').rows(13, 21, ['bbb', 'b..', 'b..', 'b..', 'bbb'], { b: '#f7cf5f' }).oval(16, 14, 4, 3, GOLD[4]).box(15, 12, 3, 2, LINE).box(11, 9, 2, 2, LINE).box(20, 9, 2, 2, LINE).outline().canvas(); };
   const book = () => { const p = pix(16, 13); return p.box(1, 1, 14, 11, '#378ab0').box(1, 1, 2, 11, '#27688a').box(5, 3, 8, 3, PAPER).box(3, 10, 12, 1, PAPER).outline().canvas(); };
   const tower = () => { const p = pix(38, 66); const F = ['#c0ab86', '#dccaa4', '#ede0c0', '#fbf2da']; return p.box(8, 14, 5, 46, OAK[3]).box(26, 28, 5, 32, '#c9a06a').box(8, 14, 1, 46, '#e6c48d').box(2, 57, 34, 8, F[1]).box(2, 57, 34, 2, F[3]).box(1, 9, 20, 7, F[2]).box(1, 9, 20, 2, F[3]).box(17, 27, 20, 6, F[2]).box(17, 27, 20, 2, F[3]).box(2, 40, 16, 17, F[1]).oval(10, 49, 5, 6, '#4a3036').box(33, 33, 1, 8, PAPER).oval(33, 43, 2, 2, '#d2574f').outline().canvas(); };
+  const wheel = turn => { // an exercise wheel, drawn at one of six steps of its turn
+    const p = pix(56, 60), c = 28, m = 27; p.box(10, 54, 36, 5, OAK[1]).box(10, 54, 36, 1, OAK[3]).line(28, 27, 14, 54, OAK[0], 3).line(28, 27, 40, 54, OAK[0], 3);
+    for (let y = 1; y < 54; y++) for (let x = 1; x < 55; x++) { const d = Math.hypot(x - c, y - m), a = Math.atan2(y - m, x - c) / (Math.PI * 2) * 20 + 20 + turn / 6; if (d < 26 && d >= 23) p.dot(x, y, d >= 25 ? GREEN[0] : GREEN[2]); else if (d < 23 && d >= 19) p.dot(x, y, a % 1 < .3 ? '#b59a78' : d >= 22 ? '#cbb68c' : '#e6d6ae'); }
+    return p.oval(c, m, 2, 2, GOLD[3]).outline().canvas(); };
   const bowl = () => { const p = pix(20, 11); return p.box(2, 5, 16, 5, '#378ab0').box(1, 4, 18, 2, '#7ab8d0').oval(10, 4, 7, 2.5, '#a86a3c').box(6, 2, 3, 2, '#c98a4b').box(11, 3, 3, 1, '#e0a05c').rows(8, 7, ['a.aa', 'aaaa', 'a.aa'], { a: PAPER }).outline().canvas(); };
 
   const expedition = () => { // a numbered monolith over the sea, with somebody small in front of it
@@ -86,7 +90,7 @@ const Rooms = (() => {
     // What Zach likes: climbing, two games, tennis and volleyball
     const f1 = pix(24, 20); f1.box(0, 0, 24, 20, LINE).box(1, 1, 22, 18, OAK[1]).box(3, 3, 18, 14, '#a38679').blobs([[7, 7, 1.6, 1.6], [13, 5, 1.6, 1.6], [16, 10, 1.6, 1.6], [9, 13, 1.6, 1.6]], ['#d2574f', '#f7cf5f']); w.add(f1.canvas(), 23.1, 2.3, { flat: true });
     w.add(expedition(), 18.1, 3.05, { flat: true }); w.add(rift(), 20.7, 3.05, { flat: true }); w.add(racquet(), 25.3, 3.2, { flat: true });
-    w.add(A.things.ball(), 20.8, 11.4, { act: 'ball', label: 'Bat the volleyball', roll: { vx: 0, vy: 0, turn: 0 }, spot: [20, 11] });
+    w.add(A.things.ball(), 23.4, 10.3, { act: 'ball', label: 'Bat the volleyball', roll: { vx: 0, vy: 0, turn: 0 }, spot: [22, 10] });
     w.add(A.indoors.rug(), 13.3, 14.3, { flat: true });
     w.add(A.indoors.bed(), 2.4, 7.4, { solid: [1, 4, 3, 3], act: 'nap', label: 'Nap on the bed', spot: [4, 6], perch: [0, 14], tops: [[-12, 12, 12, -15]] });
     w.add(plush(), 5.8, 5.4, { id: 'school', label: 'Berkeley', trick: 'Bite the bear', solid: [5, 4, 2, 1], spot: [5, 7], perch: [0, 0], cuddle: true }); w.add(mat('BERKELEY'), 5.9, 6.7, { flat: true });
@@ -101,6 +105,7 @@ const Rooms = (() => {
     const plant = w.add(palm(), 2.9, 14.9, { act: 'dig', label: 'Dig in the palm', solid: [2, 14, 2, 1], spot: [4, 14] }); plant.dug = palm(true);
     w.add(A.indoors.crate(), 7.4, 12, { act: 'box', label: 'Get in the box', solid: [6, 11, 2, 1], spot: [7, 12], perch: [0, 1] });
     w.add(tower(), 29.6, 13.2, { act: 'tower', tops: [[2, 14, 37], [-14, -2, 56]], label: 'Climb the cat tree', solid: [28, 12, 3, 1], spot: [29, 13], perch: [-8, 56] });
+    const turns = [0, 1, 2, 3, 4, 5].map(wheel), run = w.add(turns[0], 20.5, 13.9, { act: 'wheel', label: 'Run on the wheel', solid: [19, 13, 3, 1], spot: [18, 13] }); run.turns = turns;
     w.add(bowl(), 24, 12.6, { act: 'eat', label: 'Eat', solid: [24, 12, 1, 1], spot: [23, 12] });
     w.glow(21, 3.4, 60, [255, 214, 150]);
     w.wand = [10.6, 11.2]; return w;
