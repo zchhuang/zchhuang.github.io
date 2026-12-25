@@ -2,7 +2,14 @@
 // A pick is { name: 'Dune', note: 'why I like it', link: 'https://…' }. Only the name is needed, and the first one is number 1.
 // A thought is { date: 'Dec 24, 2026', title: 'A title', text: 'A paragraph, or several with a blank line between them.' }, newest first.
 const NOW = {
-  updated: '', // for example 'December 2026'
+  updated: 'December 2026',
+  games: [
+    { name: 'Expedition 33', note: 'Top tier gameplay, music, art, story. Made me curse in French for a few months + inspired my Halloween costume.' },
+    { name: 'Baba Is You', note: 'Mind-bending puzzles and creativity (also the true test for AI is whether it can solve a complicated Baba Is You puzzle).' },
+    { name: 'Baldur’s Gate 3', note: 'Insanely well done story, crazy fun 100 hours with friends.' },
+    { name: 'Ocarina of Time Remake', note: 'Some recency bias here, but I blew like 20 hours in this no sweat.' },
+    { name: 'Viewfinder', note: 'Really enjoyed this small puzzle game, super interesting photo mechanic, a fun 4-5 hours.' },
+  ],
   books: [],
   movies: [],
   eats: [],

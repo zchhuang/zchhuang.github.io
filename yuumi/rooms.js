@@ -46,6 +46,10 @@ const Rooms = (() => {
     const p = pix(56, 60), c = 28, m = 27; p.box(10, 54, 36, 5, OAK[1]).box(10, 54, 36, 1, OAK[3]).line(28, 27, 14, 54, OAK[0], 3).line(28, 27, 40, 54, OAK[0], 3);
     for (let y = 1; y < 54; y++) for (let x = 1; x < 55; x++) { const d = Math.hypot(x - c, y - m), a = Math.atan2(y - m, x - c) / (Math.PI * 2) * 20 + 20 + turn / 6; if (d < 26 && d >= 23) p.dot(x, y, d >= 25 ? GREEN[0] : GREEN[2]); else if (d < 23 && d >= 19) p.dot(x, y, a % 1 < .3 ? '#b59a78' : d >= 22 ? '#cbb68c' : '#e6d6ae'); }
     return p.oval(c, m, 2, 2, GOLD[3]).outline().canvas(); };
+  const arcade = f => { // a cat chases a dot across the screen
+    const p = pix(34, 54); p.box(2, 1, 30, 51, GREEN[1]).box(2, 1, 3, 51, GREEN[2]).box(29, 1, 3, 51, GREEN[0]).box(4, 3, 26, 8, '#f3d77c').box(4, 3, 26, 1, PAPER).box(8, 6, 2, 2, '#b8453f').box(13, 5, 8, 4, '#b8453f').box(15, 6, 1, 1, PAPER).box(18, 6, 1, 1, PAPER).box(24, 6, 2, 2, '#b8453f');
+    p.box(5, 13, 24, 18, '#2f2938').box(7, 14, 20, 15, f ? '#1d3a4c' : '#1b3547').rows(9 + f * 3, 20, ['K..K.....', 'CCCC....C', 'CECECCCCC', 'CCCCCCCC.', '..C.C.C.C'], { C: PAPER, K: '#ea9247', E: '#3f2a2c' }).box(22 + f * 2, 23, 2, 2, '#ff5a4a').box(7, 26, 20, 1, '#7da068');
+    return p.box(3, 32, 28, 7, OAK[2]).box(3, 32, 28, 1, OAK[4]).box(9, 31, 2, 4, '#2f2938').oval(9.5, 30, 2, 2, '#d2574f').box(18, 34, 3, 2, '#f7cf5f').box(23, 34, 3, 2, '#378ab0').box(12, 43, 10, 6, GREEN[0]).box(14, 45, 2, 2, GOLD[3]).box(18, 45, 2, 2, GOLD[3]).box(3, 52, 28, 1, LINE).outline().canvas(); };
   const bowl = () => { const p = pix(20, 11); return p.box(2, 5, 16, 5, '#378ab0').box(1, 4, 18, 2, '#7ab8d0').oval(10, 4, 7, 2.5, '#a86a3c').box(6, 2, 3, 2, '#c98a4b').box(11, 3, 3, 1, '#e0a05c').rows(8, 7, ['a.aa', 'aaaa', 'a.aa'], { a: PAPER }).outline().canvas(); };
 
   const expedition = () => { // a numbered monolith over the sea, with somebody small in front of it
@@ -106,7 +110,8 @@ const Rooms = (() => {
     w.add(A.indoors.crate(), 7.4, 12, { act: 'box', label: 'Get in the box', solid: [6, 11, 2, 1], spot: [7, 12], perch: [0, 1] });
     w.add(tower(), 29.6, 13.2, { act: 'tower', tops: [[2, 14, 37], [-14, -2, 56]], label: 'Climb the cat tree', solid: [28, 12, 3, 1], spot: [29, 13], perch: [-8, 56] });
     const turns = [0, 1, 2, 3, 4, 5].map(wheel), run = w.add(turns[0], 20.5, 13.9, { act: 'wheel', label: 'Run on the wheel', solid: [19, 13, 3, 1], spot: [18, 13] }); run.turns = turns;
-    w.add(bowl(), 24, 12.6, { act: 'eat', label: 'Eat', solid: [24, 12, 1, 1], spot: [23, 12] });
+    const demo = [arcade(0), arcade(1)]; w.add(demo[0], 26.6, 13, { id: 'games', tops: [[-10, 10, 52]], label: 'Top 5 games', frames: demo, fps: 1.6, solid: [25, 12, 3, 1], spot: [26, 13] }); w.add(mat('GAMES'), 26.6, 14.5, { flat: true }); w.glow(26.6, 11, 40, [190, 215, 220]);
+    w.add(bowl(), 23.6, 12.6, { act: 'eat', label: 'Eat', solid: [23, 12, 1, 1], spot: [22, 12] });
     w.glow(21, 3.4, 60, [255, 214, 150]);
     w.wand = [10.6, 11.2]; return w;
   };

@@ -2,9 +2,9 @@
 {
   const T = 16, $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.floor(Math.random() * l.length)], key = (x, y) => `${x},${y}`;
-  const screen = $('#screen'), ctx = screen.getContext('2d'), shade = document.createElement('canvas'), dark = shade.getContext('2d'), dialog = $('#panel'), body = $('#panel-body'), tip = $('#tip'), bar = $('#bar');
+  const screen = $('#screen'), ctx = screen.getContext('2d', { alpha: false }), small = document.createElement('canvas'), g = small.getContext('2d', { alpha: false }), dialog = $('#panel'), body = $('#panel-body'), tip = $('#tip'), bar = $('#bar');
   const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
-  const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', thoughts: 'Thoughts', books: 'Top 5 books', movies: 'Top 5 movies', eats: 'Top 5 restaurants', school: 'Berkeley', harvey: 'Harvey AI', article: 'My Harvey article', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Budget', website: 'Websites', game: 'Game (WIP)' };
+  const NAMES = { treat: 'Eat a treat', about: 'About Zach', resume: 'Resume', contact: 'Contact', thoughts: 'Thoughts', books: 'Top 5 books', movies: 'Top 5 movies', eats: 'Top 5 restaurants', games: 'Top 5 games', school: 'Berkeley', harvey: 'Harvey AI', article: 'My Harvey article', merge: 'Merge', airtable: 'Airtable', interns: 'Internships', pandemic: 'Pandemic Web', money: 'Big Budget', website: 'Websites', game: 'Game (WIP)' };
   const ICONS = { books: 'random' }, iconOf = id => { if (!Art.logos[id]) return Art.icons[ICONS[id] || id].canvas(); const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 192; c.className = 'logo'; g.scale(1.92, 1.92); Art.logos[id](g); return c; };
   const PLAY = { nap: 'Bed', box: 'Cardboard box', dig: 'Palm', tower: 'Cat tree', eat: 'Food bowl', wand: 'Feather wand', ball: 'Volleyball', wheel: 'Exercise wheel', laptop: 'Laptop', spin: 'Office chair', topple: 'Pile of games' }; // things that are only for fun, but still count as found
   const TODO = { zach: 'Sit on Zach', paper: 'Knock something off the desk', dig: 'Dig up the palm', box: 'Fit in the box', wand: 'Catch the feather', nap: 'Take a nap', games: 'Knock over all four games', pile: 'Lean on the pile', spin: 'Spin in the office chair', huge: 'Become enormous' };
@@ -32,7 +32,7 @@
 
   // ---- The lists in now.js become pages like any other
   const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
-  for (const id of ['eats', 'movies', 'books', 'thoughts']) {
+  for (const id of ['eats', 'movies', 'books', 'games', 'thoughts']) {
     const a = make('article'), picks = NOW[id]; a.id = id; a.dataset.title = id === 'thoughts' ? 'Thoughts' : `${NAMES[id]} right now`; a.append(make('h3', a.dataset.title, 'page'));
     if (id === 'thoughts') for (const t of picks.length ? picks : [{ text: 'Nothing written down yet.' }]) { if (t.title) a.append(make('h4', t.title)); if (t.date) a.append(make('p', t.date, 'when')); for (const p of t.text.split(/\n\s*\n/)) a.append(make('p', p.trim())); }
     else { const ol = make('ol', '', 'top'); for (let i = 0; i < 5; i++) { const p = picks[i], li = make('li', '', p ? '' : 'soon'), name = make(p && p.link ? 'a' : 'b', p ? p.name : 'Still deciding'); if (p && p.link) name.href = p.link; li.append(name); if (p && p.note) li.append(make('span', p.note)); ol.append(li); } a.append(ol); if (NOW.updated && picks.length) a.append(make('p', `Updated ${NOW.updated}`, 'when')); }
@@ -212,44 +212,78 @@
     const x = aim(me.x, W, VW, 0, 0), y = aim(me.y - 14, H, VH, top, low), k = snap ? 1 : 1 - Math.exp(-dt * 6); cam.x += (x - cam.x) * k; cam.y += (y - cam.y) * k;
   };
 
-  // ---- Drawing
-  const oval = (x, y, r) => { ctx.fillStyle = 'rgba(40,24,50,.22)'; ctx.fillRect(Math.round(x - r + 2), Math.round(y - 2), r * 2 - 4, 5); ctx.fillRect(Math.round(x - r), Math.round(y - 1), r * 2, 3); };
-  const paint = (a, x, y) => { ctx.drawImage(a, x, y); for (const [id, i, j, n] of a.logos || []) { ctx.save(); ctx.translate(x + i, y + j); ctx.scale(n / 100, n / 100); Art.logos[id](ctx); ctx.restore(); } };
-  const loose = o => { oval(o.x, o.y, Math.min(11, o.art.width / 2.4)); ctx.save(); ctx.translate(Math.round(o.x), Math.round(o.y - o.h - 5)); ctx.rotate(Math.round(o.turn / (Math.PI / 8)) * Math.PI / 8); paint(o.art, -Math.round(o.art.width / 2), -Math.round(o.art.height / 2)); ctx.restore(); };
+  // ---- Drawing. The scene is painted small, one dot to a pixel, and enlarged in a single step. Only the logos are drawn at full size.
+  const oval = (x, y, r) => { g.fillStyle = 'rgba(40,24,50,.22)'; g.fillRect(Math.round(x - r + 2), Math.round(y - 2), r * 2 - 4, 5); g.fillRect(Math.round(x - r), Math.round(y - 1), r * 2, 3); };
+  let signs = [], layer = 0; // the logos met on the way, to add once the scene is enlarged
+  const paint = (a, x, y) => { g.drawImage(a, x, y); for (const [id, i, j, n] of a.logos || []) signs.push({ id, n, at: g.getTransform().translate(x + i, y + j), z: layer }); };
+  const logo = (id, n) => sprite(`logo${id}${n}x${Z / soft}`, () => { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = c.height = Math.round(n * Z / soft); k.scale(c.width / 100, c.width / 100); Art.logos[id](k); return c; });
+  const loose = o => { oval(o.x, o.y, Math.min(11, o.art.width / 2.4)); g.save(); g.translate(Math.round(o.x), Math.round(o.y - o.h - 5)); g.rotate(Math.round(o.turn / (Math.PI / 8)) * Math.PI / 8); paint(o.art, -Math.round(o.art.width / 2), -Math.round(o.art.height / 2)); g.restore(); };
+  const bake = () => { // everything that never changes: the floor with its rugs and pictures, and the light
+    const canvas = () => { const c = document.createElement('canvas'); c.width = room.w * T; c.height = room.h * T; return [c, c.getContext('2d')]; }, [base, b] = canvas(), [light, l] = canvas();
+    b.drawImage(room.canvas, 0, 0); for (const o of room.things) if (o.flat) b.drawImage(o.art, Math.round(o.x - o.art.width / 2), Math.round(o.y - o.art.height));
+    if (room.beam) { b.fillStyle = 'rgba(255,240,190,.14)'; for (const s of [0, 43]) for (let y = 0; y < 92; y++) b.fillRect(room.beam + s - Math.floor(y * .32), 100 + y, 38, 1); }
+    l.fillStyle = `rgb(${room.light})`; l.fillRect(0, 0, light.width, light.height); l.globalCompositeOperation = 'lighter';
+    for (const { x, y, r, c } of room.lights) { const f = l.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, `rgba(${c},.4)`); f.addColorStop(1, `rgba(${c},0)`); l.fillStyle = f; l.fillRect(x - r, y - r, r * 2, r * 2); }
+    room.base = base; room.shade = light;
+  };
+  const mask = document.createElement('canvas'), cut = mask.getContext('2d'); mask.width = 56; mask.height = 50;
+  const catAt = () => { const still = ['sit', 'sleep', 'pet'].includes(me.pose); return { art: cat(me.dir, me.pose, still ? 0 : (Math.floor(me.step) % 4 + 4) % 4, me.fat), x: Math.round(me.x), y: Math.round(me.y - me.lift), flip: me.dir === 'side' && me.flip }; };
+  const stamp = (to, c, x, y) => { to.save(); to.translate(x, y); if (c.flip) to.scale(-1, 1); to.drawImage(c.art, -28, -44); to.restore(); };
   const draw = t => {
-    const X = Math.round(cam.x), Y = Math.round(cam.y + (shake > 0 && !still ? Math.sin(t * 70) * 1.5 : 0)); ctx.setTransform(Z, 0, 0, Z, 0, 0); ctx.fillStyle = '#2a1c26'; ctx.fillRect(0, 0, VW, VH); ctx.translate(-X, -Y); ctx.drawImage(room.canvas, 0, 0);
-    const all = [];
-    for (const o of room.things) if (o.flat) ctx.drawImage(o.art, Math.round(o.x - o.art.width / 2), Math.round(o.y - o.art.height)); else all.push(o);
-    if (room.fog) { const [x, y, w, h] = room.fog; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h + 10); ctx.clip(); ctx.fillStyle = 'rgba(255,253,246,.72)'; for (let i = 0; i < 5; i++) { const fx = x + ((t * (2 + i * .6) + i * 31) % (w + 60)) - 50; ctx.fillRect(Math.round(fx), y + 13 + i * 3, 34 + i * 5, 3); ctx.fillRect(Math.round(fx + 6), y + 11 + i * 3, 18 + i * 3, 2); } ctx.restore(); }
-    if (room.beam) { ctx.fillStyle = 'rgba(255,240,190,.14)'; for (const s of [0, 43]) for (let y = 0; y < 92; y++) ctx.fillRect(room.beam + s - Math.floor(y * .32), 100 + y, 38, 1); }
-    all.push({ z: me.boxed ? me.boxed.z - .5 : me.z || me.y, me: true }); for (const o of room.things) if (o.fell) all.push({ z: o.fell.h > 4 ? o.z + 3 : o.fell.y, loose: o.fell }); for (const b of room.pile || []) all.push({ z: b.y + (b.loose ? 0 : b.h * .001), loose: b }); if (wand) all.push({ z: wand.y, wand: true });
+    if (!room.base) bake(); signs = [];
+    const X = Math.round(cam.x), Y = Math.round(cam.y + (shake > 0 && !still ? Math.sin(t * 70) * 1.5 : 0)); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a1c26'; g.fillRect(0, 0, VW, VH); g.translate(-X, -Y); g.drawImage(room.base, 0, 0);
+    const seen = (x, w) => x + w > X && x - w < X + VW, all = room.things.filter(o => !o.flat && seen(o.x, o.art.width / 2 + 2)), meZ = me.boxed ? me.boxed.z - .5 : me.z || me.y, c = catAt();
+    if (room.fog) { const [x, y, w, h] = room.fog; g.save(); g.beginPath(); g.rect(x, y, w, h + 10); g.clip(); g.fillStyle = 'rgba(255,253,246,.72)'; for (let i = 0; i < 5; i++) { const fx = x + ((t * (2 + i * .6) + i * 31) % (w + 60)) - 50; g.fillRect(Math.round(fx), y + 13 + i * 3, 34 + i * 5, 3); g.fillRect(Math.round(fx + 6), y + 11 + i * 3, 18 + i * 3, 2); } g.restore(); }
+    all.push({ z: meZ, me: true }); for (const o of room.things) if (o.fell && seen(o.fell.x, 40)) all.push({ z: o.fell.h > 4 ? o.z + 3 : o.fell.y, loose: o.fell }); for (const b of room.pile || []) if (seen(b.x, 40)) all.push({ z: b.y + (b.loose ? 0 : b.h * .001), loose: b }); if (wand && seen(wand.x, 40)) all.push({ z: wand.y, wand: true });
     all.sort((a, b) => a.z - b.z);
     for (const o of all) {
+      layer = o.z;
       if (o.me) {
-        const f = Math.floor(me.step) % 4, a = cat(me.dir, me.pose, ['sit', 'sleep', 'pet'].includes(me.pose) ? 0 : (f + 4) % 4, me.fat), x = Math.round(me.x), y = Math.round(me.y - me.lift); if (!me.boxed && (!me.lift || me.hop)) oval(x, Math.round(me.y - baseline()), 8 + me.fat - Math.round((me.lift - baseline()) / 8));
-        ctx.save(); ctx.translate(x, y); if (me.dir === 'side' && me.flip) ctx.scale(-1, 1); ctx.drawImage(a, -28, -44); ctx.restore();
-        if (me.boxed) { const b = me.boxed, c = b.art; ctx.drawImage(c, 0, 11, c.width, c.height - 11, Math.round(b.x - c.width / 2), Math.round(b.y - c.height) + 11, c.width, c.height - 11); }
+        if (!me.boxed && (!me.lift || me.hop)) oval(c.x, Math.round(me.y - baseline()), 8 + me.fat - Math.round((me.lift - baseline()) / 8));
+        stamp(g, c, c.x, c.y);
+        if (me.boxed) { const b = me.boxed, a = b.art; g.drawImage(a, 0, 11, a.width, a.height - 11, Math.round(b.x - a.width / 2), Math.round(b.y - a.height) + 11, a.width, a.height - 11); }
       } else if (o.roll) loose({ x: o.x, y: o.y + 1, h: 1, turn: o.roll.turn, art: o.art });
       else if (o.loose) loose(o.loose);
-      else if (o.wand) { const x = Math.round(wand.x), y = Math.round(wand.y); oval(x, y, 7); ctx.fillStyle = Art.LINE; ctx.fillRect(x - 6, y - 3, 13, 4); ctx.fillStyle = '#bd8449'; ctx.fillRect(x - 5, y - 2, 11, 2); for (let i = 0; i < 34; i++) { ctx.fillStyle = i % 9 < 5 ? '#d8a660' : '#378ab0'; ctx.fillRect(x + Math.round(Math.sin(i / 34 * 1.5) * 3), y - 3 - i, 2, 1); } const tx = x + 3, ty = y - 37, fx = Math.round(wand.fx), fy = Math.round(wand.held > 0 ? y - 6 : y - 14 - Math.abs(wand.fx - wand.x) * .1); ctx.fillStyle = '#6b4238'; for (let i = 0; i <= 14; i++) { const k = i / 14; ctx.fillRect(Math.round(tx + (fx - tx) * k), Math.round(ty + (fy - ty) * k - Math.sin(k * Math.PI) * 3), 1, 1); } ctx.drawImage(sprite('feather', Rooms.feather), fx - 6, fy - 3); }
-      else { const a = o.frames && !still ? o.frames[Math.floor(t * o.fps) % o.frames.length] : o.art, x = Math.round(o.x - a.width / 2 + (o.wobble || 0)), y = Math.round(o.y - a.height); ctx.fillStyle = 'rgba(40,24,50,.18)'; if (!o.tall) ctx.fillRect(x + 1, Math.round(o.y) - 1, a.width, 3); if (o.mirror) { ctx.save(); ctx.translate(x * 2 + a.width, 0); ctx.scale(-1, 1); } paint(a, x, y); if (o.mirror) ctx.restore(); if (o.top && !o.fell) paint(o.top.art, Math.round(o.x + o.top.x - o.top.art.width / 2), Math.round(o.y - o.top.h - o.top.art.height + 2)); }
+      else if (o.wand) { const x = Math.round(wand.x), y = Math.round(wand.y); oval(x, y, 7); g.fillStyle = Art.LINE; g.fillRect(x - 6, y - 3, 13, 4); g.fillStyle = '#bd8449'; g.fillRect(x - 5, y - 2, 11, 2); for (let i = 0; i < 34; i++) { g.fillStyle = i % 9 < 5 ? '#d8a660' : '#378ab0'; g.fillRect(x + Math.round(Math.sin(i / 34 * 1.5) * 3), y - 3 - i, 2, 1); } const tx = x + 3, ty = y - 37, fx = Math.round(wand.fx), fy = Math.round(wand.held > 0 ? y - 6 : y - 14 - Math.abs(wand.fx - wand.x) * .1); g.fillStyle = '#6b4238'; for (let i = 0; i <= 14; i++) { const k = i / 14; g.fillRect(Math.round(tx + (fx - tx) * k), Math.round(ty + (fy - ty) * k - Math.sin(k * Math.PI) * 3), 1, 1); } g.drawImage(sprite('feather', Rooms.feather), fx - 6, fy - 3); }
+      else { const a = o.frames && !still ? o.frames[Math.floor(t * o.fps) % o.frames.length] : o.art, x = Math.round(o.x - a.width / 2 + (o.wobble || 0)), y = Math.round(o.y - a.height); g.fillStyle = 'rgba(40,24,50,.18)'; if (!o.tall) g.fillRect(x + 1, Math.round(o.y) - 1, a.width, 3); if (o.mirror) { g.save(); g.translate(x * 2 + a.width, 0); g.scale(-1, 1); } paint(a, x, y); if (o.mirror) g.restore(); if (o.top && !o.fell) paint(o.top.art, Math.round(o.x + o.top.x - o.top.art.width / 2), Math.round(o.y - o.top.h - o.top.art.height + 2)); }
     }
+    g.globalCompositeOperation = 'multiply'; g.drawImage(room.shade, 0, 0); g.globalCompositeOperation = 'source-over';
+
+    // Enlarge it, add the logos, and put Yuumi back in front of the ones she is in front of
+    const k = Z / soft, put = s => { const m = s.at; ctx.setTransform(k * m.a, k * m.b, k * m.c, k * m.d, k * m.e, k * m.f); ctx.imageSmoothingEnabled = m.b !== 0; ctx.drawImage(logo(s.id, s.n), 0, 0, s.n, s.n); };
+    ctx.setTransform(k, 0, 0, k, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(small, 0, 0); for (const s of signs) if (s.z <= meZ) put(s);
+    ctx.setTransform(k, 0, 0, k, 0, 0); ctx.imageSmoothingEnabled = false;
+    if (signs.length) { cut.globalCompositeOperation = 'source-over'; cut.clearRect(0, 0, 56, 50); stamp(cut, c, 28, 44); cut.globalCompositeOperation = 'source-in'; cut.drawImage(small, X - c.x + 28, Y - c.y + 44); ctx.drawImage(mask, c.x - 28 - X, c.y - 44 - Y); for (const s of signs) if (s.z > meZ) put(s); }
+    ctx.setTransform(k, 0, 0, k, -X * k, -Y * k); ctx.imageSmoothingEnabled = false;
     if (crown) ctx.drawImage(sprite('crown', () => Art.crownArt().canvas()), Math.round(me.x - 5), Math.round(me.y - me.lift - 26 - me.fat * 3 - crown.h));
     for (const c of crumbs) ctx.drawImage(sprite('treat', () => Art.icons.treat.canvas()), Math.round(c.x - 8), Math.round(c.y - 12 - c.h));
     for (const b of bits) if (b.heart) ctx.drawImage(sprite('heart', Art.heart), Math.round(b.x - 4), Math.round(b.y)); else { ctx.fillStyle = b.c; ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2); }
-    dark.setTransform(1, 0, 0, 1, 0, 0); dark.globalCompositeOperation = 'source-over'; dark.fillStyle = `rgb(${room.light})`; dark.fillRect(0, 0, VW, VH); dark.globalCompositeOperation = 'lighter'; dark.translate(-X, -Y);
-    for (const l of room.lights) if (l.x + l.r * 1.1 > X && l.x - l.r * 1.1 < X + VW) { const r = l.r * (1 + (still ? 0 : l.flicker * Math.sin(t * 7 + l.x))), g = dark.createRadialGradient(l.x, l.y, 0, l.x, l.y, r); g.addColorStop(0, `rgba(${l.c},.4)`); g.addColorStop(1, `rgba(${l.c},0)`); dark.fillStyle = g; dark.fillRect(l.x - r, l.y - r, r * 2, r * 2); }
-    ctx.setTransform(Z, 0, 0, Z, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(shade, 0, 0); ctx.globalCompositeOperation = 'source-over';
-    if (laser) { const x = Math.round(laser.x) - X, y = Math.round(laser.y) - Y, r = !still && Math.sin(t * 22) > 0 ? 4 : 3; ctx.fillStyle = 'rgba(255,40,40,.28)'; ctx.fillRect(x - r, y - r + 1, r * 2 + 1, r * 2 - 1); ctx.fillRect(x - r + 1, y - r, r * 2 - 1, r * 2 + 1); ctx.fillStyle = '#ff2d2d'; ctx.fillRect(x - 1, y - 2, 3, 5); ctx.fillRect(x - 2, y - 1, 5, 3); ctx.fillStyle = '#ffd9d2'; ctx.fillRect(x, y, 1, 1); }
+    if (laser) { const x = Math.round(laser.x), y = Math.round(laser.y), r = !still && Math.sin(t * 22) > 0 ? 4 : 3; ctx.fillStyle = 'rgba(255,40,40,.28)'; ctx.fillRect(x - r, y - r + 1, r * 2 + 1, r * 2 - 1); ctx.fillRect(x - r + 1, y - r, r * 2 - 1, r * 2 + 1); ctx.fillStyle = '#ff2d2d'; ctx.fillRect(x - 1, y - 2, 3, 5); ctx.fillRect(x - 2, y - 1, 5, 3); ctx.fillStyle = '#ffd9d2'; ctx.fillRect(x, y, 1, 1); }
   };
-  const words = (el, x, y) => { const s = screen.getBoundingClientRect().width / VW, w = el.offsetWidth / 2; el.style.transform = `translate(${Math.round(clamp((x - cam.x) * s - w, 6, innerWidth - w * 2 - 6))}px,${Math.round(Math.max(70, (y - cam.y) * s - el.offsetHeight))}px)`; };
+
+  // The page is only touched when something on it changes, since every change makes the phone lay it out again.
+  const was = new Map(), change = (el, key, v, set) => { const o = was.get(el) || {}; if (o[key] === v) return false; o[key] = v; was.set(el, o); set(v); return true; };
+  document.fonts?.ready.then(() => was.clear()); // sizes were measured in another font
+  const hide = (el, v) => change(el, 'hidden', v, v => { el.hidden = v; }), write = (el, v) => change(el, 'text', v, v => { el.textContent = v; });
+  const words = (el, x, y, text) => {
+    if (change(el, 'measured', text + innerWidth, () => {})) { el.wide = el.offsetWidth / 2; el.high = el.offsetHeight; } const s = Z / dpr;
+    change(el, 'at', `translate(${Math.round(clamp((x - cam.x) * s - el.wide, 6, innerWidth - el.wide * 2 - 6))}px,${Math.round(Math.max(70, (y - cam.y) * s - el.high))}px)`, v => { el.style.transform = v; });
+  };
   const labels = () => {
-    const h = Math.round((136 - cam.y) * screen.getBoundingClientRect().width / VW); east.style.top = `${h}px`; west.style.top = `${shown() && card.offsetTop > 150 ? Math.min(h, card.offsetTop - 34) : h}px`; // clear of the controls card
-    const on = target && !dialog.open && !me.act && hush <= 0; tip.hidden = !on; if (on) { $('#look b').textContent = target === wand ? 'Pounce' : target.label; const n = naughty(target); $('#trick').hidden = !n; if (n) $('#trick b').textContent = target.trick; words(tip, me.x, me.y - me.lift - 28 - me.fat * 3); }
-    const s = $('#say'); s.hidden = hush <= 0 || !speech; if (!s.hidden) words(s, speech.x, speech === me ? me.y - me.lift - 25 - me.fat * 3 : speech.y);
+    const h = Math.round((136 - cam.y) * Z / dpr); change(east, 'top', h, v => { east.style.top = `${v}px`; }); change(west, 'top', shown() && card.offsetTop > 150 ? Math.min(h, card.offsetTop - 34) : h, v => { west.style.top = `${v}px`; }); // clear of the controls card
+    const on = !!target && !dialog.open && !me.act && hush <= 0; hide(tip, !on); if (on) { const n = naughty(target), a = target === wand ? 'Pounce' : target.label, b = n ? target.trick : ''; write($('#look b'), a); hide($('#trick'), !n); if (n) write($('#trick b'), b); words(tip, me.x, me.y - me.lift - 28 - me.fat * 3, a + b); }
+    const s = $('#say'), quiet = hush <= 0 || !speech; hide(s, quiet); if (!quiet) words(s, speech.x, speech === me ? me.y - me.lift - 25 - me.fat * 3 : speech.y, s.textContent);
   };
-  const frame = now => { const d = Math.min(.05, (now - last) / 1000 || 0); last = now; if (playing()) { if (!dialog.open) step(d); draw(time); labels(); } running = requestAnimationFrame(frame); };
-  const size = () => { dpr = devicePixelRatio || 1; Z = Math.max(1, Math.round(clamp(Math.min(innerWidth / 430, innerHeight / 262), 2, 9) * dpr)); VW = Math.ceil(innerWidth * dpr / Z); VH = Math.ceil(innerHeight * dpr / Z); shade.width = VW; shade.height = VH; screen.width = VW * Z; screen.height = VH * Z; ctx.imageSmoothingEnabled = false; screen.style.width = VW * Z / dpr + 'px'; screen.style.height = VH * Z / dpr + 'px'; look(0, true); };
+  // Full speed while something is happening, a gentle twenty a second while she sits, and nothing at all behind an open panel.
+  let shownAt = 0, slow = 0, soft = 1;
+  const lively = () => me.moving || me.act || me.hop || me.path || laser || crown || bits.length || crumbs.length || shake > 0 || keys.size || room.things.some(o => (o.fell && (o.fell.h > 0 || o.fell.vh > 0)) || (o.roll && (o.roll.vx || o.roll.vy))) || (room.pile || []).some(b => b.loose && b.h > 0) || Math.abs(cam.x - lively.x) > .2 || Math.abs(cam.y - lively.y) > .2;
+  const frame = now => {
+    running = requestAnimationFrame(frame); if (!playing() || dialog.open) { last = now; if (playing()) labels(); return; }
+    const busy = lively(); if (!busy && now - shownAt < 45) return;
+    const gap = now - last; if (busy && soft === 1 && gap < 250) { slow = gap > 26 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { soft = 2; size(); } } // still behind: draw half as fine
+    last = shownAt = now; lively.x = cam.x; lively.y = cam.y; step(Math.min(.07, gap / 1000 || 0)); draw(time); labels();
+  };
+  const size = () => { dpr = devicePixelRatio || 1; Z = soft * Math.max(1, Math.round(clamp(Math.min(innerWidth / 430, innerHeight / 262), 2, 9) * dpr / soft)); VW = Math.ceil(innerWidth * dpr / Z); VH = Math.ceil(innerHeight * dpr / Z); small.width = VW; small.height = VH; screen.width = VW * Z / soft; screen.height = VH * Z / soft; screen.style.width = VW * Z / dpr + 'px'; screen.style.height = VH * Z / dpr + 'px'; look(0, true); };
 
   const here = () => { const n = zoneAt(me.x).name; if (n === here.now) return; here.now = n; for (const a of document.querySelectorAll('#worlds a')) a.toggleAttribute('aria-current', a.dataset.room === n); const i = room.zones.findIndex(z => z.name === n); sign(west, room.zones[i - 1]); sign(east, room.zones[i + 1]); };
   // Signs floating at the edges of the screen, level with the doorways, that say what is through there.
