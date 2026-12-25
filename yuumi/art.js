@@ -235,6 +235,7 @@ const Art = (() => {
     contact: small(p => p.box(1, 4, 14, 9, '#fff6dd').line(1, 4, 7, 9, '#c9a878').line(14, 4, 8, 9, '#c9a878').box(1, 12, 14, 1, '#dcc08e').box(7, 8, 2, 2, '#d2574f')),
     thoughts: small(p => p.box(2, 2, 10, 12, '#4d6b4b').box(4, 2, 8, 12, '#fff6dd').box(6, 5, 5, 1, '#b59a78').box(6, 7, 4, 1, '#b59a78').box(6, 9, 5, 1, '#b59a78').line(9, 12, 14, 7, GOLD[2], 2).box(8, 13, 1, 1, LINE)),
     movies: small(p => p.box(1, 6, 14, 8, '#4a4155').box(3, 8, 10, 1, '#fff6dd').box(3, 11, 6, 1, '#b1afb8').rows(1, 2, ['aabbaabbaabbaa', 'abbaabbaabbaab', 'bbaabbaabbaabb'], { a: '#fff6dd', b: '#4a4155' })),
+    games: small(p => p.box(7, 4, 2, 7, '#8c86a0').oval(8, 3, 2.6, 2.6, '#d2574f').box(7, 1, 1, 1, '#f0a0a0').box(2, 10, 12, 4, '#4a4155').box(2, 10, 12, 1, '#8c86a0').box(11, 9, 2, 1, '#f6cf5a')),
     eats: small(p => p.box(2, 8, 12, 2, '#b8453f').box(3, 10, 10, 3, '#a03a35').box(5, 13, 6, 1, '#7c2c33').box(3, 6, 10, 2, '#f6cf5a').box(4, 5, 2, 1, '#f6cf5a').box(8, 5, 3, 1, '#7da068').line(9, 5, 12, 1, WOOD[3]).line(11, 6, 14, 2, WOOD[3])),
     random: small(p => p.box(2, 4, 4, 10, '#d2574f').box(6, 3, 3, 11, '#378ab0').box(9, 5, 4, 9, '#66a84c').box(3, 6, 2, 1, GOLD[3]).box(7, 5, 1, 2, '#ffffff').box(10, 7, 2, 1, GOLD[4])),
   };
