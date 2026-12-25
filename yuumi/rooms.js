@@ -98,19 +98,19 @@ const Rooms = (() => {
     w.add(A.indoors.rug(), 13.3, 14.3, { flat: true });
     w.add(A.indoors.bed(), 2.4, 7.4, { solid: [1, 4, 3, 3], act: 'nap', label: 'Nap on the bed', spot: [4, 6], perch: [0, 14], tops: [[-12, 12, 12, -15]] });
     w.add(plush(), 5.8, 5.4, { id: 'school', label: 'Berkeley', trick: 'Bite the bear', solid: [5, 4, 2, 1], spot: [5, 7], perch: [0, 0], cuddle: true }); w.add(mat('BERKELEY'), 5.9, 6.7, { flat: true });
-    w.add(A.indoors.shelf(), 8.2, 4.4, { id: 'books', tops: [[-20, 20, 57]], label: 'Top 5 books', trick: 'Pull out a book', solid: [7, 4, 3, 1], spot: [8, 5], top: { art: book(), x: 6, h: 57 }, perch: [-8, 57] }); w.add(mat('BOOKS'), 8.4, 5.6, { flat: true });
+    w.add(A.indoors.shelf(), 8.2, 4.4, { id: 'books', tops: [[-20, 20, 57]], label: 'Top of mind books', trick: 'Pull out a book', solid: [7, 4, 3, 1], spot: [8, 5], top: { art: book(), x: 6, h: 57 }, perch: [-8, 57] }); w.add(mat('BOOKS'), 8.4, 5.6, { flat: true });
     const frames = [sofa(0), sofa(1)]; w.add(frames[0], 13.3, 6.2, { id: 'about', tops: [[-32, 28, 26]], label: 'About Zach', trick: 'Sit on him', frames, fps: .9, solid: [10, 4, 7, 2], spot: [13, 7], perch: [-3, 26], grumble: 'five more minutes.' }); w.add(mat('ABOUT ZACH'), 13.3, 7.4, { flat: true });
     w.add(stand(), 18.6, 5.6, { id: 'contact', tops: [[-11, 11, 23]], label: 'Contact', trick: 'Knock off the phone', solid: [17, 4, 3, 2], spot: [18, 7], top: { art: phone(), x: 0, h: 22 }, perch: [-8, 23] }); w.add(mat('CONTACT'), 18.6, 7.4, { flat: true });
     w.add(desk(), 23.2, 5.8, { id: 'resume', tops: [[-28, 28, 27]], label: 'Resume', trick: 'Knock off the paper', solid: [21, 4, 5, 2], spot: [23, 7], top: { art: page(), x: 11, h: 23 }, perch: [-6, 27] }); w.add(mat('RESUME'), 23.2, 7.4, { flat: true });
     // What Zach is into right now
-    w.add(A.indoors.tv(), 27.7, 6, { id: 'movies', tops: [[-22, 22, 42]], label: 'Top 5 movies', trick: 'Knock off the popcorn', solid: [26, 4, 4, 2], spot: [27, 7], top: { art: popcorn(), x: 7, h: 42 }, perch: [-10, 42] }); w.add(mat('MOVIES'), 27.7, 7.4, { flat: true }); w.glow(27.4, 5, 44, [190, 215, 220]);
-    w.add(fridge(), 31, 5.8, { id: 'eats', tops: [[-11, 11, 56]], label: 'Top 5 restaurants', trick: 'Knock off the takeout', solid: [30, 4, 2, 2], spot: [30, 7], top: { art: takeout(), x: 7, h: 57 }, perch: [-8, 56] }); w.add(mat('EATS'), 31, 7.4, { flat: true });
+    w.add(A.indoors.tv(), 27.7, 6, { id: 'movies', tops: [[-22, 22, 42]], label: 'Top of mind movies', trick: 'Knock off the popcorn', solid: [26, 4, 4, 2], spot: [27, 7], top: { art: popcorn(), x: 7, h: 42 }, perch: [-10, 42] }); w.add(mat('MOVIES'), 27.7, 7.4, { flat: true }); w.glow(27.4, 5, 44, [190, 215, 220]);
+    w.add(fridge(), 31, 5.8, { id: 'eats', tops: [[-11, 11, 56]], label: 'Top of mind restaurants', trick: 'Knock off the takeout', solid: [30, 4, 2, 2], spot: [30, 7], top: { art: takeout(), x: 7, h: 57 }, perch: [-8, 56] }); w.add(mat('EATS'), 31, 7.4, { flat: true });
     w.add(coffeeTable(), 15.4, 12.4, { id: 'thoughts', tops: [[-20, 20, 20]], label: 'Thoughts', trick: 'Knock off the notebook', solid: [14, 11, 3, 1], spot: [15, 13], top: { art: notebook(), x: 9, h: 20 }, perch: [-12, 20] }); w.add(mat('THOUGHTS'), 15.4, 13.7, { flat: true });
     const plant = w.add(palm(), 2.9, 14.9, { act: 'dig', label: 'Dig in the palm', solid: [2, 14, 2, 1], spot: [4, 14] }); plant.dug = palm(true);
     w.add(A.indoors.crate(), 7.4, 12, { act: 'box', label: 'Get in the box', solid: [6, 11, 2, 1], spot: [7, 12], perch: [0, 1] });
     w.add(tower(), 29.6, 13.2, { act: 'tower', tops: [[2, 14, 37], [-14, -2, 56]], label: 'Climb the cat tree', solid: [28, 12, 3, 1], spot: [29, 13], perch: [-8, 56] });
     const turns = [0, 1, 2, 3, 4, 5].map(wheel), run = w.add(turns[0], 20.5, 13.9, { act: 'wheel', label: 'Run on the wheel', solid: [19, 13, 3, 1], spot: [18, 13] }); run.turns = turns;
-    const demo = [arcade(0), arcade(1)]; w.add(demo[0], 26.6, 13, { id: 'games', tops: [[-10, 10, 52]], label: 'Top 5 games', frames: demo, fps: 1.6, solid: [25, 12, 3, 1], spot: [26, 13] }); w.add(mat('GAMES'), 26.6, 14.5, { flat: true }); w.glow(26.6, 11, 40, [190, 215, 220]);
+    const demo = [arcade(0), arcade(1)]; w.add(demo[0], 26.6, 13, { id: 'games', tops: [[-10, 10, 52]], label: 'Top of mind games', frames: demo, fps: 1.6, solid: [25, 12, 3, 1], spot: [26, 13] }); w.add(mat('GAMES'), 26.6, 14.5, { flat: true }); w.glow(26.6, 11, 40, [190, 215, 220]);
     w.add(bowl(), 23.6, 12.6, { act: 'eat', label: 'Eat', solid: [23, 12, 1, 1], spot: [22, 12] });
     w.glow(21, 3.4, 60, [255, 214, 150]);
     w.wand = [10.6, 11.2]; return w;
