@@ -59,7 +59,7 @@
     const nodes = [make('p', crowned ? 'Everything found. The crown is Yuumi’s to keep.' : `${found()} of ${FINDS.length} found. There’s a reward for finding them all.`)], keyOf = t => t.id || t.act;
     for (const z of room.zones) { const ul = make('ul', '', 'finds'); for (const k of [...room.things.filter(t => keyOf(t) && t.x >= z.from && t.x < z.to).map(keyOf), ...(z.name === 'home' ? ['wand'] : [])]) ul.append(make('li', seen[k] ? NAMES[k] || PLAY[k] : '???', seen[k] ? 'done' : '')); nodes.push(make('h3', document.querySelector(`#worlds [data-room=${z.name}]`).textContent), ul); }
     const ul = make('ul', '', 'todo'); for (const k in TODO) ul.append(make('li', TODO[k], done[k] ? 'done' : '')); nodes.push(make('h3', 'Extra trouble, if you like'), ul);
-    const links = make('ul', '', 'links'), li = make('li'), again = make('button', 'Start over'); again.type = 'button'; again.onclick = () => { seen = {}; done = {}; crowned = false; treats = me.fat = 0; for (const k of ['yuumi-seen', 'yuumi-did', 'yuumi-crown']) store.set(k, null); fillBar(); count(); dialog.close(); }; li.append(again); links.append(li); nodes.push(links);
+    const links = make('ul', '', 'links'), li = make('li'), again = make('button', 'Start over'), see = make('button', 'See the reward'); see.type = 'button'; see.onclick = prize; if (crowned) { const top = make('ul', '', 'links'), li = make('li'); li.append(see); top.append(li); nodes.splice(1, 0, top); } again.type = 'button'; again.onclick = () => { seen = {}; done = {}; crowned = false; treats = me.fat = 0; for (const k of ['yuumi-seen', 'yuumi-did', 'yuumi-crown']) store.set(k, null); fillBar(); count(); dialog.close(); }; li.append(again); links.append(li); nodes.push(links);
     show('What Yuumi has found', portrait(), nodes, 'todo');
   };
   dialog.addEventListener('click', e => { if (e.target === dialog || e.target.closest('[data-close]')) dialog.close(); });
@@ -148,12 +148,14 @@
     *topple(t) { if (room.toppled) { say('art.'); yield* rest(.6); return; } face(1, 0); pose('crouch'); yield* rest(.5); pose('dig'); me.step = 1; for (const b of room.pile) { b.vx = rand(-20, 46) - b.h * .9; b.vy = rand(-14, 26); b.vh = rand(20, 70); b.spin = rand(-9, 9); b.loose = true; } room.toppled = true; shake = .3; yield* rest(.8); tick('pile'); pose('sit', 'down'); say('it was like that.', 1800); yield* rest(.9); },
     *pounce() { face(wand.fx - me.x, 0); pose('crouch'); yield* rest(.45); yield* leap(wand.fx - (me.flip ? -9 : 9), wand.y + 2, 0, 0, 20, .3); wand.held = 1.4; pose('dig', 'side'); me.step = 0; tick('wand'); say(pick(['got it.', 'mine.', 'mrrp!'])); for (let t = 0; t < 1.3; t += dt) { me.step += dt * 5; yield; } pose('sit', 'down'); yield* rest(.2); },
   };
-  // The reward for finding everything: a crown, confetti, and gold dust when she sprints.
+  // The reward for finding everything: a photo of the real Yuumi, a crown, confetti, and gold dust when she sprints.
+  const photo = () => { const i = new Image(960, 1071); i.src = 'images/yuumi-reward.webp'; i.alt = 'The real Yuumi, a white cat with pale orange ears, wearing a red Santa hat'; i.className = 'photo'; return i; };
+  const prize = () => show('You found everything', portrait(), [make('p', `All ${FINDS.length} things, in all three rooms. Here’s the real Yuumi.`), photo(), make('p', 'She keeps the crown, and leaves gold dust when she sprints now.')], 'reward');
   function* coronation() {
-    pose('sit', 'down'); say('…?', 900); crown = { h: 90 }; for (let t = 0; t < 1.2; t += dt) { crown.h = Math.max(0, 90 - t * 76); yield; }
+    photo(); pose('sit', 'down'); say('…?', 900); crown = { h: 90 }; for (let t = 0; t < 1.2; t += dt) { crown.h = Math.max(0, 90 - t * 76); yield; }
     crown = null; crowned = true; store.set('yuumi-crown', true); say('QUEEN.', 2600); shake = .2;
     for (let t = 0, n = 0; t < 3; t += dt) { for (n += dt * (still ? 0 : 70); n > 1; n--) bits.push({ x: cam.x + rand(0, VW), y: cam.y + rand(-10, 40), vx: rand(-20, 20), vy: rand(-10, 40), life: rand(1, 1.8), c: pick(['#f6cf5a', '#fff0a6', '#d2574f', '#62815a', '#7ab8d0', '#f3bfcb']) }); yield; }
-    show('You found everything', portrait(), [make('p', `All ${FINDS.length} things, in all three rooms. Yuumi has been crowned, and she’s keeping it.`), make('p', 'She also leaves gold dust when she sprints now.')], 'reward'); yield;
+    prize(); yield;
   }
   const use = t => { if (!t || me.act) return; laser = null; if (t !== wand && !t.id) find(t.act); if (t === wand) { find('wand'); start(TRICKS.pounce()); } else if (t.id) start(visitThing(t)); else start(TRICKS[t.act](t)); };
   const naughty = t => t && t.trick && !t.fell, misbehave = () => { if (naughty(target) && !me.act) start(trouble(target)); };
